@@ -162,14 +162,14 @@ class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     mensagem: str = Field(min_length=1, max_length=500)
     historico: list[ChatTurn] = Field(default_factory=list, max_length=8)
-
+    contexto_licao: str = Field(default="", max_length=200)
 
 class ChatResponse(BaseModel):
     fala_pt: str
     frase_en: str = ""
     pose: Literal["idle", "happy", "think", "oops", "wave"] = "happy"
     audio_pt_b64: str = ""
-
+    audio_en_b64: str = ""
 
 class GeminiChatOutput(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -240,13 +240,13 @@ def _log_gemini_error(endpoint: str, exc: Exception) -> None:
         print(f"[{endpoint}] {type(exc).__name__}", flush=True)
 
 
-async def _synthesize_male_pt_b64(text: str) -> str:
+async def _synthesize_male_b64(text: str, voice: str) -> str:
     if not edge_tts or not text:
         return ""
     try:
         comm = edge_tts.Communicate(
             text,
-            voice=os.getenv("WALACE_VOICE_PT", "pt-BR-AntonioNeural"),
+            voice=voice,
             rate="-5%",
         )
         buf = bytearray()
@@ -261,7 +261,9 @@ async def _synthesize_male_pt_b64(text: str) -> str:
     except Exception as exc:
         _log_gemini_error("tts", exc)
         return ""
-
+async def _synthesize_male_pt_b64(text: str) -> str:
+    return await _synthesize_male_b64(text, os.getenv("WALACE_VOICE_PT", "pt-BR-AntonioNeural"))
+    
 
 async def _post_gemini(api_key: str, payload: dict) -> dict:
     primary_url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
@@ -305,7 +307,7 @@ async def _call_gemini(context: dict[str, str], api_key: str) -> dict:
     return json.loads(text)
 
 
-async def _call_gemini_chat(mensagem: str, historico: list[ChatTurn], api_key: str) -> dict:
+async def _call_gemini_chat(mensagem: str, historico: list[ChatTurn], api_key: str, contexto_licao: str = "") -> dict:
     history_items = [
         {"role": turn.role, "text": turn.text}
         for turn in historico[-8:]
@@ -318,7 +320,7 @@ async def _call_gemini_chat(mensagem: str, historico: list[ChatTurn], api_key: s
         "frase_en é opcional: inclua um exemplo curto em inglês quando fizer sentido ou retorne string vazia. "
         "pose deve ser idle, happy, think, oops ou wave. "
         "Nunca peça nem revele dados pessoais. "
-        "Histórico recente: "
+        + (f"Lição/palavra atual na tela do usuário: {contexto_licao}" + chr(10) if contexto_licao else "") + "Histórico recente: "
         + json.dumps(history_items, ensure_ascii=False)
         + "\nMensagem atual do usuário: "
         + json.dumps(mensagem, ensure_ascii=False)
@@ -400,7 +402,7 @@ async def chat(request: ChatRequest, http_request: Request):
     if not api_key:
         return _chat_fallback()
     try:
-        raw = await _call_gemini_chat(request.mensagem, request.historico, api_key)
+        raw = await _call_gemini_chat(request.mensagem, request.historico, api_key, request.contexto_licao)
         if not isinstance(raw, dict):
             raise ValueError("Resposta inválida do modelo")
         fala_pt = str(raw.get("fala_pt", "")).strip()[:260]
@@ -409,12 +411,12 @@ async def chat(request: ChatRequest, http_request: Request):
         frase_en = str(raw.get("frase_en", "") or "").strip()[:240]
         pose_raw = str(raw.get("pose", "happy")).strip()
         pose = pose_raw if pose_raw in POSES else "happy"
-        audio_pt_b64 = await _synthesize_male_pt_b64(fala_pt)
+        voice_pt = os.getenv("WALACE_VOICE_PT", "pt-BR-AntonioNeural"); voice_en = os.getenv("WALACE_VOICE_EN", "en-US-AndrewNeural"); audio_pt_b64, audio_en_b64 = await asyncio.gather(_synthesize_male_b64(fala_pt, voice_pt), _synthesize_male_b64(frase_en, voice_en))
         return ChatResponse(
             fala_pt=fala_pt,
             frase_en=frase_en,
             pose=pose,
-            audio_pt_b64=audio_pt_b64,
+            audio_pt_b64=audio_pt_b64, audio_en_b64=audio_en_b64,
         )
     except Exception as exc:
         _log_gemini_error("api/chat", exc)
