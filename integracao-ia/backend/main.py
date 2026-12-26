@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from collections import deque
 from datetime import datetime, timezone
+import asyncio
+import base64
 import json
 import os
 import re
@@ -19,6 +21,11 @@ import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
+
+try:
+    import edge_tts
+except Exception:
+    edge_tts = None
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -161,6 +168,7 @@ class ChatResponse(BaseModel):
     fala_pt: str
     frase_en: str = ""
     pose: Literal["idle", "happy", "think", "oops", "wave"] = "happy"
+    audio_pt_b64: str = ""
 
 
 class GeminiChatOutput(BaseModel):
@@ -230,6 +238,29 @@ def _log_gemini_error(endpoint: str, exc: Exception) -> None:
         print(f"[{endpoint}] {type(exc).__name__} status={exc.response.status_code} detail={detail}", flush=True)
     else:
         print(f"[{endpoint}] {type(exc).__name__}", flush=True)
+
+
+async def _synthesize_male_pt_b64(text: str) -> str:
+    if not edge_tts or not text:
+        return ""
+    try:
+        comm = edge_tts.Communicate(
+            text,
+            voice=os.getenv("WALACE_VOICE_PT", "pt-BR-AntonioNeural"),
+            rate="-5%",
+        )
+        buf = bytearray()
+
+        async def _run() -> None:
+            async for chunk in comm.stream():
+                if chunk.get("type") == "audio":
+                    buf.extend(chunk["data"])
+
+        await asyncio.wait_for(_run(), timeout=8.0)
+        return base64.b64encode(bytes(buf)).decode("ascii")
+    except Exception as exc:
+        _log_gemini_error("tts", exc)
+        return ""
 
 
 async def _post_gemini(api_key: str, payload: dict) -> dict:
@@ -378,10 +409,12 @@ async def chat(request: ChatRequest, http_request: Request):
         frase_en = str(raw.get("frase_en", "") or "").strip()[:240]
         pose_raw = str(raw.get("pose", "happy")).strip()
         pose = pose_raw if pose_raw in POSES else "happy"
+        audio_pt_b64 = await _synthesize_male_pt_b64(fala_pt)
         return ChatResponse(
             fala_pt=fala_pt,
             frase_en=frase_en,
             pose=pose,
+            audio_pt_b64=audio_pt_b64,
         )
     except Exception as exc:
         _log_gemini_error("api/chat", exc)
