@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 BASE_DIR = Path(__file__).resolve().parent
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 POSES = ("idle", "happy", "think", "oops", "wave")
 
 ALLOWED_ORIGINS = [
@@ -256,7 +256,6 @@ async def _call_gemini(context: dict[str, str], api_key: str) -> dict:
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
-            "thinkingConfig": {"thinkingBudget": 0},
             "responseMimeType": "application/json",
             "responseSchema": {
                 "type": "OBJECT",
@@ -296,7 +295,6 @@ async def _call_gemini_chat(mensagem: str, historico: list[ChatTurn], api_key: s
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
-            "thinkingConfig": {"thinkingBudget": 0},
             "responseMimeType": "application/json",
             "responseSchema": {
                 "type": "OBJECT",
