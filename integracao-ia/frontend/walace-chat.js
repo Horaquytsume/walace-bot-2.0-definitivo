@@ -6,7 +6,7 @@
 
   var MAX_TURNOS = 8;
   var MAX_HIST_TEXT = 400;
-  var TIMEOUT_MS = 35000;
+  var TIMEOUT_MS = 35000; var LGPD_KEY = "walace_lgpd_ok";
   var historico = [];
   var falando = false;
   var ouvindo = false;
@@ -316,7 +316,7 @@
     var style = document.createElement("style");
     style.id = "walace-chat-styles";
     style.textContent = [
-      "#walace-fab-group{position:fixed;right:18px;bottom:18px;z-index:9998;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}",
+      "#walace-fab-group{position:fixed;right:18px;bottom:18px;z-index:9998;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;transition:opacity .25s cubic-bezier(.22,1,.36,1),transform .25s cubic-bezier(.22,1,.36,1)}","#walace-fab-group.wc-hidden{display:none!important}",
       "#walace-fab-mic{display:flex;align-items:center;gap:8px;padding:12px 18px;border:none;border-radius:999px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font:700 14px/1 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(14,165,233,.45);cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}",
       "#walace-fab-mic:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(14,165,233,.55)}",
       "#walace-fab-mic.wc-active{background:linear-gradient(135deg,#e11d48,#be123c);box-shadow:0 8px 24px rgba(225,29,72,.5)}",
@@ -329,8 +329,8 @@
       "#walace-chat-toggle:hover{transform:translateY(-2px);background:rgba(30,41,59,.96);border-color:#38bdf8}",
       "#walace-quick-mic.wc-active{background:#e11d48!important;color:#fff!important;border-color:#fb7185!important}",
       "#walace-quick-wake.wc-wake-active{background:#059669!important;color:#fff!important;border-color:#6ee7b7!important}",
-      "#walace-chat-panel{position:fixed;right:18px;bottom:76px;z-index:9999;width:330px;max-width:calc(100vw - 24px);max-height:72vh;display:none;flex-direction:column;background:rgba(15,23,42,.96);border:1px solid rgba(56,189,248,.35);border-radius:16px;color:#e2e8f0;font:14px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.55);overflow:hidden;backdrop-filter:blur(10px)}",
-      "#walace-chat-panel.wc-open{display:flex}",
+      "#walace-chat-panel{position:fixed;right:18px;bottom:76px;z-index:9999;width:330px;max-width:calc(100vw - 24px);max-height:72vh;display:none;flex-direction:column;background:rgba(15,23,42,.94);border:1px solid rgba(56,189,248,.35);border-radius:16px;color:#e2e8f0;font:14px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.55);overflow:hidden;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1)}","@keyframes wcPanelIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}",
+      "#walace-chat-panel.wc-open{display:flex;animation:wcPanelIn .26s cubic-bezier(.22,1,.36,1)}",
       ".wc-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(2,132,199,.18);border-bottom:1px solid rgba(56,189,248,.2)}",
       ".wc-title{font-weight:700;font-size:14px;color:#7dd3fc}",
       ".wc-close{background:none;border:none;color:#94a3b8;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}",
@@ -345,7 +345,7 @@
       ".wc-mouth.wc-listening .wc-bar{background:#fb7185;opacity:1;animation:wcListen .6s ease-in-out infinite alternate}",
       "@keyframes wcListen{from{height:6px}to{height:18px}}",
       ".wc-status{font-size:11px;color:#94a3b8;min-height:14px}",
-      ".wc-msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:150px;max-height:300px}",
+      ".wc-msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:150px;max-height:300px;scroll-behavior:smooth}",".wc-header-actions{display:flex;align-items:center;gap:6px}",".wc-btn-clear{background:rgba(51,65,85,.7);border:1px solid rgba(148,163,184,.28);color:#cbd5e1;font:600 11px/1 system-ui,sans-serif;padding:4px 8px;border-radius:6px;cursor:pointer;transition:background .2s cubic-bezier(.22,1,.36,1),color .2s cubic-bezier(.22,1,.36,1)}",".wc-btn-clear:hover{background:rgba(225,29,72,.28);color:#fecdd3;border-color:rgba(251,113,133,.5)}",".wc-en-row{margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}",".wc-btn-slow{background:rgba(14,165,233,.16);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;font:600 11px/1 system-ui,sans-serif;padding:3px 7px;border-radius:999px;cursor:pointer;transition:background .2s cubic-bezier(.22,1,.36,1),transform .15s cubic-bezier(.22,1,.36,1)}",".wc-btn-slow:hover{background:rgba(14,165,233,.32);transform:translateY(-1px)}",".wc-footer-lgpd{display:flex;align-items:center;justify-content:center;padding:4px 10px 6px;background:rgba(15,23,42,.95);border-top:1px solid rgba(56,189,248,.12)}",".wc-lgpd-link{background:none;border:none;color:#94a3b8;font:500 11px/1 system-ui,sans-serif;cursor:pointer;text-decoration:underline;padding:2px 4px;transition:color .2s cubic-bezier(.22,1,.36,1)}",".wc-lgpd-link:hover{color:#7dd3fc}",".wc-lgpd-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}",".wc-lgpd-overlay.wc-open{display:flex;animation:wcPanelIn .2s cubic-bezier(.22,1,.36,1)}",".wc-lgpd-modal{width:100%;max-width:380px;background:rgba(15,23,42,.97);border:1px solid rgba(56,189,248,.4);border-radius:14px;padding:18px;color:#e2e8f0;font:13px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.65)}",".wc-lgpd-modal h3{margin:0 0 8px;font-size:15px;color:#7dd3fc}",".wc-lgpd-modal ul{margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:#cbd5e1}",".wc-lgpd-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}",".wc-btn-lgpd-revoke{background:#7f1d1d;color:#fee2e2;margin-right:auto}",
       ".wc-msg{padding:8px 10px;border-radius:10px;font-size:13px;word-break:break-word}",
       ".wc-msg-user{align-self:flex-end;background:#1d4ed8;color:#fff;max-width:85%}",
       ".wc-msg-bot{align-self:flex-start;background:#1e293b;border:1px solid rgba(56,189,248,.22);color:#e2e8f0;max-width:90%}",
@@ -363,7 +363,7 @@
       "@keyframes walaceGesticula{0%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-4px) rotate(-1deg)}100%{transform:translateY(-2px) rotate(1deg)}}",
       "@media (min-width: 900px){html,body,.wrap,.app,.shell,main,#stage,.card,.panel{width:100%!important;max-width:100vw!important;min-height:100vh;margin:0!important;border-radius:0!important;box-sizing:border-box}body{overflow-x:hidden}.wrap,.app,.shell,main{padding:16px 28px!important}#walace-chat-panel{width:380px;max-height:78vh}}",
       "@media (min-width: 600px) and (max-width: 899px){html,body{overflow-x:hidden;box-sizing:border-box}#walace-chat-panel{width:360px;max-width:calc(100vw - 24px);right:12px;bottom:76px}#walace-fab-group{right:12px;bottom:14px}#walace-fab-mic,#walace-fab-wake,#walace-chat-toggle{padding:10px 14px;font-size:13px}}",
-      "@media (max-width: 599px){html,body{overflow-x:hidden;box-sizing:border-box}#walace-fab-group{left:10px;right:10px;bottom:10px;justify-content:center;gap:6px}#walace-fab-mic,#walace-fab-wake,#walace-chat-toggle{padding:10px 12px;font-size:12px;min-height:42px}#walace-chat-panel{left:8px;right:8px;bottom:68px;width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:74vh;border-radius:14px}.wc-controls{flex-wrap:wrap;gap:6px}.wc-btn{min-height:38px;padding:8px 10px}}"
+      "@media (max-width: 599px){html,body{overflow-x:hidden;box-sizing:border-box}#walace-fab-group{left:10px;right:10px;bottom:10px;justify-content:center;gap:6px}#walace-fab-mic,#walace-fab-wake,#walace-chat-toggle{padding:10px 12px;font-size:12px;min-height:42px}#walace-chat-panel{left:8px;right:8px;bottom:10px;width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:82vh;border-radius:14px}.wc-controls{flex-wrap:nowrap;gap:5px;padding:8px}.wc-btn{min-height:38px;min-width:38px;padding:8px}}"
     ].join("\n");
     document.head.appendChild(style);
   }
@@ -445,8 +445,8 @@
     closeBtn.type = "button";
     closeBtn.setAttribute("aria-label", "Fechar conversa");
     closeBtn.textContent = "\u00d7";
-    header.appendChild(title);
-    header.appendChild(closeBtn);
+    var headerActions = document.createElement("div"); headerActions.className = "wc-header-actions"; var clearBtn = document.createElement("button"); clearBtn.id = "walace-btn-clear"; clearBtn.className = "wc-btn-clear"; clearBtn.type = "button"; clearBtn.title = "Limpar histórico local"; clearBtn.textContent = "🗑️ Limpar"; headerActions.appendChild(clearBtn); headerActions.appendChild(closeBtn); header.appendChild(title);
+    header.appendChild(headerActions);
 
     var visor = document.createElement("div");
     visor.className = "wc-visor";
@@ -471,7 +471,7 @@
     var input = document.createElement("input");
     input.className = "wc-input";
     input.type = "text";
-    input.placeholder = "Digite sua mensagem...";
+    input.placeholder = "Digite aqui...";
     input.autocomplete = "off";
 
     var micBtn = document.createElement("button");
@@ -483,13 +483,13 @@
     var sendBtn = document.createElement("button");
     sendBtn.className = "wc-btn";
     sendBtn.type = "submit";
-    sendBtn.textContent = "Enviar";
+    sendBtn.setAttribute("aria-label", "Enviar"); sendBtn.title = "Enviar"; sendBtn.textContent = "➤";
 
     var stopBtn = document.createElement("button");
     stopBtn.className = "wc-btn wc-btn-stop";
     stopBtn.type = "button";
     stopBtn.title = "Parar fala";
-    stopBtn.textContent = "Parar fala";
+    stopBtn.setAttribute("aria-label", "Parar fala"); stopBtn.textContent = "⏹";
 
     controls.appendChild(micBtn);
     controls.appendChild(input);
@@ -499,7 +499,7 @@
     panel.appendChild(header);
     panel.appendChild(visor);
     panel.appendChild(msgs);
-    panel.appendChild(controls);
+    var footerLgpd = document.createElement("div"); footerLgpd.className = "wc-footer-lgpd"; var lgpdLink = document.createElement("button"); lgpdLink.id = "walace-lgpd-link"; lgpdLink.className = "wc-lgpd-link"; lgpdLink.type = "button"; lgpdLink.textContent = "Privacidade (LGPD)"; footerLgpd.appendChild(lgpdLink); panel.appendChild(controls); panel.appendChild(footerLgpd); var lgpdOverlay = document.createElement("div"); lgpdOverlay.id = "walace-lgpd-overlay"; lgpdOverlay.className = "wc-lgpd-overlay"; lgpdOverlay.setAttribute("role", "dialog"); lgpdOverlay.setAttribute("aria-modal", "true"); lgpdOverlay.setAttribute("aria-label", "Aviso de Privacidade LGPD"); var lgpdModal = document.createElement("div"); lgpdModal.className = "wc-lgpd-modal"; var lgpdTitle = document.createElement("h3"); lgpdTitle.textContent = "Privacidade e Consentimento (LGPD)"; var lgpdList = document.createElement("ul"); var lgpdItems = ["O áudio e o texto enviados são processados apenas em tempo real para gerar a resposta educacional da IA (Gemini) e o áudio de voz.", "Não há cadastro nem armazenamento permanente de conversas no servidor; evite informar dados pessoais sensíveis (CPF, senhas, dados bancários ou de saúde).", "Você pode apagar o histórico local ou revogar o consentimento a qualquer momento (art. 8º e 18 da LGPD — Lei nº 13.709/2018)."]; lgpdItems.forEach(function (txt) { var li = document.createElement("li"); li.textContent = txt; lgpdList.appendChild(li); }); var lgpdActions = document.createElement("div"); lgpdActions.className = "wc-lgpd-actions"; var lgpdRevokeBtn = document.createElement("button"); lgpdRevokeBtn.type = "button"; lgpdRevokeBtn.className = "wc-btn wc-btn-lgpd-revoke"; lgpdRevokeBtn.textContent = "Revogar consentimento"; lgpdRevokeBtn.style.display = "none"; var lgpdCancelBtn = document.createElement("button"); lgpdCancelBtn.type = "button"; lgpdCancelBtn.className = "wc-btn wc-btn-stop"; lgpdCancelBtn.textContent = "Cancelar"; var lgpdAcceptBtn = document.createElement("button"); lgpdAcceptBtn.type = "button"; lgpdAcceptBtn.className = "wc-btn"; lgpdAcceptBtn.textContent = "Aceitar e continuar"; lgpdActions.appendChild(lgpdRevokeBtn); lgpdActions.appendChild(lgpdCancelBtn); lgpdActions.appendChild(lgpdAcceptBtn); lgpdModal.appendChild(lgpdTitle); lgpdModal.appendChild(lgpdList); lgpdModal.appendChild(lgpdActions); lgpdOverlay.appendChild(lgpdModal); document.body.appendChild(lgpdOverlay); var acaoPendenteLgpd = null; function temConsentimentoLgpd() { try { return window.localStorage.getItem(LGPD_KEY) === "1"; } catch (_) { return false; } } function salvarConsentimentoLgpd(ativo) { try { if (ativo) { window.localStorage.setItem(LGPD_KEY, "1"); } else { window.localStorage.removeItem(LGPD_KEY); } } catch (_) {} } function abrirModalLgpd(aoAceitar) { acaoPendenteLgpd = typeof aoAceitar === "function" ? aoAceitar : null; lgpdRevokeBtn.style.display = temConsentimentoLgpd() ? "inline-block" : "none"; lgpdOverlay.classList.add("wc-open"); } function fecharModalLgpd() { lgpdOverlay.classList.remove("wc-open"); acaoPendenteLgpd = null; } function garantirConsentimentoLgpd(aoAceitar) { if (temConsentimentoLgpd()) { aoAceitar(); return; } abrirModalLgpd(aoAceitar); } lgpdAcceptBtn.addEventListener("click", function () { salvarConsentimentoLgpd(true); var cb = acaoPendenteLgpd; fecharModalLgpd(); if (cb) cb(); }); lgpdCancelBtn.addEventListener("click", function () { fecharModalLgpd(); }); lgpdRevokeBtn.addEventListener("click", function () { salvarConsentimentoLgpd(false); fecharModalLgpd(); statusEl.textContent = "Consentimento LGPD revogado."; }); lgpdOverlay.addEventListener("click", function (ev) { if (ev.target === lgpdOverlay) fecharModalLgpd(); }); lgpdLink.addEventListener("click", function () { abrirModalLgpd(null); });
 
     document.body.appendChild(fabGroup);
     document.body.appendChild(panel);
@@ -715,7 +715,7 @@
         var en = document.createElement("div");
         en.className = "wc-en";
         en.textContent = fraseEn;
-        box.appendChild(en);
+        var enRow = document.createElement("div"); enRow.className = "wc-en-row"; var slowBtn = document.createElement("button"); slowBtn.type = "button"; slowBtn.className = "wc-btn-slow"; slowBtn.textContent = "🐢 Lento"; slowBtn.title = "Ouvir frase em inglês mais devagar (0.65x)"; slowBtn.addEventListener("click", function () { if (!window.speechSynthesis) return; pararFala(); atualizarVozes(); var cfgSlow = lerConfigVoz(); var uSlow = new SpeechSynthesisUtterance(fraseEn); uSlow.lang = "en-US"; uSlow.rate = 0.65; uSlow.pitch = typeof cfgSlow.pitch === "number" ? cfgSlow.pitch : 0.92; var vozEnSlow = selecionarVoz("en-US", cfgSlow.vname); if (vozEnSlow) { uSlow.voice = vozEnSlow; } else { var todas = vozesDisponiveis.length ? vozesDisponiveis : (window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : []); var mascEn = todas.filter(function (v) { return /^en(-|_|$)/i.test(v.lang || "") && ehVozMasculina(v, "en-US"); })[0]; if (mascEn) uSlow.voice = mascEn; } uSlow.onstart = function () { falando = true; statusEl.textContent = "Falando lento (0.65x)..."; iniciarPulsoBoca(); }; uSlow.onend = function () { falando = false; statusEl.textContent = "Pronto para conversar"; pararPulsoBoca("happy"); }; uSlow.onerror = function () { falando = false; statusEl.textContent = "Pronto para conversar"; pararPulsoBoca("neutral"); }; window.speechSynthesis.speak(uSlow); }); enRow.appendChild(en); enRow.appendChild(slowBtn); box.appendChild(enRow);
       }
       msgs.appendChild(box);
       msgs.scrollTop = msgs.scrollHeight;
@@ -1029,38 +1029,38 @@
       }
 
       micBtn.addEventListener("click", function () {
-        iniciarReconhecimentoVoz(false);
+        garantirConsentimentoLgpd(function () { iniciarReconhecimentoVoz(false); });
       });
       (document.getElementById("walace-fab-mic") || fabMic).addEventListener("click", function () {
-        iniciarReconhecimentoVoz(true);
+        garantirConsentimentoLgpd(function () { iniciarReconhecimentoVoz(true); });
       });
       (document.getElementById("walace-fab-wake") || fabWake).addEventListener("click", function () {
-        alternarModoContinuo();
+        garantirConsentimentoLgpd(function () { alternarModoContinuo(); });
       });
       quickMic = document.getElementById("walace-quick-mic") || quickMic; if (quickMic) {
         quickMic.addEventListener("click", function () {
-          iniciarReconhecimentoVoz(true);
+          garantirConsentimentoLgpd(function () { iniciarReconhecimentoVoz(true); });
         });
       }
       quickWake = document.getElementById("walace-quick-wake") || quickWake; if (quickWake) {
         quickWake.addEventListener("click", function () {
-          alternarModoContinuo();
+          garantirConsentimentoLgpd(function () { alternarModoContinuo(); });
         });
       }
     }
 
     toggle.addEventListener("click", function () {
-      panel.classList.toggle("wc-open");
+      panel.classList.toggle("wc-open"); fabGroup.classList.toggle("wc-hidden", panel.classList.contains("wc-open"));
       if (panel.classList.contains("wc-open")) input.focus();
     });
     closeBtn.addEventListener("click", function () {
-      panel.classList.remove("wc-open");
+      panel.classList.remove("wc-open"); fabGroup.classList.remove("wc-hidden");
     });
-    stopBtn.addEventListener("click", pararFala);
+    stopBtn.addEventListener("click", pararFala); clearBtn.addEventListener("click", function () { historico = []; msgs.innerHTML = ""; });
     controls.addEventListener("submit", function (e) {
       e.preventDefault();
       modoOuvindoSilencioso = false;
-      enviarMensagem(input.value);
+      garantirConsentimentoLgpd(function () { enviarMensagem(input.value); });
     });
 
     configurarMicrofone(); preAquecerBackend();
