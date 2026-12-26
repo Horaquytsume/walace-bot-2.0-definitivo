@@ -1,0 +1,81 @@
+name: Bot de Verificação e Reparo Automático do Walace Bot
+
+on:
+  push:
+    branches:
+      - main
+      - preparo/gemini-seguro-20261226
+    paths-ignore:
+      - .github/workflows/walace-auto-repair.yml
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  verificar-e-reparar:
+    if: github.event_name != 'push' || (github.actor != 'walace-auto-repair[bot]' && !contains(github.event.head_commit.message, 'auto-repair'))
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verificar sintaxe Python
+        run: python3 -m py_compile integracao-ia/backend/main.py
+
+      - name: Verificar sintaxe JavaScript e executar testes
+        run: |
+          node --check integracao-ia/frontend/walace-ai.js
+          node --check integracao-ia/frontend/walace-ai.config.js
+          node --check integracao-ia/frontend/walace-chat.js
+          node --test integracao-ia/frontend/walace-ai.test.cjs
+
+      - name: Verificar build-pages.yml
+        run: |
+          if [ -f .github/workflows/build-pages.yml ]; then
+            if grep -q "integracao-ia/frontend" .github/workflows/build-pages.yml; then
+              echo "OK: build-pages.yml inclui a cópia de integracao-ia/frontend."
+            else
+              echo "::error::build-pages.yml não inclui a cópia de integracao-ia/frontend."
+              exit 1
+            fi
+          else
+            echo "::warning::.github/workflows/build-pages.yml não encontrado."
+          fi
+
+      - name: Reparo automático seguro do index.html
+        run: |
+          if [ -f index.html ] && ! grep -q "walace-ai.config.js" index.html && [ -f integracao-ia/frontend/index-reconstrucao.patch ]; then
+            echo "Aplicando patch integracao-ia/frontend/index-reconstrucao.patch..."
+            git apply integracao-ia/frontend/index-reconstrucao.patch
+          else
+            echo "Nenhum reparo necessário no index.html."
+          fi
+
+      - name: Commitar e enviar reparos automáticos
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "walace-auto-repair[bot]"
+            git config user.email "walace-auto-repair[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "fix(auto-repair): reaplica patch no index.html [skip ci]"
+            git push origin "${{ github.ref_name }}"
+          else
+            echo "Nenhuma alteração pendente para commit."
+          fi
