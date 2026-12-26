@@ -15,7 +15,7 @@
   var bocaRoboTimer = null;
   var poseFinalTimer = null;
   var falaToken = 0;
-  var falaTimer = null;
+  var falaTimer = null; var audioAtual = null;
   var vozesDisponiveis = [];
   var bocaAberta = false;
   var ultimaPoseResposta = "happy";
@@ -31,7 +31,7 @@
   var REGEX_VOZ_FEM_PT = /maria|francisca|luciana|thalita|brenda|elza|giovanna|leila|leticia|manuela|yara|female|feminin|afs|ptb/i;
   var REGEX_VOZ_MASC_EN = /andrew|brian|guy|christopher|daniel|davis|eric|alex|matthew|steffan|roger|tony|ryan|male/i;
   var REGEX_VOZ_FEM_EN = /samantha|aria|jenny|zira|michelle|ana|ava|emma|sara|female/i;
-  var REGEX_WAKE_WORD = /\b(?:walace\s*bot|wallace\s*bot|ei\s+walace|oi\s+walace|ok\s+walace)\b/i;
+  var REGEX_WAKE_WORD = /\b(walace(\s+bot)?|wallace(\s+bot)?|u[aá]lace(\s+bot)?|valace(\s+bot)?|oi\s+rob[oô]|ei\s+rob[oô])\b/i;
   var REGEX_PARAR_CONVERSA = /\b(?:parar|encerrar|tchau)\b/i;
 
   function atualizarVozes() {
@@ -509,7 +509,7 @@
         micBtn.classList.add("wc-active");
         fabMic.classList.add("wc-active");
         fabMic.textContent = "\ud83d\udd34 Ouvindo...";
-        if (quickMic) {
+        quickMic = document.getElementById("walace-quick-mic") || quickMic; if (quickMic) {
           quickMic.classList.add("wc-active");
           quickMic.textContent = "\ud83d\udd34 Ouvindo...";
         }
@@ -518,7 +518,7 @@
         micBtn.classList.remove("wc-active");
         fabMic.classList.remove("wc-active");
         fabMic.textContent = "\ud83c\udfa4 Falar";
-        if (quickMic) {
+        quickMic = document.getElementById("walace-quick-mic") || quickMic; if (quickMic) {
           quickMic.classList.remove("wc-active");
           quickMic.textContent = "\ud83c\udfa4 Falar com Walace";
         }
@@ -581,7 +581,7 @@
         falaTimer = null;
       }
       try {
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        if (audioAtual) { try { audioAtual.pause(); audioAtual.currentTime = 0; } catch (_) {} audioAtual = null; } if (window.speechSynthesis) window.speechSynthesis.cancel();
       } catch (_) {}
       pararPulsoBoca("");
       statusEl.textContent = ouvindo ? "Ouvindo..." : "Pronto para conversar";
@@ -600,7 +600,7 @@
       }, typeof atrasoMs === "number" ? atrasoMs : 350);
     }
 
-    function falarResposta(falaPt, fraseEn, pose, aoTerminar) {
+    function falarResposta(falaPt, fraseEn, pose, aoTerminar, audioPtB64) {
       pararFala();
       var token = falaToken;
       var cfg = lerConfigVoz();
@@ -609,14 +609,14 @@
       if (falaPt) {
         atualizarBalaoPrincipal(falaPt);
         if (typeof window.talk === "function") {
-          try { window.talk(falaPt); } catch (_) {}
+          /* sem TTS concorrente */
         }
       }
 
       function concluirFala() {
         pararPulsoBoca(ultimaPoseResposta);
         if (modoContinuo) {
-          statusEl.textContent = conversaAtiva ? "Conversa ativa - ouvindo..." : "Aguardando 'Walace Bot'...";
+          statusEl.textContent = conversaAtiva ? "Conversa ativa - ouvindo..." : "Aguardando 'Walace Bot'..."; if (conversaAtiva) atualizarBalaoPrincipal("\ud83c\udfa4 Estou ouvindo... pode falar!");
         } else {
           statusEl.textContent = ouvindo ? "Ouvindo..." : "Pronto para conversar";
         }
@@ -637,7 +637,7 @@
         return;
       }
 
-      var ss = window.speechSynthesis;
+      function iniciarFallbackSpeech(somenteEn) { var ssFb = window.speechSynthesis; if (!ssFb) { concluirFala(); return; } var filaFb = []; if (!somenteEn && falaPt) filaFb.push({ texto: String(falaPt), lang: "pt-BR" }); if (fraseEn) filaFb.push({ texto: String(fraseEn), lang: "en-US" }); if (!filaFb.length) { concluirFala(); return; } var idxFb = 0; function falarProximoFb() { if (token !== falaToken) return; if (idxFb >= filaFb.length) { concluirFala(); return; } var itemFb = filaFb[idxFb++]; var utterFb = new SpeechSynthesisUtterance(itemFb.texto); var selFb = selecionarVoz(itemFb.lang, cfg.vname); var vozFb = selFb ? selFb.voz : null; utterFb.lang = vozFb ? vozFb.lang : itemFb.lang; if (vozFb) utterFb.voice = vozFb; utterFb.rate = cfg.rate; utterFb.volume = 1; utterFb.pitch = (selFb && selFb.masculina) ? 0.90 : 0.65; utterFb.onstart = function () { if (token !== falaToken) return; statusEl.textContent = itemFb.lang === "en-US" ? "Falando (EN)..." : "Falando..."; iniciarPulsoBoca(); }; utterFb.onboundary = function () { if (token !== falaToken) return; mouth.classList.toggle("wc-pulse"); }; utterFb.onerror = function () { if (token !== falaToken) return; falarProximoFb(); }; utterFb.onend = function () { if (token !== falaToken) return; falarProximoFb(); }; try { ssFb.cancel(); if (ssFb.paused) ssFb.resume(); } catch (_) {} falaTimer = setTimeout(function () { if (token !== falaToken) return; try { ssFb.resume(); ssFb.speak(utterFb); } catch (_) { falarProximoFb(); } }, 50); } falarProximoFb(); } if (typeof audioPtB64 === "string" && audioPtB64.trim()) { try { var audio = new Audio("data:audio/mp3;base64," + audioPtB64.trim()); audioAtual = audio; audio.onplay = function () { if (token !== falaToken) return; statusEl.textContent = "Falando..."; controlarBocaRobo(true); iniciarPulsoBoca(); }; audio.onended = function () { if (token !== falaToken) return; audioAtual = null; if (fraseEn) { iniciarFallbackSpeech(true); } else { concluirFala(); } }; audio.onerror = function () { if (token !== falaToken) return; audioAtual = null; iniciarFallbackSpeech(false); }; var playPromise = audio.play(); if (playPromise && typeof playPromise.catch === "function") { playPromise.catch(function () { if (token !== falaToken) return; audioAtual = null; iniciarFallbackSpeech(false); }); } return; } catch (_) { audioAtual = null; } } var ss = window.speechSynthesis;
       if (!ss) {
         concluirFala();
         return;
@@ -666,7 +666,7 @@
         if (voz) utter.voice = voz;
         utter.rate = cfg.rate;
         utter.volume = 1;
-        utter.pitch = (sel && sel.masculina) ? 0.90 : 0.80;
+        utter.pitch = (sel && sel.masculina) ? 0.90 : 0.65;
 
         utter.onstart = function () {
           if (token !== falaToken) return;
@@ -760,7 +760,7 @@
       aguardandoResposta = true;
       statusEl.textContent = "Pensando... (pode levar alguns segundos)";
       if (modoOuvindoSilencioso || modoContinuo) {
-        atualizarBalaoPrincipal("Deixa eu pensar...");
+        atualizarBalaoPrincipal("\ud83e\udd14 Pensando...");
       }
 
       var controller = typeof AbortController === "function" ? new AbortController() : null;
@@ -785,7 +785,7 @@
           adicionarMensagem("bot", falaPt, fraseEn);
           registrarHistorico("bot", fraseEn ? falaPt + " " + fraseEn : falaPt);
           atualizarBalaoPrincipal(falaPt);
-          falarResposta(falaPt, fraseEn, pose);
+          falarResposta(falaPt, fraseEn, pose, null, data && data.audio_pt_b64);
         })
         .catch(function (err) {
           var isAbort = err && err.name === "AbortError";
@@ -829,7 +829,7 @@
       }
 
       var matchWake = texto.match(REGEX_WAKE_WORD);
-      if (!matchWake) return;
+      if (!matchWake) { var trecho = texto.slice(0, 60); atualizarBalaoPrincipal("\ud83c\udf99\ufe0f Ouvi: \"" + trecho + "\" \u2014 diga 'Walace Bot' para ativar."); return; }
 
       conversaAtiva = true;
       atualizarBotoesWake();
@@ -862,7 +862,7 @@
 
       recognition = new SpeechRec();
       recognition.lang = "pt-BR";
-      recognition.interimResults = false;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 1;
       recognition.continuous = false;
 
@@ -870,7 +870,7 @@
         ouvindo = true;
         atualizarBotoesMic(true);
         aplicarEstadoOuvindo(true);
-        statusEl.textContent = conversaAtiva ? "Conversa ativa - ouvindo..." : "Aguardando 'Walace Bot'...";
+        statusEl.textContent = conversaAtiva ? "Conversa ativa - ouvindo..." : "Aguardando 'Walace Bot'..."; if (conversaAtiva) atualizarBalaoPrincipal("\ud83c\udfa4 Estou ouvindo... pode falar!");
       };
 
       recognition.onresult = function (event) {
@@ -880,12 +880,12 @@
           if (last && last[0]) transcript = last[0].transcript;
         }
         if (transcript) {
-          processarFalaContinua(transcript);
+          if (last && last.isFinal) { processarFalaContinua(transcript); } else if (conversaAtiva) { atualizarBalaoPrincipal("\ud83c\udfa4 " + transcript); }
         }
       };
 
-      recognition.onerror = function () {
-        if (!modoContinuo) {
+      recognition.onerror = function (event) {
+        var errCode = (event && event.error) ? String(event.error) : "desconhecido"; var msgErr = (errCode === "not-allowed" || errCode === "service-not-allowed") ? "Permita o acesso ao microfone no navegador para falar com o Walace." : (errCode === "no-speech" ? "" : "Erro no microfone: " + errCode); if (msgErr) { statusEl.textContent = msgErr; atualizarBalaoPrincipal(msgErr); } if (!modoContinuo) {
           statusEl.textContent = "Não consegui ouvir. Tente de novo.";
         }
       };
@@ -907,7 +907,7 @@
         ouvindo = false;
         atualizarBotoesMic(false);
         aplicarEstadoOuvindo(false);
-        if (modoContinuo) agendarRetomadaEscuta(800);
+        atualizarBalaoPrincipal("Permita o acesso ao microfone no navegador para falar com o Walace."); if (modoContinuo) agendarRetomadaEscuta(800);
       }
     }
 
@@ -964,14 +964,14 @@
       pararFala();
       recognition = new SpeechRec();
       recognition.lang = "pt-BR";
-      recognition.interimResults = false;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 1;
 
       recognition.onstart = function () {
         ouvindo = true;
         atualizarBotoesMic(true);
         aplicarEstadoOuvindo(true);
-        statusEl.textContent = "Ouvindo...";
+        statusEl.textContent = "Ouvindo..."; if (modoOuvindoSilencioso) atualizarBalaoPrincipal("\ud83c\udfa4 Estou ouvindo... pode falar!");
       };
       recognition.onresult = function (event) {
         var transcript = "";
@@ -980,11 +980,11 @@
         }
         if (transcript) {
           input.value = transcript;
-          enviarMensagem(transcript);
+          if (event.results && event.results[0] && event.results[0].isFinal) { atualizarBalaoPrincipal("\ud83e\udd14 Pensando..."); enviarMensagem(transcript); } else if (modoOuvindoSilencioso) { atualizarBalaoPrincipal("\ud83c\udfa4 " + transcript); }
         }
       };
-      recognition.onerror = function () {
-        var aviso = "Não consegui ouvir. Tente de novo.";
+      recognition.onerror = function (event) {
+        var code = (event && event.error) ? String(event.error) : "desconhecido"; var aviso = (code === "not-allowed" || code === "service-not-allowed") ? "Permita o acesso ao microfone no navegador para falar com o Walace." : (code === "no-speech" ? "Não ouvi nada. Toque em \ud83c\udfa4 Falar e tente novamente." : "Erro no microfone: " + code); atualizarBalaoPrincipal(aviso);
         statusEl.textContent = aviso;
         if (modoOuvindoSilencioso) {
           atualizarBalaoPrincipal(aviso);
@@ -1017,11 +1017,11 @@
         fabMic.title = msgIndisp;
         fabWake.disabled = true;
         fabWake.title = msgIndisp;
-        if (quickMic) {
+        quickMic = document.getElementById("walace-quick-mic") || quickMic; if (quickMic) {
           quickMic.disabled = true;
           quickMic.title = msgIndisp;
         }
-        if (quickWake) {
+        quickWake = document.getElementById("walace-quick-wake") || quickWake; if (quickWake) {
           quickWake.disabled = true;
           quickWake.title = msgIndisp;
         }
@@ -1031,18 +1031,18 @@
       micBtn.addEventListener("click", function () {
         iniciarReconhecimentoVoz(false);
       });
-      fabMic.addEventListener("click", function () {
+      (document.getElementById("walace-fab-mic") || fabMic).addEventListener("click", function () {
         iniciarReconhecimentoVoz(true);
       });
-      fabWake.addEventListener("click", function () {
+      (document.getElementById("walace-fab-wake") || fabWake).addEventListener("click", function () {
         alternarModoContinuo();
       });
-      if (quickMic) {
+      quickMic = document.getElementById("walace-quick-mic") || quickMic; if (quickMic) {
         quickMic.addEventListener("click", function () {
           iniciarReconhecimentoVoz(true);
         });
       }
-      if (quickWake) {
+      quickWake = document.getElementById("walace-quick-wake") || quickWake; if (quickWake) {
         quickWake.addEventListener("click", function () {
           alternarModoContinuo();
         });
