@@ -12,9 +12,14 @@
   var ouvindo = false;
   var recognition = null;
   var pulsoTimer = null;
+  var bocaRoboTimer = null;
+  var poseFinalTimer = null;
   var falaToken = 0;
   var falaTimer = null;
   var vozesDisponiveis = [];
+  var bocaAberta = false;
+  var ultimaPoseResposta = "happy";
+  var modoOuvindoSilencioso = false;
 
   function atualizarVozes() {
     try {
@@ -73,14 +78,27 @@
     var voices = vozesDisponiveis || [];
     if (!voices.length) return null;
 
+    if (/^pt/i.test(lang)) {
+      return (
+        voices.filter(function (v) { return /^pt-BR$/i.test(String((v && v.lang) || "")); })[0] ||
+        voices.filter(function (v) { return /^pt/i.test(String((v && v.lang) || "")); })[0] ||
+        null
+      );
+    }
+
     if (/^en/i.test(lang)) {
       var enVoices = voices.filter(function (v) {
         return v && /^en/i.test(String(v.lang || ""));
       });
       if (!enVoices.length) return null;
-      if (vname) {
+      var preferredName = vname;
+      if (!preferredName) {
+        var cfg = lerConfigVoz();
+        preferredName = cfg.vname;
+      }
+      if (preferredName) {
         for (var i = 0; i < enVoices.length; i++) {
-          if (enVoices[i].name === vname) return enVoices[i];
+          if (enVoices[i].name === preferredName) return enVoices[i];
         }
       }
       enVoices.sort(function (a, b) {
@@ -89,31 +107,159 @@
       return enVoices[0] || null;
     }
 
-    if (/^pt/i.test(lang)) {
-      var scorePt = function (v) {
-        var s = 0;
-        var name = String((v && v.name) || "");
-        if (/natural|neural|google|enhanced|premium/i.test(name)) s += 30;
-        if (/compact|espeak/i.test(name)) s -= 30;
-        return s;
-      };
-      var ptBr = voices.filter(function (v) {
-        return v && /^pt[-_]BR$/i.test(String(v.lang || ""));
-      });
-      if (ptBr.length) {
-        ptBr.sort(function (a, b) { return scorePt(b) - scorePt(a); });
-        return ptBr[0];
-      }
-      var ptAny = voices.filter(function (v) {
-        return v && /^pt/i.test(String(v.lang || ""));
-      });
-      if (ptAny.length) {
-        ptAny.sort(function (a, b) { return scorePt(b) - scorePt(a); });
-        return ptAny[0];
-      }
+    return null;
+  }
+
+  function obterElementosRobo() {
+    var robot = document.getElementById("robot");
+    var stage = document.getElementById("stage");
+    var moodBadge = document.getElementById("moodBadge");
+    var bub = document.getElementById("bub");
+    var companion = document.getElementById("lessonCompanion");
+    var companionText = document.getElementById("companionText");
+    var companionRobot = null;
+    if (companion) {
+      companionRobot =
+        document.getElementById("companionRobot") ||
+        companion.querySelector("#companionRobot, .robot, [data-pose]");
+    }
+    return {
+      robot: robot,
+      stage: stage,
+      moodBadge: moodBadge,
+      bub: bub,
+      companion: companion,
+      companionText: companionText,
+      companionRobot: companionRobot
+    };
+  }
+
+  function atualizarBalaoPrincipal(texto) {
+    var msg = String(texto || "").trim();
+    if (!msg) return;
+    var els = obterElementosRobo();
+    if (els.bub) {
+      try { els.bub.textContent = msg; } catch (_) {}
+    }
+    if (els.companionText) {
+      try { els.companionText.textContent = msg; } catch (_) {}
+    }
+  }
+
+  function controlarBocaRobo(ativo, poseFinal) {
+    var els = obterElementosRobo();
+
+    if (poseFinalTimer) {
+      clearTimeout(poseFinalTimer);
+      poseFinalTimer = null;
     }
 
-    return null;
+    if (ativo) {
+      bocaAberta = true;
+      if (els.robot) {
+        els.robot.dataset.mood = "";
+        els.robot.classList.add("talk");
+        els.robot.dataset.pose = "talk";
+      }
+      if (els.stage) {
+        els.stage.dataset.mood = "";
+      }
+      if (els.companionRobot) {
+        els.companionRobot.dataset.mood = "";
+        els.companionRobot.classList.add("talk");
+        els.companionRobot.dataset.pose = "talk";
+      }
+
+      if (bocaRoboTimer) clearInterval(bocaRoboTimer);
+      bocaRoboTimer = setInterval(function () {
+        if (!falando) return;
+        var curr = obterElementosRobo();
+        bocaAberta = !bocaAberta;
+        var poseAtual = bocaAberta ? "talk" : "talkc";
+        if (curr.robot) {
+          curr.robot.dataset.mood = "";
+          curr.robot.classList.add("talk");
+          curr.robot.dataset.pose = poseAtual;
+        }
+        if (curr.stage) {
+          curr.stage.dataset.mood = "";
+        }
+        if (curr.companionRobot) {
+          curr.companionRobot.dataset.mood = "";
+          curr.companionRobot.classList.add("talk");
+          curr.companionRobot.dataset.pose = poseAtual;
+        }
+      }, 185);
+      return;
+    }
+
+    if (bocaRoboTimer) {
+      clearInterval(bocaRoboTimer);
+      bocaRoboTimer = null;
+    }
+    bocaAberta = false;
+
+    if (els.robot) {
+      els.robot.classList.remove("talk");
+    }
+    if (els.companionRobot) {
+      els.companionRobot.classList.remove("talk");
+    }
+
+    var pose = poseFinal || "";
+    if (pose) {
+      if (els.robot) els.robot.dataset.pose = pose;
+      if (els.stage) els.stage.dataset.mood = pose;
+      if (els.companionRobot) els.companionRobot.dataset.pose = pose;
+      poseFinalTimer = setTimeout(function () {
+        if (falando || ouvindo) return;
+        var curr = obterElementosRobo();
+        if (curr.robot) curr.robot.dataset.pose = "idle";
+        if (curr.stage) curr.stage.dataset.mood = "";
+        if (curr.companionRobot) curr.companionRobot.dataset.pose = "idle";
+      }, 1600);
+    } else {
+      if (els.robot) els.robot.dataset.pose = "idle";
+      if (els.companionRobot) els.companionRobot.dataset.pose = "idle";
+    }
+  }
+
+  function aplicarEstadoOuvindo(ativo) {
+    var els = obterElementosRobo();
+    if (ativo) {
+      if (poseFinalTimer) {
+        clearTimeout(poseFinalTimer);
+        poseFinalTimer = null;
+      }
+      if (bocaRoboTimer) {
+        clearInterval(bocaRoboTimer);
+        bocaRoboTimer = null;
+      }
+      if (els.robot) {
+        els.robot.classList.remove("talk");
+        els.robot.dataset.pose = "think";
+      }
+      if (els.companionRobot) {
+        els.companionRobot.classList.remove("talk");
+        els.companionRobot.dataset.pose = "think";
+      }
+      if (els.moodBadge) {
+        els.moodBadge.textContent = "\ud83c\udfa4";
+      }
+      if (els.bub) {
+        els.bub.textContent = "Estou te ouvindo... pode falar!";
+      }
+      if (els.companionText) {
+        els.companionText.textContent = "Estou te ouvindo... pode falar!";
+      }
+    } else if (!falando) {
+      if (els.robot && els.robot.dataset.pose === "think") {
+        els.robot.dataset.pose = "idle";
+      }
+      if (els.companionRobot && els.companionRobot.dataset.pose === "think") {
+        els.companionRobot.dataset.pose = "idle";
+      }
+    }
   }
 
   function obterEndpointChat() {
@@ -133,8 +279,14 @@
     var style = document.createElement("style");
     style.id = "walace-chat-styles";
     style.textContent = [
-      "#walace-chat-toggle{position:fixed;right:18px;bottom:18px;z-index:9998;display:flex;align-items:center;gap:8px;padding:12px 18px;border:none;border-radius:999px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font:600 14px/1 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(14,165,233,.4);cursor:pointer;transition:transform .2s,box-shadow .2s}",
-      "#walace-chat-toggle:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(14,165,233,.5)}",
+      "#walace-fab-group{position:fixed;right:18px;bottom:18px;z-index:9998;display:flex;align-items:center;gap:8px}",
+      "#walace-fab-mic{display:flex;align-items:center;gap:8px;padding:12px 18px;border:none;border-radius:999px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font:700 14px/1 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(14,165,233,.45);cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}",
+      "#walace-fab-mic:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(14,165,233,.55)}",
+      "#walace-fab-mic.wc-active{background:linear-gradient(135deg,#e11d48,#be123c);box-shadow:0 8px 24px rgba(225,29,72,.5)}",
+      "#walace-fab-mic:disabled{opacity:.55;cursor:not-allowed;transform:none}",
+      "#walace-chat-toggle{display:flex;align-items:center;gap:6px;padding:11px 14px;border:1px solid rgba(56,189,248,.45);border-radius:999px;background:rgba(15,23,42,.92);color:#e2e8f0;font:600 13px/1 system-ui,-apple-system,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer;transition:transform .2s,background .2s,border-color .2s}",
+      "#walace-chat-toggle:hover{transform:translateY(-2px);background:rgba(30,41,59,.96);border-color:#38bdf8}",
+      "#walace-quick-mic.wc-active{background:#e11d48!important;color:#fff!important;border-color:#fb7185!important}",
       "#walace-chat-panel{position:fixed;right:18px;bottom:76px;z-index:9999;width:330px;max-width:calc(100vw - 24px);max-height:72vh;display:none;flex-direction:column;background:rgba(15,23,42,.96);border:1px solid rgba(56,189,248,.35);border-radius:16px;color:#e2e8f0;font:14px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.55);overflow:hidden;backdrop-filter:blur(10px)}",
       "#walace-chat-panel.wc-open{display:flex}",
       ".wc-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(2,132,199,.18);border-bottom:1px solid rgba(56,189,248,.2)}",
@@ -175,10 +327,44 @@
     if (document.getElementById("walace-chat-toggle")) return;
     injetarEstilos();
 
+    var fabGroup = document.createElement("div");
+    fabGroup.id = "walace-fab-group";
+
+    var fabMic = document.createElement("button");
+    fabMic.id = "walace-fab-mic";
+    fabMic.type = "button";
+    fabMic.title = "Falar diretamente com Walace sem abrir o chat";
+    fabMic.textContent = "\ud83c\udfa4 Falar";
+
     var toggle = document.createElement("button");
     toggle.id = "walace-chat-toggle";
     toggle.type = "button";
-    toggle.textContent = "Falar com Walace";
+    toggle.title = "Abrir histórico e chat por texto";
+    toggle.textContent = "\ud83d\udcac Chat";
+
+    fabGroup.appendChild(fabMic);
+    fabGroup.appendChild(toggle);
+
+    var quickMic = null;
+    var quickBar = document.querySelector("div.quick-bar");
+    if (quickBar && !document.getElementById("walace-quick-mic")) {
+      quickMic = document.createElement("button");
+      quickMic.id = "walace-quick-mic";
+      quickMic.type = "button";
+      var qSpeak = document.getElementById("qSpeak");
+      if (qSpeak && qSpeak.className) {
+        quickMic.className = qSpeak.className;
+      } else {
+        quickMic.className = "wc-btn";
+      }
+      quickMic.title = "Falar diretamente com Walace pelo microfone";
+      quickMic.textContent = "\ud83c\udfa4 Falar com Walace";
+      if (qSpeak && qSpeak.parentNode === quickBar) {
+        quickBar.insertBefore(quickMic, qSpeak.nextSibling);
+      } else {
+        quickBar.appendChild(quickMic);
+      }
+    }
 
     var panel = document.createElement("div");
     panel.id = "walace-chat-panel";
@@ -251,8 +437,30 @@
     panel.appendChild(msgs);
     panel.appendChild(controls);
 
-    document.body.appendChild(toggle);
+    document.body.appendChild(fabGroup);
     document.body.appendChild(panel);
+
+    function atualizarBotoesMic(ativo) {
+      if (ativo) {
+        micBtn.classList.add("wc-active");
+        fabMic.classList.add("wc-active");
+        fabMic.textContent = "\ud83d\udd34 Ouvindo...";
+        if (quickMic) {
+          quickMic.classList.add("wc-active");
+          quickMic.textContent = "\ud83d\udd34 Ouvindo...";
+        }
+        mouth.classList.add("wc-listening");
+      } else {
+        micBtn.classList.remove("wc-active");
+        fabMic.classList.remove("wc-active");
+        fabMic.textContent = "\ud83c\udfa4 Falar";
+        if (quickMic) {
+          quickMic.classList.remove("wc-active");
+          quickMic.textContent = "\ud83c\udfa4 Falar com Walace";
+        }
+        mouth.classList.remove("wc-listening");
+      }
+    }
 
     function setGesticulacao(ativo) {
       var viewers = document.querySelectorAll("model-viewer");
@@ -269,16 +477,18 @@
       falando = true;
       mouth.classList.add("wc-speaking");
       setGesticulacao(true);
+      controlarBocaRobo(true);
       if (pulsoTimer) clearInterval(pulsoTimer);
       pulsoTimer = setInterval(function () {
         if (falando) mouth.classList.toggle("wc-pulse");
       }, 160);
     }
 
-    function pararPulsoBoca() {
+    function pararPulsoBoca(poseFinal) {
       falando = false;
       mouth.classList.remove("wc-speaking", "wc-pulse");
       setGesticulacao(false);
+      controlarBocaRobo(false, poseFinal);
       if (pulsoTimer) {
         clearInterval(pulsoTimer);
         pulsoTimer = null;
@@ -294,7 +504,7 @@
       try {
         if (window.speechSynthesis) window.speechSynthesis.cancel();
       } catch (_) {}
-      pararPulsoBoca();
+      pararPulsoBoca("");
       statusEl.textContent = ouvindo ? "Ouvindo..." : "Pronto para conversar";
     }
 
@@ -302,12 +512,13 @@
       pararFala();
       var token = falaToken;
       var cfg = lerConfigVoz();
+      ultimaPoseResposta = pose || "happy";
 
-      if (pose && typeof window.mood === "function") {
-        try { window.mood(pose, true); } catch (_) {}
-      }
-      if (falaPt && typeof window.talk === "function") {
-        try { window.talk(falaPt); } catch (_) {}
+      if (falaPt) {
+        atualizarBalaoPrincipal(falaPt);
+        if (typeof window.talk === "function") {
+          try { window.talk(falaPt); } catch (_) {}
+        }
       }
 
       if (cfg.voice === false) {
@@ -315,7 +526,7 @@
         statusEl.textContent = "Respondido (voz desativada)";
         falaTimer = setTimeout(function () {
           if (token !== falaToken) return;
-          pararPulsoBoca();
+          pararPulsoBoca(ultimaPoseResposta);
           statusEl.textContent = ouvindo ? "Ouvindo..." : "Pronto para conversar";
         }, 1200);
         return;
@@ -333,7 +544,7 @@
       function falarProximo() {
         if (token !== falaToken) return;
         if (idx >= fila.length) {
-          pararPulsoBoca();
+          pararPulsoBoca(ultimaPoseResposta);
           statusEl.textContent = "Pronto para conversar";
           return;
         }
@@ -415,7 +626,10 @@
 
       var endpoint = obterEndpointChat();
       if (!endpoint) {
-        adicionarMensagem("bot", "Endpoint do chat não configurado.");
+        var erroCfg = "Endpoint do chat não configurado.";
+        adicionarMensagem("bot", erroCfg);
+        atualizarBalaoPrincipal(erroCfg);
+        controlarBocaRobo(false, "oops");
         return;
       }
 
@@ -433,6 +647,9 @@
       input.value = "";
       sendBtn.disabled = true;
       statusEl.textContent = "Pensando... (pode levar alguns segundos)";
+      if (modoOuvindoSilencioso) {
+        atualizarBalaoPrincipal("Deixa eu pensar...");
+      }
 
       var controller = typeof AbortController === "function" ? new AbortController() : null;
       var timer = setTimeout(function () {
@@ -452,9 +669,10 @@
         .then(function (data) {
           var falaPt = (data && (data.fala_pt || data.resposta || data.mensagem)) || "Recebi sua mensagem!";
           var fraseEn = (data && data.frase_en) ? String(data.frase_en) : "";
-          var pose = (data && data.pose) ? String(data.pose) : "";
+          var pose = (data && data.pose) ? String(data.pose) : "happy";
           adicionarMensagem("bot", falaPt, fraseEn);
           registrarHistorico("bot", fraseEn ? falaPt + " " + fraseEn : falaPt);
+          atualizarBalaoPrincipal(falaPt);
           falarResposta(falaPt, fraseEn, pose);
         })
         .catch(function (err) {
@@ -463,67 +681,99 @@
             ? "O servidor demorou para responder. Tente novamente em instantes."
             : "Não foi possível conectar ao Walace agora.";
           adicionarMensagem("bot", aviso);
+          atualizarBalaoPrincipal(aviso);
+          controlarBocaRobo(false, "oops");
           statusEl.textContent = "Erro de conexão";
         })
         .finally(function () {
           clearTimeout(timer);
           sendBtn.disabled = false;
+          modoOuvindoSilencioso = false;
         });
+    }
+
+    function iniciarReconhecimentoVoz(silenciosoForaDoChat) {
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+
+      if (ouvindo && recognition) {
+        try { recognition.stop(); } catch (_) {}
+        return;
+      }
+
+      modoOuvindoSilencioso = !!silenciosoForaDoChat;
+      pararFala();
+      recognition = new SpeechRec();
+      recognition.lang = "pt-BR";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = function () {
+        ouvindo = true;
+        atualizarBotoesMic(true);
+        aplicarEstadoOuvindo(true);
+        statusEl.textContent = "Ouvindo...";
+      };
+      recognition.onresult = function (event) {
+        var transcript = "";
+        if (event.results && event.results[0] && event.results[0][0]) {
+          transcript = event.results[0][0].transcript;
+        }
+        if (transcript) {
+          input.value = transcript;
+          enviarMensagem(transcript);
+        }
+      };
+      recognition.onerror = function () {
+        var aviso = "Não consegui ouvir. Tente de novo.";
+        statusEl.textContent = aviso;
+        if (modoOuvindoSilencioso) {
+          atualizarBalaoPrincipal(aviso);
+          controlarBocaRobo(false, "oops");
+        }
+      };
+      recognition.onend = function () {
+        ouvindo = false;
+        atualizarBotoesMic(false);
+        aplicarEstadoOuvindo(false);
+        if (!falando) statusEl.textContent = "Pronto para conversar";
+      };
+
+      try {
+        recognition.start();
+      } catch (_) {
+        ouvindo = false;
+        atualizarBotoesMic(false);
+        aplicarEstadoOuvindo(false);
+      }
     }
 
     function configurarMicrofone() {
       var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
+        var msgIndisp = "Reconhecimento de voz não suportado neste navegador";
         micBtn.disabled = true;
-        micBtn.title = "Reconhecimento de voz não suportado neste navegador";
+        micBtn.title = msgIndisp;
+        fabMic.disabled = true;
+        fabMic.title = msgIndisp;
+        if (quickMic) {
+          quickMic.disabled = true;
+          quickMic.title = msgIndisp;
+        }
         return;
       }
 
       micBtn.addEventListener("click", function () {
-        if (ouvindo && recognition) {
-          try { recognition.stop(); } catch (_) {}
-          return;
-        }
-        pararFala();
-        recognition = new SpeechRec();
-        recognition.lang = "pt-BR";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-
-        recognition.onstart = function () {
-          ouvindo = true;
-          micBtn.classList.add("wc-active");
-          mouth.classList.add("wc-listening");
-          statusEl.textContent = "Ouvindo...";
-        };
-        recognition.onresult = function (event) {
-          var transcript = "";
-          if (event.results && event.results[0] && event.results[0][0]) {
-            transcript = event.results[0][0].transcript;
-          }
-          if (transcript) {
-            input.value = transcript;
-            enviarMensagem(transcript);
-          }
-        };
-        recognition.onerror = function () {
-          statusEl.textContent = "Não consegui ouvir. Tente de novo.";
-        };
-        recognition.onend = function () {
-          ouvindo = false;
-          micBtn.classList.remove("wc-active");
-          mouth.classList.remove("wc-listening");
-          if (!falando) statusEl.textContent = "Pronto para conversar";
-        };
-
-        try {
-          recognition.start();
-        } catch (_) {
-          ouvindo = false;
-          micBtn.classList.remove("wc-active");
-          mouth.classList.remove("wc-listening");
-        }
+        iniciarReconhecimentoVoz(false);
       });
+      fabMic.addEventListener("click", function () {
+        iniciarReconhecimentoVoz(true);
+      });
+      if (quickMic) {
+        quickMic.addEventListener("click", function () {
+          iniciarReconhecimentoVoz(true);
+        });
+      }
     }
 
     toggle.addEventListener("click", function () {
@@ -536,6 +786,7 @@
     stopBtn.addEventListener("click", pararFala);
     controls.addEventListener("submit", function (e) {
       e.preventDefault();
+      modoOuvindoSilencioso = false;
       enviarMensagem(input.value);
     });
 
