@@ -15,7 +15,7 @@
   var bocaRoboTimer = null;
   var poseFinalTimer = null;
   var falaToken = 0;
-  var falaTimer = null; var audioAtual = null;
+  var falaTimer = null; var audioAtual = null; var audioCtxGlobal = null; var bocaRafId = null; var bocaAudioAtivo = false; function preAquecerBackend() { try { var ep = obterEndpointChat(); if (!ep) return; var healthUrl = ep.replace(/\/api\/chat\/?$/i, "/health"); if (healthUrl && healthUrl !== ep && typeof fetch === "function") { fetch(healthUrl, { method: "GET", mode: "cors" }).catch(function () {}); } } catch (_) {} } function obterContextoLicao() { try { var partes = []; var lname = document.getElementById("lname"); if (lname && lname.offsetParent !== null) { var titulo = (lname.innerText || lname.textContent || "").replace(/\s+/g, " ").trim(); if (titulo) partes.push("Lição: " + titulo); } var seletores = ["#stage .prompt", "#stage .question", "#stage .word", ".stage .prompt", ".stage .question", ".exercise-title", ".lesson-prompt", "#question", "#prompt", "#word"]; for (var i = 0; i < seletores.length; i++) { var els = document.querySelectorAll(seletores[i]); for (var j = 0; j < els.length; j++) { var el = els[j]; if (!el || el.offsetParent === null) continue; if (el.closest && el.closest("#walace-chat-panel, #walace-chat-msgs, .wc-panel, .wc-msgs")) continue; var txt = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim(); if (txt && partes.indexOf(txt) === -1) partes.push(txt); } } var res = partes.join(" | ").replace(/\s+/g, " ").trim(); return res.length > 200 ? res.slice(0, 200).trim() : res; } catch (_) { return ""; } } function conectarBocaAoAudio(audioEl) { var parado = false; function parar() { if (parado) return; parado = true; bocaAudioAtivo = false; if (bocaRafId) { try { cancelAnimationFrame(bocaRafId); } catch (_) {} bocaRafId = null; } try { var bars = document.querySelectorAll(".wc-bar"); for (var bi = 0; bi < bars.length; bi++) bars[bi].style.height = ""; } catch (_) {} } try { var AC = window.AudioContext || window.webkitAudioContext; if (!AC || !audioEl || typeof requestAnimationFrame !== "function") return parar; if (!audioCtxGlobal) audioCtxGlobal = new AC(); if (audioCtxGlobal.state === "suspended" && typeof audioCtxGlobal.resume === "function") audioCtxGlobal.resume().catch(function () {}); var src = audioCtxGlobal.createMediaElementSource(audioEl); var analyser = audioCtxGlobal.createAnalyser(); analyser.fftSize = 256; src.connect(analyser); analyser.connect(audioCtxGlobal.destination); var data = new Uint8Array(analyser.fftSize); bocaAudioAtivo = true; var tick = function () { if (parado || !audioEl || audioEl.paused || audioEl.ended || !falando) { parar(); return; } analyser.getByteTimeDomainData(data); var soma = 0; for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; soma += v * v; } var rms = Math.sqrt(soma / data.length); var poseAtual = rms > 0.03 ? "talk" : "talkc"; var els = obterElementosRobo(); if (els.robot) { els.robot.dataset.mood = ""; els.robot.classList.add("talk"); els.robot.dataset.pose = poseAtual; } if (els.companionRobot) { els.companionRobot.dataset.mood = ""; els.companionRobot.classList.add("talk"); els.companionRobot.dataset.pose = poseAtual; } var bars = document.querySelectorAll(".wc-bar"); for (var b = 0; b < bars.length; b++) { var fator = 0.65 + 0.35 * Math.sin(b * 1.4 + Date.now() / 70); var h = Math.max(4, Math.min(26, Math.round(5 + rms * 180 * fator))); bars[b].style.height = h + "px"; } bocaRafId = requestAnimationFrame(tick); }; bocaRafId = requestAnimationFrame(tick); return parar; } catch (_) { parar(); return parar; } }
   var vozesDisponiveis = [];
   var bocaAberta = false;
   var ultimaPoseResposta = "happy";
@@ -207,7 +207,7 @@
 
       if (bocaRoboTimer) clearInterval(bocaRoboTimer);
       bocaRoboTimer = setInterval(function () {
-        if (!falando) return;
+        if (!falando || bocaAudioAtivo) return;
         var curr = obterElementosRobo();
         bocaAberta = !bocaAberta;
         var poseAtual = bocaAberta ? "talk" : "talkc";
@@ -565,7 +565,7 @@
 
     function pararPulsoBoca(poseFinal) {
       falando = false;
-      mouth.classList.remove("wc-speaking", "wc-pulse");
+      bocaAudioAtivo = false; if (bocaRafId) { try { cancelAnimationFrame(bocaRafId); } catch (_) {} bocaRafId = null; } try { var _bars = document.querySelectorAll(".wc-bar"); for (var _bi = 0; _bi < _bars.length; _bi++) _bars[_bi].style.height = ""; } catch (_) {} mouth.classList.remove("wc-speaking", "wc-pulse");
       setGesticulacao(false);
       controlarBocaRobo(false, poseFinal);
       if (pulsoTimer) {
@@ -600,7 +600,7 @@
       }, typeof atrasoMs === "number" ? atrasoMs : 350);
     }
 
-    function falarResposta(falaPt, fraseEn, pose, aoTerminar, audioPtB64) {
+    function falarResposta(falaPt, fraseEn, pose, aoTerminar, audioPtB64, audioEnB64) {
       pararFala();
       var token = falaToken;
       var cfg = lerConfigVoz();
@@ -637,7 +637,7 @@
         return;
       }
 
-      function iniciarFallbackSpeech(somenteEn) { var ssFb = window.speechSynthesis; if (!ssFb) { concluirFala(); return; } var filaFb = []; if (!somenteEn && falaPt) filaFb.push({ texto: String(falaPt), lang: "pt-BR" }); if (fraseEn) filaFb.push({ texto: String(fraseEn), lang: "en-US" }); if (!filaFb.length) { concluirFala(); return; } var idxFb = 0; function falarProximoFb() { if (token !== falaToken) return; if (idxFb >= filaFb.length) { concluirFala(); return; } var itemFb = filaFb[idxFb++]; var utterFb = new SpeechSynthesisUtterance(itemFb.texto); var selFb = selecionarVoz(itemFb.lang, cfg.vname); var vozFb = selFb ? selFb.voz : null; utterFb.lang = vozFb ? vozFb.lang : itemFb.lang; if (vozFb) utterFb.voice = vozFb; utterFb.rate = cfg.rate; utterFb.volume = 1; utterFb.pitch = (selFb && selFb.masculina) ? 0.90 : 0.65; utterFb.onstart = function () { if (token !== falaToken) return; statusEl.textContent = itemFb.lang === "en-US" ? "Falando (EN)..." : "Falando..."; iniciarPulsoBoca(); }; utterFb.onboundary = function () { if (token !== falaToken) return; mouth.classList.toggle("wc-pulse"); }; utterFb.onerror = function () { if (token !== falaToken) return; falarProximoFb(); }; utterFb.onend = function () { if (token !== falaToken) return; falarProximoFb(); }; try { ssFb.cancel(); if (ssFb.paused) ssFb.resume(); } catch (_) {} falaTimer = setTimeout(function () { if (token !== falaToken) return; try { ssFb.resume(); ssFb.speak(utterFb); } catch (_) { falarProximoFb(); } }, 50); } falarProximoFb(); } if (typeof audioPtB64 === "string" && audioPtB64.trim()) { try { var audio = new Audio("data:audio/mp3;base64," + audioPtB64.trim()); audioAtual = audio; audio.onplay = function () { if (token !== falaToken) return; statusEl.textContent = "Falando..."; controlarBocaRobo(true); iniciarPulsoBoca(); }; audio.onended = function () { if (token !== falaToken) return; audioAtual = null; if (fraseEn) { iniciarFallbackSpeech(true); } else { concluirFala(); } }; audio.onerror = function () { if (token !== falaToken) return; audioAtual = null; iniciarFallbackSpeech(false); }; var playPromise = audio.play(); if (playPromise && typeof playPromise.catch === "function") { playPromise.catch(function () { if (token !== falaToken) return; audioAtual = null; iniciarFallbackSpeech(false); }); } return; } catch (_) { audioAtual = null; } } var ss = window.speechSynthesis;
+      function iniciarFallbackSpeech(somenteEn) { var ssFb = window.speechSynthesis; if (!ssFb) { concluirFala(); return; } var filaFb = []; if (!somenteEn && falaPt) filaFb.push({ texto: String(falaPt), lang: "pt-BR" }); if (fraseEn) filaFb.push({ texto: String(fraseEn), lang: "en-US" }); if (!filaFb.length) { concluirFala(); return; } var idxFb = 0; function falarProximoFb() { if (token !== falaToken) return; if (idxFb >= filaFb.length) { concluirFala(); return; } var itemFb = filaFb[idxFb++]; var utterFb = new SpeechSynthesisUtterance(itemFb.texto); var selFb = selecionarVoz(itemFb.lang, cfg.vname); var vozFb = selFb ? selFb.voz : null; utterFb.lang = vozFb ? vozFb.lang : itemFb.lang; if (vozFb) utterFb.voice = vozFb; utterFb.rate = cfg.rate; utterFb.volume = 1; utterFb.pitch = (selFb && selFb.masculina) ? 0.90 : 0.65; utterFb.onstart = function () { if (token !== falaToken) return; statusEl.textContent = itemFb.lang === "en-US" ? "Falando (EN)..." : "Falando..."; iniciarPulsoBoca(); }; utterFb.onboundary = function () { if (token !== falaToken) return; mouth.classList.toggle("wc-pulse"); }; utterFb.onerror = function () { if (token !== falaToken) return; falarProximoFb(); }; utterFb.onend = function () { if (token !== falaToken) return; falarProximoFb(); }; try { ssFb.cancel(); if (ssFb.paused) ssFb.resume(); } catch (_) {} falaTimer = setTimeout(function () { if (token !== falaToken) return; try { ssFb.resume(); ssFb.speak(utterFb); } catch (_) { falarProximoFb(); } }, 50); } falarProximoFb(); } function tocarAudioEn() { if (typeof audioEnB64 === "string" && audioEnB64.trim()) { try { var audioEn = new Audio("data:audio/mp3;base64," + audioEnB64.trim()); audioAtual = audioEn; var limparEn = function () {}; audioEn.onplay = function () { if (token !== falaToken) return; statusEl.textContent = "Falando (EN)..."; controlarBocaRobo(true); iniciarPulsoBoca(); limparEn = conectarBocaAoAudio(audioEn); }; audioEn.onended = function () { limparEn(); if (token !== falaToken) return; audioAtual = null; concluirFala(); }; audioEn.onerror = function () { limparEn(); if (token !== falaToken) return; audioAtual = null; if (fraseEn) { iniciarFallbackSpeech(true); } else { concluirFala(); } }; var playEnPromise = audioEn.play(); if (playEnPromise && typeof playEnPromise.catch === "function") { playEnPromise.catch(function () { limparEn(); if (token !== falaToken) return; audioAtual = null; if (fraseEn) { iniciarFallbackSpeech(true); } else { concluirFala(); } }); } return; } catch (_) { audioAtual = null; } } if (fraseEn) { iniciarFallbackSpeech(true); } else { concluirFala(); } } if (typeof audioPtB64 === "string" && audioPtB64.trim()) { try { var audio = new Audio("data:audio/mp3;base64," + audioPtB64.trim()); audioAtual = audio; var limparPt = function () {}; audio.onplay = function () { if (token !== falaToken) return; statusEl.textContent = "Falando..."; controlarBocaRobo(true); iniciarPulsoBoca(); limparPt = conectarBocaAoAudio(audio); }; audio.onended = function () { limparPt(); if (token !== falaToken) return; audioAtual = null; tocarAudioEn(); }; audio.onerror = function () { limparPt(); if (token !== falaToken) return; audioAtual = null; iniciarFallbackSpeech(false); }; var playPromise = audio.play(); if (playPromise && typeof playPromise.catch === "function") { playPromise.catch(function () { limparPt(); if (token !== falaToken) return; audioAtual = null; iniciarFallbackSpeech(false); }); } return; } catch (_) { audioAtual = null; } } var ss = window.speechSynthesis;
       if (!ss) {
         concluirFala();
         return;
@@ -771,7 +771,7 @@
       fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mensagem: msg, historico: historicoEnvio }),
+        body: JSON.stringify({ mensagem: msg, historico: historicoEnvio, contexto_licao: obterContextoLicao() }),
         signal: controller ? controller.signal : undefined
       })
         .then(function (resp) {
@@ -785,7 +785,7 @@
           adicionarMensagem("bot", falaPt, fraseEn);
           registrarHistorico("bot", fraseEn ? falaPt + " " + fraseEn : falaPt);
           atualizarBalaoPrincipal(falaPt);
-          falarResposta(falaPt, fraseEn, pose, null, data && data.audio_pt_b64);
+          falarResposta(falaPt, fraseEn, pose, null, data && data.audio_pt_b64, data && data.audio_en_b64);
         })
         .catch(function (err) {
           var isAbort = err && err.name === "AbortError";
@@ -1063,7 +1063,7 @@
       enviarMensagem(input.value);
     });
 
-    configurarMicrofone();
+    configurarMicrofone(); preAquecerBackend();
   }
 
   if (document.readyState === "loading") {
