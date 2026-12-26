@@ -224,6 +224,27 @@ def _chat_fallback() -> ChatResponse:
     )
 
 
+def _log_gemini_error(endpoint: str, exc: Exception) -> None:
+    if isinstance(exc, httpx.HTTPStatusError):
+        detail = (exc.response.text or "")[:180].replace("\n", " ")
+        print(f"[{endpoint}] {type(exc).__name__} status={exc.response.status_code} detail={detail}", flush=True)
+    else:
+        print(f"[{endpoint}] {type(exc).__name__}", flush=True)
+
+
+async def _post_gemini(api_key: str, payload: dict) -> dict:
+    primary_url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+    vertex_url = f"https://aiplatform.googleapis.com/v1beta1/publishers/google/models/{GEMINI_MODEL}:generateContent"
+    timeout = httpx.Timeout(25.0, connect=5.0)
+    headers = {"x-goog-api-key": api_key}
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        response = await client.post(primary_url, headers=headers, json=payload)
+        if response.status_code in (401, 403) and api_key.startswith("AQ."):
+            response = await client.post(vertex_url, headers=headers, json=payload)
+        response.raise_for_status()
+        return response.json()
+
+
 async def _call_gemini(context: dict[str, str], api_key: str) -> dict:
     prompt = (
         "Você é o tutor de inglês para adultos Walace Bot. Produza JSON somente com fala_pt, frase_en, pose, audio_key. "
@@ -232,10 +253,10 @@ async def _call_gemini(context: dict[str, str], api_key: str) -> dict:
         "O contexto contém apenas dados de catálogo validados; nunca peça nem revele dados pessoais. Contexto: "
         + json.dumps(context, ensure_ascii=False)
     )
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
+            "thinkingConfig": {"thinkingBudget": 0},
             "responseMimeType": "application/json",
             "responseSchema": {
                 "type": "OBJECT",
@@ -249,11 +270,7 @@ async def _call_gemini(context: dict[str, str], api_key: str) -> dict:
             },
         },
     }
-    timeout = httpx.Timeout(8.0, connect=3.0)
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        response = await client.post(url, headers={"x-goog-api-key": api_key}, json=payload)
-        response.raise_for_status()
-        body = response.json()
+    body = await _post_gemini(api_key, payload)
     text = body["candidates"][0]["content"]["parts"][0]["text"]
     return json.loads(text)
 
@@ -276,10 +293,10 @@ async def _call_gemini_chat(mensagem: str, historico: list[ChatTurn], api_key: s
         + "\nMensagem atual do usuário: "
         + json.dumps(mensagem, ensure_ascii=False)
     )
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
+            "thinkingConfig": {"thinkingBudget": 0},
             "responseMimeType": "application/json",
             "responseSchema": {
                 "type": "OBJECT",
@@ -292,11 +309,7 @@ async def _call_gemini_chat(mensagem: str, historico: list[ChatTurn], api_key: s
             },
         },
     }
-    timeout = httpx.Timeout(8.0, connect=3.0)
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        response = await client.post(url, headers={"x-goog-api-key": api_key}, json=payload)
-        response.raise_for_status()
-        body = response.json()
+    body = await _post_gemini(api_key, payload)
     text = body["candidates"][0]["content"]["parts"][0]["text"]
     return json.loads(text)
 
@@ -346,7 +359,8 @@ async def fala(request: FalaRequest, http_request: Request):
             audio_key=audio_key,
             tem_audio_offline=audio_key is not None,
         )
-    except Exception:
+    except Exception as exc:
+        _log_gemini_error("api/fala", exc)
         return _fallback(context)
 
 
@@ -358,13 +372,21 @@ async def chat(request: ChatRequest, http_request: Request):
         return _chat_fallback()
     try:
         raw = await _call_gemini_chat(request.mensagem, request.historico, api_key)
-        result = GeminiChatOutput.model_validate(raw)
+        if not isinstance(raw, dict):
+            raise ValueError("Resposta inválida do modelo")
+        fala_pt = str(raw.get("fala_pt", "")).strip()[:260]
+        if not fala_pt:
+            raise ValueError("fala_pt vazia")
+        frase_en = str(raw.get("frase_en", "") or "").strip()[:240]
+        pose_raw = str(raw.get("pose", "happy")).strip()
+        pose = pose_raw if pose_raw in POSES else "happy"
         return ChatResponse(
-            fala_pt=result.fala_pt,
-            frase_en=result.frase_en,
-            pose=result.pose,
+            fala_pt=fala_pt,
+            frase_en=frase_en,
+            pose=pose,
         )
-    except Exception:
+    except Exception as exc:
+        _log_gemini_error("api/chat", exc)
         return _chat_fallback()
 
 
