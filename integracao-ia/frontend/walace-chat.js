@@ -315,7 +315,7 @@
     if (document.getElementById("walace-chat-styles")) return;
     var style = document.createElement("style");
     style.id = "walace-chat-styles";
-    style.textContent = ["#qOops { display: none !important; }", 
+    style.textContent = ["#qOops, #qSpeak { display: none !important; }", 
       "#walace-fab-group{position:fixed;right:18px;bottom:18px;z-index:9998;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;transition:opacity .25s cubic-bezier(.22,1,.36,1),transform .25s cubic-bezier(.22,1,.36,1)}","#walace-fab-group.wc-hidden{display:none!important}",
       "#walace-fab-mic{display:flex;align-items:center;gap:8px;padding:12px 18px;border:none;border-radius:999px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font:700 14px/1 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(14,165,233,.45);cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}",
       "#walace-fab-mic:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(14,165,233,.55)}",
@@ -370,7 +370,7 @@
 
   function criarUI() {
     if (document.getElementById("walace-chat-toggle")) return;
-    injetarEstilos(); var qOops = document.getElementById("qOops"); if (qOops) qOops.remove();
+    injetarEstilos(); var qOops = document.getElementById("qOops"); if (qOops) qOops.remove(); var qSpeak = document.getElementById("qSpeak"); if (qSpeak) qSpeak.remove(); var bubInicial = document.getElementById("bub"); if (bubInicial && bubInicial.textContent.indexOf("reação de erro") !== -1) bubInicial.textContent = "Olá! Eu sou o Walace Bot. Escolha uma lição abaixo ou toque em Falar para conversar comigo!";
 
     var fabGroup = document.createElement("div");
     fabGroup.id = "walace-fab-group";
