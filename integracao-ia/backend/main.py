@@ -32,6 +32,8 @@ BASE_DIR = Path(__file__).resolve().parent
 
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 POSES = ("idle", "happy", "think", "oops", "wave")
+ALLOWED_VOICES_PT = {"pt-BR-AntonioNeural", "pt-BR-DonatoNeural", "pt-BR-FabioNeural", "pt-BR-HumbertoNeural", "pt-BR-FranciscaNeural", "pt-BR-ThalitaMultilingualNeural"}
+ALLOWED_VOICES_EN = {"en-US-AndrewNeural", "en-US-BrianNeural", "en-US-GuyNeural", "en-US-JennyNeural"}
 
 ALLOWED_ORIGINS = [
     origin.strip()
@@ -165,7 +167,9 @@ class ChatRequest(BaseModel):
     historico: list[ChatTurn] = Field(default_factory=list, max_length=8)
     contexto_licao: str = Field(default="", max_length=200)
     nivel_usuario: str = Field(default="", max_length=30)
-
+    voz_pt: str = Field(default="", max_length=60)
+    voz_en: str = Field(default="", max_length=60)
+    
 class ChatResponse(BaseModel):
     fala_pt: str
     frase_en: str = ""
@@ -500,7 +504,7 @@ async def chat(request: ChatRequest, http_request: Request):
         else:
             licao_indice = None
             licao_titulo = ""
-        voice_pt = os.getenv("WALACE_VOICE_PT", "pt-BR-AntonioNeural"); voice_en = os.getenv("WALACE_VOICE_EN", "en-US-AndrewNeural"); audio_pt_b64, audio_en_b64 = await asyncio.gather(_synthesize_male_b64(fala_pt, voice_pt), _synthesize_male_b64(frase_en, voice_en))
+        voice_pt = request.voz_pt if request.voz_pt in ALLOWED_VOICES_PT else os.getenv("WALACE_VOICE_PT", "pt-BR-AntonioNeural"); voice_en = request.voz_en if request.voz_en in ALLOWED_VOICES_EN else os.getenv("WALACE_VOICE_EN", "en-US-AndrewNeural"); audio_pt_b64, audio_en_b64 = await asyncio.gather(_synthesize_male_b64(fala_pt, voice_pt), _synthesize_male_b64(frase_en, voice_en))
         return ChatResponse(
             fala_pt=fala_pt,
             frase_en=frase_en,
