@@ -31,7 +31,7 @@ test('aceita somente proxy HTTPS /api/fala e reabre sempre OFF', async () => {
   assert.throws(() => ai.activate('http://proxy.example.test/api/fala'), /HTTPS/);
   assert.throws(() => ai.activate('https://proxy.example.test/other'), /HTTPS/);
   ai.activate(ENDPOINT);
-  assert.deepEqual(storage.dump(), { 'walaceAI.config.v1': JSON.stringify({ endpoint: ENDPOINT }) });
+  assert.deepEqual(storage.dump(), {});
   const reloaded = createWalaceAI({ storage, fetch: async () => reply(OK), getAudioMap: () => ({ hello: 'mp3' }) });
   assert.equal(reloaded.getConfig().enabled, false);
   assert.equal(await reloaded.gerarFala('quiz', 'responder', 'cat', 'cat'), null);
@@ -88,9 +88,9 @@ test('payload só leva os quatro campos do contrato, com limites e sem credencia
   ai.activate(ENDPOINT);
   await ai.gerarFala('x'.repeat(500), 'a'.repeat(99), 'w'.repeat(200), 'r'.repeat(500));
   const body = JSON.parse(captured.init.body);
-  assert.deepEqual(Object.keys(body), ['contexto', 'acao', 'palavra', 'resposta_usuario']);
+  assert.deepEqual(Object.keys(body), ['contexto', 'acao', 'palavra']);
   assert.deepEqual(Object.fromEntries(Object.entries(body).map(([k,v]) => [k,v.length])), {
-    contexto: 120, acao: 48, palavra: 96, resposta_usuario: 120
+    contexto: 120, acao: 48, palavra: 96
   });
   assert.equal(captured.url, ENDPOINT);
   assert.equal(captured.init.credentials, 'omit');
@@ -119,7 +119,7 @@ test('PDF camelCase via reagir gera POST snake_case, ativa proxy e não chama fa
   const result = await ai.reagir({ contexto: 'Cumprimentos', acao: 'acerto', palavra: 'Good morning', respostaUsuario: 'Bom dia', falaPadrao: () => fallback++ });
   assert.equal(captured.url, ENDPOINT);
   assert.deepEqual(JSON.parse(captured.init.body), {
-    contexto: 'Cumprimentos', acao: 'acerto', palavra: 'Good morning', resposta_usuario: 'Bom dia'
+    contexto: 'Cumprimentos', acao: 'acerto', palavra: 'Good morning'
   });
   assert.equal(result.pose, 'wave');
   assert.equal(result.audio_key, 'good morning');
