@@ -111,26 +111,6 @@ header.topbar {
   }
 }
 
-/* Cabeçalhos padronizados por seção em #view[data-sec] */
-#view[data-sec]::before {
-  display: block;
-  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  margin-bottom: 12px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: linear-gradient(90deg, rgba(37, 99, 235, 0.18), rgba(14, 116, 144, 0.06));
-  border-left: 4px solid #38bdf8;
-  color: #f8fafc;
-}
-
-#view[data-sec="lessons"]::before { content: "📚 Lições"; }
-#view[data-sec="cards"]::before { content: "🗂️ Fichas"; }
-#view[data-sec="review"]::before { content: "🧠 Revisão"; }
-#view[data-sec="backup"]::before { content: "💾 Backup"; }
-#view[data-sec="game"]::before { content: "🎮 Jogos"; }
-
 /* Cards .ficha ampliados e botões 56x56px */
 .ficha {
   font-size: clamp(1.15em, 4.4vw, 1.35em);
@@ -227,44 +207,6 @@ header.topbar {
   margin-top: 16px;
 }
 
-/* Barra discreta do Modo Neurodivergente / Foco */
-#walaceFocusBar {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 12px;
-  margin: 8px auto;
-  max-width: 960px;
-  border-radius: 12px;
-  background: rgba(15, 23, 42, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  color: #e2e8f0;
-  font-size: 0.92rem;
-}
-
-body.walace-neuro-focus #walaceFocusBar {
-  display: flex;
-}
-
-#walaceFocusBar button,
-#btnNeuroFocus {
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  background: #1e293b;
-  color: #f8fafc;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-#btnNeuroFocus[aria-pressed="true"] {
-  background: #0f766e;
-  border-color: #5eead4;
-}
-
 /* Modo Neurodivergente / Foco: reduz estímulos e desativa animações bruscas */
 body.walace-neuro-focus *,
 body.walace-neuro-focus *::before,
@@ -332,13 +274,6 @@ body.walace-neuro-focus {
   .tabs {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
-}
-
-/* Cabeçalho #view[data-sec]::before com alto contraste */
-#view[data-sec]::before {
-  background: linear-gradient(135deg, #163a70, #0c234a) !important;
-  color: #ffffff !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
 }
 
 /* Botão/link "Tutor Fonético" sem sublinhado */
