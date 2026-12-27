@@ -286,3 +286,41 @@ a.wlab-btn,
 main {
   padding-bottom: 100px !important;
 }
+/* === Ajuste de largura para PC e monitores largos === */
+header.topbar {
+  max-height: 210px;
+  overflow: hidden;
+}
+
+#walaceMusicPanel {
+  max-width: 960px !important;
+}
+
+@media (min-width: 900px) {
+  main {
+    width: min(96vw, 1520px) !important;
+    max-width: 1520px !important;
+    margin: 0 auto !important;
+    grid-template-columns: 340px minmax(0, 1fr) !important;
+    column-gap: 28px !important;
+  }
+
+  .tabs {
+    max-width: 960px !important;
+    width: 100% !important;
+  }
+
+  .tabs button.image-tab {
+    max-width: 118px !important;
+  }
+
+  .menu {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+    gap: 16px !important;
+  }
+
+  .ficha-list {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important;
+    gap: 14px !important;
+  }
+}
