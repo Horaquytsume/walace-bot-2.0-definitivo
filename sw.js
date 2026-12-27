@@ -1,4 +1,4 @@
-const CACHE_NAME = "walace-bot-v11-cache-v1";
+const CACHE_NAME = "walace-bot-v11-cache-v2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -6,7 +6,8 @@ const PRECACHE_URLS = [
   "./integracao-ia/frontend/walace-ai.js",
   "./integracao-ia/frontend/walace-ai.config.js",
   "./integracao-ia/frontend/walace-chat.js",
-  "./integracao-ia/frontend/walace-enhancements.js"
+  "./integracao-ia/frontend/walace-enhancements.js",
+  "./integracao-ia/frontend/walace-3d-lipsync.js"
 ];
 
 self.addEventListener("install", (event) => {
@@ -31,18 +32,29 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isAsset = url.pathname.indexOf("/assets/img/") !== -1 || url.pathname.indexOf("/assets/audio/") !== -1;
+  if (isAsset) {
+    event.respondWith(
+      caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === "basic") {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+        }
+        return res;
+      }))
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === "basic") {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(req)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === "basic") {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });
