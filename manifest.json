@@ -1,0 +1,13 @@
+{
+  "name": "Walace Bot v11 — Professor de Inglês Interativo",
+  "short_name": "Walace Bot",
+  "description": "Professor de inglês 3D interativo com IA Gemini, vozes neurais, 39 lições, 598 fichas e jogos educativos.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#0ea5e9",
+  "lang": "pt-BR",
+  "categories": ["education", "books"]
+}
