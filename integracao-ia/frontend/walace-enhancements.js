@@ -142,7 +142,8 @@
       window.speechSynthesis.speak(u);
     } catch (_) {}
   }
-
+  var neuralAudioCache = Object.create(null); var activeNeuralAudio = null; function getNeuralApiBase() { var cfg = window.WALACE_AI_CONFIG || {}; var base = cfg.apiBase || cfg.baseUrl || cfg.backendUrl || cfg.url || API_BASE || ""; return String(base).replace(/\/+$/, ""); } function getPreferredEnVoice() { try { return String(localStorage.getItem("walace_voz_en") || "").trim() || "en-US-AndrewNeural"; } catch (_) { return "en-US-AndrewNeural"; } } function playNeuralBase64(b64, rate, onFail) { try { if (activeNeuralAudio) { try { activeNeuralAudio.pause(); } catch (_) {} activeNeuralAudio = null; } var src = b64.indexOf("data:") === 0 ? b64 : "data:audio/mp3;base64," + b64.trim(); var audio = new Audio(src); activeNeuralAudio = audio; audio.playbackRate = rate || 1.0; audio.onerror = function () { activeNeuralAudio = null; if (onFail) onFail(); }; var p = audio.play(); if (p && typeof p.catch === "function") { p.catch(function () { activeNeuralAudio = null; if (onFail) onFail(); }); } } catch (_) { if (onFail) onFail(); } } function speakNeural(text, lang, rate) { var clean = String(text || "").trim(); if (!clean) return; var targetLang = lang || "en-US"; var targetRate = rate || 1.0; if (typeof navigator !== "undefined" && navigator.onLine === false) { speakLocalFallback(clean, targetLang, targetRate); return; } var voice = targetLang.indexOf("en") === 0 ? getPreferredEnVoice() : "pt-BR-AntonioNeural"; var cacheKey = "lab_tts:" + voice + ":" + clean; var fallback = function () { speakLocalFallback(clean, targetLang, targetRate); }; if (neuralAudioCache[cacheKey]) { playNeuralBase64(neuralAudioCache[cacheKey], targetRate, fallback); return; } idbGet(cacheKey).then(function (cached) { if (cached) { neuralAudioCache[cacheKey] = cached; playNeuralBase64(cached, targetRate, fallback); return; } var controller = typeof AbortController !== "undefined" ? new AbortController() : null; var timer = setTimeout(function () { if (controller) { try { controller.abort(); } catch (_) {} } }, 5000); var payload = targetLang.indexOf("en") === 0 ? { texto_en: clean, voz_en: voice } : { texto_pt: clean, voz_pt: voice }; fetch(getNeuralApiBase() + "/api/fala", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: controller ? controller.signal : undefined }).then(function (res) { clearTimeout(timer); if (!res.ok) throw new Error("http_" + res.status); return res.json(); }).then(function (data) { var b64 = (data && (data.audio_en_b64 || data.audio_b64 || data.audio_en || data.audio_pt_b64 || data.audio)) || ""; if (!b64 || typeof b64 !== "string") { fallback(); return; } neuralAudioCache[cacheKey] = b64; idbSet(cacheKey, b64); playNeuralBase64(b64, targetRate, fallback); }).catch(function () { clearTimeout(timer); fallback(); }); }).catch(fallback); }
+  
   function installFetchEnhancer() {
     if (!window.fetch || window.__WALACE_FETCH_WRAPPED__) return;
     window.__WALACE_FETCH_WRAPPED__ = true;
@@ -548,7 +549,7 @@
     btnSpeak.textContent = "🔊 Ouvir";
     btnSpeak.addEventListener("click", function (e) {
       e.stopPropagation();
-      speakLocalFallback(word, "en-US", 0.9);
+      speakNeural(word, "en-US", 0.9);
     });
 
     var btnSave = document.createElement("button");
@@ -698,13 +699,13 @@
     bListen.type = "button";
     bListen.className = "wlab-btn-ghost";
     bListen.textContent = "🔊 Ouvir Normal";
-    bListen.addEventListener("click", function () { speakLocalFallback(SAMPLE_PHRASES[idx % SAMPLE_PHRASES.length].en, "en-US", 1.0); });
+    bListen.addEventListener("click", function () { speakNeural(SAMPLE_PHRASES[idx % SAMPLE_PHRASES.length].en, "en-US", 1.0); });
 
     var bSlow = document.createElement("button");
     bSlow.type = "button";
     bSlow.className = "wlab-btn-ghost";
     bSlow.textContent = "🐢 Ouvir Lento";
-    bSlow.addEventListener("click", function () { speakLocalFallback(SAMPLE_PHRASES[idx % SAMPLE_PHRASES.length].en, "en-US", 0.65); });
+    bSlow.addEventListener("click", function () { speakNeural(SAMPLE_PHRASES[idx % SAMPLE_PHRASES.length].en, "en-US", 0.65); });
 
     var bMic = document.createElement("button");
     bMic.type = "button";
@@ -863,13 +864,13 @@
     bPlay.type = "button";
     bPlay.className = "wlab-btn";
     bPlay.textContent = "🔊 Ouvir Frase";
-    bPlay.addEventListener("click", function () { speakLocalFallback(SAMPLE_PHRASES[idx % SAMPLE_PHRASES.length].en, "en-US", 1.0); });
+    bPlay.addEventListener("click", function () { speakNeural(SAMPLE_PHRASES[idx % SAMPLE_PHRASES.length].en, "en-US", 1.0); });
 
     var bSlow = document.createElement("button");
     bSlow.type = "button";
     bSlow.className = "wlab-btn-ghost";
     bSlow.textContent = "🐢 Lento (0.65x)";
-    bSlow.addEventListener("click", function () { speakLocalFallback(SAMPLE_PHRASES[idx % SAMPLE_PHRASES.length].en, "en-US", 0.65); });
+    bSlow.addEventListener("click", function () { speakNeural(SAMPLE_PHRASES[idx % SAMPLE_PHRASES.length].en, "en-US", 0.65); });
 
     var bCheck = document.createElement("button");
     bCheck.type = "button";
@@ -931,7 +932,7 @@
       btn.addEventListener("click", function () {
         if (btn.classList.contains("matched") || btn === first) return;
         btn.textContent = item.text;
-        if (item.lang === "en") speakLocalFallback(item.text, "en-US", 0.95);
+        if (item.lang === "en") speakNeural(item.text, "en-US", 0.95);
         if (!first) {
           first = { btn: btn, item: item };
         } else {
@@ -980,7 +981,7 @@
       play.type = "button";
       play.className = "wlab-btn";
       play.textContent = "🔊 Ouvir palavra";
-      play.addEventListener("click", function () { speakLocalFallback(ans.en, "en-US", 0.9); });
+      play.addEventListener("click", function () { speakNeural(ans.en, "en-US", 0.9); });
       qOpts.appendChild(play);
 
       opts.forEach(function (o) {
