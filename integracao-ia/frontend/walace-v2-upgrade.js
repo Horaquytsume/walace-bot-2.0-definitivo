@@ -842,3 +842,122 @@
     init();
   }
 })();
+
+/* === Patch visual v2.0: titulo, rotulos de musica, botoes Modo Foco / Falar e Ir e busca duplicada === */
+(function () {
+  "use strict";
+
+  document.title = "Walace Bot 2.0 — Professor de Inglês Interativo";
+
+  function applyMusicLabels() {
+    const tMusic = document.getElementById("tMusic");
+    if (tMusic) {
+      tMusic.setAttribute("aria-label", "Tocar ou pausar música");
+      tMusic.setAttribute("title", "Tocar ou pausar música");
+    }
+    const tNextMusic = document.getElementById("tNextMusic");
+    if (tNextMusic) {
+      tNextMusic.setAttribute("aria-label", "Trocar de música");
+      tNextMusic.setAttribute("title", "Trocar de música");
+      tNextMusic.innerHTML =
+        '<span style="font-size:1.85rem;line-height:1" aria-hidden="true">⏭️</span>' +
+        '<span style="font-size:10px;letter-spacing:.04em;margin-top:4px;font-weight:800;color:#fff">PRÓXIMA</span>';
+    }
+  }
+
+  function stylePill(btn) {
+    if (!btn) return;
+    btn.style.display = "inline-flex";
+    btn.style.alignItems = "center";
+    btn.style.gap = "6px";
+    btn.style.padding = "6px 12px";
+    btn.style.borderRadius = "999px";
+    btn.style.background = "#0f172a";
+    btn.style.color = "#f8fafc";
+    btn.style.border = "1px solid rgba(148, 163, 184, 0.45)";
+    btn.style.fontWeight = "700";
+    btn.style.fontSize = "0.85rem";
+    btn.style.cursor = "pointer";
+    btn.style.textDecoration = "none";
+    btn.style.whiteSpace = "nowrap";
+  }
+
+  function placeActionButtons() {
+    const neuroBtn = document.getElementById("btnNeuroFocus");
+    const voiceBtn = document.getElementById("btnVoiceRoute");
+    if (!neuroBtn && !voiceBtn) return false;
+
+    if (neuroBtn) {
+      if (!neuroBtn.textContent.trim()) neuroBtn.textContent = "🧩 Modo Foco";
+      stylePill(neuroBtn);
+    }
+    if (voiceBtn) {
+      if (!voiceBtn.textContent.trim()) voiceBtn.textContent = "🎤 Falar e Ir";
+      stylePill(voiceBtn);
+    }
+
+    const streakBar = document.getElementById("wlab-streak-bar");
+    if (streakBar) {
+      if (neuroBtn && neuroBtn.parentElement !== streakBar) streakBar.appendChild(neuroBtn);
+      if (voiceBtn && voiceBtn.parentElement !== streakBar) streakBar.appendChild(voiceBtn);
+      return true;
+    }
+
+    const view = document.getElementById("view");
+    if (view && view.parentElement) {
+      let wrap = document.getElementById("walace-v2-toolbar-pills");
+      if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.id = "walace-v2-toolbar-pills";
+        wrap.style.display = "flex";
+        wrap.style.flexWrap = "wrap";
+        wrap.style.alignItems = "center";
+        wrap.style.gap = "8px";
+        wrap.style.margin = "8px 0";
+        view.parentElement.insertBefore(wrap, view);
+      }
+      if (neuroBtn && neuroBtn.parentElement !== wrap) wrap.appendChild(neuroBtn);
+      if (voiceBtn && voiceBtn.parentElement !== wrap) wrap.appendChild(voiceBtn);
+    }
+    return false;
+  }
+
+  function dedupeSearchBars() {
+    const inputs = Array.from(
+      document.querySelectorAll('input[type="search"], input[placeholder*="Buscar" i], input[placeholder*="buscar" i]')
+    ).filter((el) => {
+      const style = window.getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+    });
+    if (inputs.length > 1) {
+      for (let i = 1; i < inputs.length; i++) {
+        const container = inputs[i].closest(".search-bar, .search-wrap, .search-box, form") || inputs[i];
+        container.style.display = "none";
+      }
+    }
+  }
+
+  function applyAll() {
+    document.title = "Walace Bot 2.0 — Professor de Inglês Interativo";
+    applyMusicLabels();
+    placeActionButtons();
+    dedupeSearchBars();
+  }
+
+  let attempts = 0;
+  function retryLoop() {
+    applyAll();
+    attempts += 1;
+    const done = Boolean(document.getElementById("wlab-streak-bar"));
+    if (!done && attempts < 20) {
+      setTimeout(retryLoop, 250);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", retryLoop);
+  } else {
+    retryLoop();
+  }
+})();
