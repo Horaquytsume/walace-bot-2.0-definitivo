@@ -336,6 +336,11 @@
     btnResumo.textContent = "📋 Resumo da Aula";
     btnResumo.addEventListener("click", function () { openLabModal("resumo"); });
 
+    var btnTutor = document.createElement("a");
+    btnTutor.href = "integracao-ia/frontend/tutor/";
+    btnTutor.className = "wlab-btn-ghost";
+    btnTutor.textContent = "🎯 Tutor Fonético";
+    right.appendChild(btnTutor);
     right.appendChild(btnResumo);
     right.appendChild(btnLab);
     bar.appendChild(left);
