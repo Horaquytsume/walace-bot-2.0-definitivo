@@ -1,1 +1,42 @@
+name: Modularizar Assets e Preload Seletivo
 
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  modularizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout da branch main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Pillow para conversão WebP
+        run: python3 -m pip install --no-cache-dir pillow
+
+      - name: Extrair imagens/áudios e aplicar preload seletivo
+        run: |
+          python3 -B scripts/modularize_assets.py --input index.html --out-dir assets --apply
+          grep -q "walace-ai.config.js" index.html
+          ls -lh index.html
+
+      - name: Commitar index.html otimizado e pasta assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html assets/
+          if ! git diff --cached --quiet; then
+            git commit -m "perf(assets): separa imagens WebP, áudios e preload seletivo do index.html"
+            git push origin HEAD:main
+          else
+            echo "Nenhuma alteração pendente."
+          fi
