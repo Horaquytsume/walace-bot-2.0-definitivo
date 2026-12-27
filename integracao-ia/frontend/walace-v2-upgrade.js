@@ -3,7 +3,7 @@
 
   const NEURO_KEY = "walace_neuro_focus_v1";
   const ENTRADA_SESSION_KEY = "walace_entrada_done_v1";
-  const BANNER_SRC = "assets/img/topbar-walace-2-0.webp";
+  const BANNER_SRC = "assets/img/topbar-walace-2-0.png"; const BANNER_FALLBACK_SRC = "assets/img/topbar-walace-2-0.webp";
   let pauseTimer = null;
   let globalMuted = false;
 
@@ -31,7 +31,7 @@
   function applyBannerAndTitle() {
     const bg = document.querySelector("img.topbar-bg");
     if (bg) {
-      bg.src = BANNER_SRC;
+      bg.onerror = () => { if (bg.dataset.fallbackApplied) return; bg.dataset.fallbackApplied = "1"; bg.src = BANNER_FALLBACK_SRC; }; bg.src = BANNER_SRC;
       bg.alt = "Walace Bot 2.0";
     }
     const titleEl = document.querySelector(".topbar h1, .topbar .topbar-title");
