@@ -12,7 +12,7 @@
     savedWords: "walace_saved_words_v1",
     streak: "walace_streak_v1",
     doneLessons: "walace_done_lessons_v1",
-    badges: "walace_badges_v1"
+    badges: "walace_badges_v1", weeklyXp: "walace_weekly_xp_v1"
   };
 
   var SAMPLE_PHRASES = [
@@ -283,7 +283,7 @@
     }
   }
 
-  function renderStreakBar() {
+  function getWeeklyXp() { var now = new Date(); var d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())); var day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() - day + 1); var weekKey = d.toISOString().slice(0, 10); var data = readLS(LS_KEYS.weeklyXp, { week: weekKey, xp: 0 }); if (!data || data.week !== weekKey) { data = { week: weekKey, xp: 0 }; writeLS(LS_KEYS.weeklyXp, data); } return data; } function getXpRank(xp) { if (xp >= 160) return "Mestre"; if (xp >= 120) return "Fluente"; if (xp >= 80) return "Conversador"; if (xp >= 40) return "Explorador"; return "Aprendiz"; } function addWeeklyXp(amount) { var data = getWeeklyXp(); data.xp = (Number(data.xp) || 0) + (Number(amount) || 0); writeLS(LS_KEYS.weeklyXp, data); var el = document.getElementById("wlab-xp-pill"); if (el) el.textContent = "⭐ XP: " + data.xp + "/200 (" + getXpRank(data.xp) + ")"; return data; } function renderStreakBar() {
     var main = document.querySelector("main");
     if (!main || document.getElementById("wlab-streak-bar")) return;
     var streak = updateStreakOnVisit();
@@ -319,7 +319,7 @@
     left.appendChild(p1);
     left.appendChild(p2);
     left.appendChild(p3);
-    left.appendChild(p4);
+    left.appendChild(p4); var xpData = getWeeklyXp(); var p5 = document.createElement("span"); p5.className = "wlab-pill"; p5.id = "wlab-xp-pill"; p5.textContent = "⭐ XP: " + xpData.xp + "/200 (" + getXpRank(xpData.xp) + ")"; left.appendChild(p5);
 
     var right = document.createElement("div");
     right.className = "wlab-stat-group";
@@ -433,7 +433,7 @@
         var done = readLS(LS_KEYS.doneLessons, []);
         if (done.indexOf(idx) === -1) {
           done.push(idx);
-          writeLS(LS_KEYS.doneLessons, done);
+          writeLS(LS_KEYS.doneLessons, done); addWeeklyXp(10);
         }
       });
     });
@@ -480,7 +480,7 @@
           var map = readLS(LS_KEYS.srs, {});
           map[key] = { days: opt.days, nextDue: Date.now() + opt.days * 86400000 };
           writeLS(LS_KEYS.srs, map);
-          unlockBadge("srs", "🧠 Mestre do SRS");
+          unlockBadge("srs", "🧠 Mestre do SRS"); addWeeklyXp(10);
           showToast("✅ '" + key.slice(0, 24) + "' agendada para daqui a " + opt.days + " dia(s).");
         });
         row.appendChild(b);
@@ -1200,7 +1200,7 @@
         "Status da IA (Render): " + (health ? "Online (" + ms + " ms)" : "Acordando / Offline"),
         "Áudios neurais em cache local (IndexedDB): " + cachedClips,
         "PWA Service Worker: " + ("serviceWorker" in navigator ? "Ativo" : "Indisponível"),
-        "Palavras salvas: " + readLS(LS_KEYS.savedWords, []).length
+        "Palavras salvas: " + readLS(LS_KEYS.savedWords, []).length, "Modelo 3D (walace.glb): " + ((window.Walace3D && typeof window.Walace3D.getReport === "function") ? (function (r) { return r.animations.length + " clipe(s) de animação • " + r.morphTargets.length + " Morph Target(s)"; })(window.Walace3D.getReport()) : "Aguardando Walace3D")
       ].forEach(function (line) {
         var d = document.createElement("div");
         d.textContent = "• " + line;
