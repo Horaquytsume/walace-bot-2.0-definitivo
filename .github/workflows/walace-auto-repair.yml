@@ -31,19 +31,29 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Configurar Node.js 20
+      - name: Configurar Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
-      - name: Verificar sintaxe Python
-        run: python3 -m py_compile integracao-ia/backend/main.py
+      - name: Verificar sintaxe Python sem gerar __pycache__
+        run: |
+          python3 -B -c "import ast; ast.parse(open('integracao-ia/backend/main.py', encoding='utf-8').read())"
+          if [ -f scripts/modularize_assets.py ]; then
+            python3 -B -c "import ast; ast.parse(open('scripts/modularize_assets.py', encoding='utf-8').read())"
+          fi
 
       - name: Verificar sintaxe JavaScript e executar testes
         run: |
           node --check integracao-ia/frontend/walace-ai.js
           node --check integracao-ia/frontend/walace-ai.config.js
           node --check integracao-ia/frontend/walace-chat.js
+          if [ -f integracao-ia/frontend/walace-enhancements.js ]; then
+            node --check integracao-ia/frontend/walace-enhancements.js
+          fi
+          if [ -f sw.js ]; then
+            node --check sw.js
+          fi
           node --test integracao-ia/frontend/walace-ai.test.cjs
 
       - name: Verificar build-pages.yml
@@ -59,23 +69,27 @@ jobs:
             echo "::warning::.github/workflows/build-pages.yml não encontrado."
           fi
 
-      - name: Reparo automático seguro do index.html
+      - name: Reparo automático idempotente do index.html
+        id: repair
         run: |
           if [ -f index.html ] && ! grep -q "walace-ai.config.js" index.html && [ -f integracao-ia/frontend/index-reconstrucao.patch ]; then
             echo "Aplicando patch integracao-ia/frontend/index-reconstrucao.patch..."
             git apply integracao-ia/frontend/index-reconstrucao.patch
+            echo "patched=true" >> "$GITHUB_OUTPUT"
           else
             echo "Nenhum reparo necessário no index.html."
+            echo "patched=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Commitar e enviar reparos automáticos
+      - name: Commitar apenas quando o patch do index.html foi realmente aplicado
+        if: steps.repair.outputs.patched == 'true'
         run: |
-          if [ -n "$(git status --porcelain)" ]; then
+          if ! git diff --quiet -- index.html; then
             git config user.name "walace-auto-repair[bot]"
             git config user.email "walace-auto-repair[bot]@users.noreply.github.com"
-            git add -A
+            git add index.html
             git commit -m "fix(auto-repair): reaplica patch no index.html [skip ci]"
             git push origin "${{ github.ref_name }}"
           else
-            echo "Nenhuma alteração pendente para commit."
+            echo "Nenhuma alteração real em index.html."
           fi
