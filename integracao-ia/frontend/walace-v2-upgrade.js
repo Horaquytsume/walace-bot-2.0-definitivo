@@ -31,17 +31,47 @@
     }
   }
 
+  function syncFocusStreakButton(forceEnabled) {
+    const enabled = typeof forceEnabled === "boolean" ? forceEnabled : isNeuroFocus();
+    const host = document.getElementById("wlab-streak-bar");
+    let btn = document.getElementById("btnFocusStreakToggle");
+    if (!host) {
+      if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+      return;
+    }
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "btnFocusStreakToggle";
+      btn.className = "walace-focus-streak-btn";
+      btn.addEventListener("click", () => {
+        setNeuroFocus(!isNeuroFocus());
+      });
+      host.appendChild(btn);
+    }
+    btn.hidden = !enabled;
+    btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+    btn.textContent = enabled ? "🧘 Modo Foco: Ativo (Desativar)" : "🧘 Modo Foco";
+  }
+
   function setNeuroFocus(enabled) {
     try {
       localStorage.setItem(NEURO_KEY, enabled ? "1" : "0");
     } catch (_) {}
     document.body.classList.toggle("walace-neuro-focus", enabled);
     document.body.dataset.motion = enabled ? "none" : "auto";
-    const btn = document.getElementById("btnNeuroFocus");
-    if (btn) btn.setAttribute("aria-pressed", enabled ? "true" : "false");
-    if (enabled && window.WalaceRobotBridge) {
-      window.WalaceRobotBridge.setPose("idle", { calm: true });
+    if (enabled) {
+      if (window.WalaceMusicPlayer && typeof window.WalaceMusicPlayer.pause === "function") {
+        window.WalaceMusicPlayer.pause();
+      }
+      document.querySelectorAll("audio, video").forEach((m) => {
+        if (!m.paused) m.pause();
+      });
+      if (window.WalaceRobotBridge) {
+        window.WalaceRobotBridge.setPose("idle", { calm: true });
+      }
     }
+    syncFocusStreakButton(enabled);
   }
 
   function injectRouterStyles() {
@@ -53,6 +83,9 @@
       ".walace-voice-btn:hover{border-color:rgba(56,189,248,.85);box-shadow:0 0 0 2px rgba(56,189,248,.2)}",
       ".walace-voice-btn.is-listening{background:linear-gradient(135deg,#0284c7,#4f46e5);color:#fff;border-color:#7dd3fc;box-shadow:0 0 0 3px rgba(56,189,248,.35)}",
       "body.walace-neuro-focus .walace-voice-btn,body.walace-neuro-focus #walaceRouteToast,body.walace-neuro-focus #walaceMusicPanel{transition:none!important;animation:none!important}",
+      ".walace-focus-streak-btn{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:4px 10px;border-radius:999px;border:1px solid rgba(56,189,248,.55);background:rgba(14,165,233,.18);color:inherit;font:700 12px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;position:relative;z-index:2;pointer-events:auto}",
+      ".walace-focus-streak-btn[hidden]{display:none!important}",
+      ".walace-focus-streak-btn:hover{background:rgba(14,165,233,.3)}",
       "#walaceRouteToast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);z-index:99999;max-width:min(92vw,420px);padding:10px 16px;border-radius:12px;background:rgba(15,23,42,.94);color:#f8fafc;border:1px solid rgba(56,189,248,.45);box-shadow:0 10px 28px rgba(0,0,0,.35);font:500 13px/1.35 system-ui,-apple-system,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}",
       "#walaceRouteToast.is-visible{opacity:1;transform:translateX(-50%) translateY(0)}",
       "#walaceRouteToast.is-warn{border-color:rgba(251,191,36,.6)}",
@@ -503,77 +536,15 @@
   }
 
   function startPauseOneMin() {
-    const bar = document.getElementById("walaceFocusBar");
-    const pauseBtn = bar ? bar.querySelector("#btnPauseOneMin") : null;
-    if (pauseBtn && !pauseTimer) {
-      pauseBtn.click();
-    }
+    setNeuroFocus(true);
   }
 
   function setupNeuroFocusUI() {
-    ["btnNeuroFocus", "btnVoiceRoute"].forEach((id) => {
+    ["btnNeuroFocus", "btnVoiceRoute", "tNextMusic", "walaceFocusBar"].forEach((id) => {
       const el = document.getElementById(id);
       if (el && el.parentNode) el.parentNode.removeChild(el);
     });
-
-    if (!document.getElementById("walaceFocusBar")) {
-      const bar = document.createElement("div");
-      bar.id = "walaceFocusBar";
-      bar.setAttribute("role", "region");
-      bar.setAttribute("aria-label", "Controles de Foco");
-      bar.innerHTML = [
-        '<button type="button" id="btnPauseOneMin">⏸ Pausa 1 min</button>',
-        '<span id="pauseCountdown" aria-live="polite"></span>',
-        '<button type="button" id="btnMuteAll">🔇 Silenciar tudo</button>'
-      ].join(" ");
-      document.body.insertBefore(bar, document.body.firstChild.nextSibling || document.body.firstChild);
-
-      const pauseBtn = bar.querySelector("#btnPauseOneMin");
-      const countdown = bar.querySelector("#pauseCountdown");
-      const muteBtn = bar.querySelector("#btnMuteAll");
-
-      pauseBtn.addEventListener("click", () => {
-        if (pauseTimer) {
-          clearInterval(pauseTimer);
-          pauseTimer = null;
-          countdown.textContent = "";
-          pauseBtn.textContent = "⏸ Pausa 1 min";
-          return;
-        }
-        let left = 60;
-        countdown.textContent = "Respire fundo: " + left + "s";
-        pauseBtn.textContent = "▶ Retomar";
-        pauseTimer = setInterval(() => {
-          left -= 1;
-          if (left <= 0) {
-            clearInterval(pauseTimer);
-            pauseTimer = null;
-            countdown.textContent = "Pausa concluída!";
-            pauseBtn.textContent = "⏸ Pausa 1 min";
-          } else {
-            countdown.textContent = "Respire fundo: " + left + "s";
-          }
-        }, 1000);
-      });
-
-      muteBtn.addEventListener("click", () => {
-        globalMuted = !globalMuted;
-        document.querySelectorAll("audio, video").forEach((m) => {
-          m.muted = globalMuted;
-          if (globalMuted && !m.paused) m.pause();
-        });
-        window.dispatchEvent(new CustomEvent("walace:mute-all", { detail: { muted: globalMuted } }));
-        if (window.WalaceMusicPlayer && globalMuted) {
-          window.WalaceMusicPlayer.pause();
-        }
-        if (globalMuted && "speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-        }
-        muteBtn.textContent = globalMuted ? "🔊 Reativar áudio" : "🔇 Silenciar tudo";
-        muteBtn.setAttribute("aria-pressed", globalMuted ? "true" : "false");
-      });
-    }
-
+    window.WalaceSyncFocusButton = syncFocusStreakButton;
     setNeuroFocus(isNeuroFocus());
   }
 
@@ -1275,7 +1246,7 @@
   }
 
   function removeExtraButtons() {
-    ["tNextMusic", "btnNeuroFocus", "btnVoiceRoute", "walace-v2-toolbar-pills"].forEach((id) => {
+    ["tNextMusic", "btnNeuroFocus", "btnVoiceRoute", "walace-v2-toolbar-pills", "walaceFocusBar"].forEach((id) => {
       const el = document.getElementById(id);
       if (el && el.parentNode) {
         el.parentNode.removeChild(el);
@@ -1304,6 +1275,9 @@
     applyMusicLabels();
     removeExtraButtons();
     dedupeSearchBars();
+    if (typeof window.WalaceSyncFocusButton === "function") {
+      window.WalaceSyncFocusButton();
+    }
   }
 
   let attempts = 0;
