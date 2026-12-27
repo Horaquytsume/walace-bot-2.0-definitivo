@@ -2,7 +2,8 @@ if (window.WalaceAI) { window.WalaceAI.configure({ enabled: true, endpoint: "htt
 (function () {
   var scripts = [
     "integracao-ia/frontend/walace-chat.js",
-    "integracao-ia/frontend/walace-enhancements.js"
+    "integracao-ia/frontend/walace-enhancements.js",
+    "integracao-ia/frontend/walace-3d-lipsync.js"
   ];
   var target = document.head || document.body;
   for (var i = 0; i < scripts.length; i++) {
