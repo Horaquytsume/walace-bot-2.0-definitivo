@@ -7,6 +7,7 @@ const els = {
   levelBadge: document.getElementById("levelBadge"),
   micBtn: document.getElementById("micBtn"),
   slowBtn: document.getElementById("slowBtn"),
+  voiceSelect: document.getElementById("voiceSelect"),
   clearBtn: document.getElementById("clearBtn"),
   textForm: document.getElementById("textForm"),
   textInput: document.getElementById("textInput"),
@@ -118,7 +119,7 @@ async function handleUserUtterance(message) {
     renderFeedback(data);
     renderState();
     els.transcriptBox.textContent = `Você disse: "${clean}"`;
-    if (lastReplyEn) voice.speak(lastReplyEn, { rate: 1.0 });
+    if (lastReplyEn) voice.speakNeural(lastReplyEn, { rate: 1.0, voiceEn: els.voiceSelect?.value || "en-US-AndrewNeural" });
   } catch (err) {
     els.transcriptBox.textContent = `Falha ao conectar: ${err.message}`;
   } finally {
@@ -132,7 +133,7 @@ els.micBtn.addEventListener("click", () => {
   else voice.start();
 });
 els.slowBtn.addEventListener("click", () => {
-  if (lastReplyEn) voice.speak(lastReplyEn, { rate: 0.65 });
+  if (lastReplyEn) voice.speakNeural(lastReplyEn, { rate: 0.65, voiceEn: els.voiceSelect?.value || "en-US-AndrewNeural" });
 });
 els.textForm.addEventListener("submit", (e) => {
   e.preventDefault();
