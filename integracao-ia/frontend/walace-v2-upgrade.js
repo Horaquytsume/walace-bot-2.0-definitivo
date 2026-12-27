@@ -91,7 +91,7 @@
       "#walaceRouteToast.is-warn{border-color:rgba(251,191,36,.6)}",
       ".entrada-voice-row{margin:12px 0 6px;display:flex;flex-direction:column;gap:6px;align-items:center}",
       ".entrada-voice-hint{font-size:12px;opacity:.82;margin:0;text-align:center}",
-      "#walaceMusicPanel{position:fixed;top:116px;right:16px;z-index:9990;width:min(92vw,320px);padding:14px;border-radius:16px;background:rgba(15,23,42,.96);color:#f8fafc;border:1px solid rgba(148,163,184,.35);box-shadow:0 18px 42px rgba(0,0,0,.45);backdrop-filter:blur(10px);font:500 14px/1.35 system-ui,-apple-system,sans-serif}",
+      "#walaceMusicPanel{position:relative;max-width:720px;width:100%;margin:10px auto;box-sizing:border-box;padding:14px;border-radius:16px;background:rgba(15,23,42,.96);color:#f8fafc;border:1px solid rgba(148,163,184,.35);box-shadow:0 18px 42px rgba(0,0,0,.45);backdrop-filter:blur(10px);font:500 14px/1.35 system-ui,-apple-system,sans-serif}",
       "#walaceMusicPanel[hidden]{display:none!important}",
       ".wmp-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}",
       ".wmp-title{margin:0;font-size:15px;font-weight:800;letter-spacing:.01em}",
@@ -277,8 +277,8 @@
     function positionPanel(panel) {
       const tabs = document.querySelector(".tabs");
       if (tabs) {
-        const rect = tabs.getBoundingClientRect();
-        panel.style.top = Math.max(12, Math.round(rect.bottom + 8)) + "px";
+        panel.style.position = "relative"; panel.style.top = ""; panel.style.right = ""; panel.style.left = "";
+        if (tabs.parentNode && tabs.nextSibling !== panel) { tabs.parentNode.insertBefore(panel, tabs.nextSibling); }
       }
     }
 
@@ -305,7 +305,7 @@
         "</label>",
         '<p class="wmp-status" id="walaceMusicStatus" aria-live="polite"></p>'
       ].join("\n");
-      document.body.appendChild(panel);
+      positionPanel(panel);
     }
 
     const listEl = panel.querySelector(".wmp-list");
@@ -404,7 +404,7 @@
 
     function togglePanel(forceOpen) {
       const open = typeof forceOpen === "boolean" ? forceOpen : panel.hidden;
-      panel.hidden = !open;
+      panel.hidden = !open; panel.style.display = open ? "" : "none";
       if (open) {
         positionPanel(panel);
         renderPanel();
@@ -465,7 +465,7 @@
       if (!panel.hidden) positionPanel(panel);
     });
 
-    window.addEventListener("walace:next-music", nextTrack);
+    ["tGame", "tLessons", "tCards", "tReview", "tBackup"].forEach((tabId) => { const tabBtn = document.getElementById(tabId); if (tabBtn) tabBtn.addEventListener("click", () => { if (!panel.hidden) togglePanel(false); }); }); window.addEventListener("walace:next-music", nextTrack);
     window.addEventListener("walace:mute-all", (ev) => {
       const muted = !!(ev.detail && ev.detail.muted);
       audio.muted = muted;
