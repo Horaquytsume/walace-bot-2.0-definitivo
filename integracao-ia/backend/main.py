@@ -439,7 +439,7 @@ async def security_headers_and_limits(request: Request, call_next):
     return response
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 async def health() -> dict:
     return {
         "status": "ok",
