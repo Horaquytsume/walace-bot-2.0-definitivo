@@ -305,3 +305,79 @@ body.walace-neuro-focus .tabs .tab.active {
 body.walace-neuro-focus {
   background-image: none !important;
 }
+
+/* === Correções visuais ao vivo (Walace Bot 2.0) === */
+
+/* Modal #entrada: alto contraste explícito em todos os botões */
+#entrada button,
+#entrada .entrada-choice,
+#entrada .entrada-actions button {
+  background: #1d4ed8 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #60a5fa !important;
+}
+
+#entrada #entPular {
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #f8fafc !important;
+  border: 1.5px solid #64748b !important;
+}
+
+/* Barra .tabs em 1 única linha no PC (>= 601px) */
+.tabs {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: 820px !important;
+  margin: 10px auto !important;
+  padding: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.tabs button.image-tab {
+  width: 100% !important;
+  max-width: 104px !important;
+  min-width: 0 !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+}
+
+@media (max-width: 600px) {
+  .tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Botão #tNextMusic */
+#tNextMusic {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+#tNextMusic > span:first-child {
+  font-size: 1.9rem;
+}
+
+/* Cabeçalho #view[data-sec]::before com alto contraste */
+#view[data-sec]::before {
+  background: linear-gradient(135deg, #163a70, #0c234a) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+
+/* Botão/link "Tutor Fonético" sem sublinhado */
+a.wlab-btn,
+#wlab-streak-bar a {
+  text-decoration: none !important;
+}
+
+/* Espaço inferior contra sobreposição dos botões flutuantes */
+main {
+  padding-bottom: 100px !important;
+}
