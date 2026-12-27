@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Extrai imagens e áudios base64 embutidos do index.html para assets/, otimiza imagens em WebP
+"""Extrai imagens/áudios base64 do index.html para assets/ (WebP + MP3),
+modulariza grandes blocos inline (<script> e <style> > 40 KB) em assets/js/ e assets/css/,
 e injeta <link rel="preload"> seletivo para as artes críticas da primeira tela.
 """
 from __future__ import annotations
@@ -11,7 +12,15 @@ import io
 import re
 from pathlib import Path
 
-DATA_URI_RE = re.compile(r"data:(image|audio)/([a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)")
+DATA_URI_RE = re.compile(
+    r"data:(image|audio)(?:\\/|/)([a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)"
+)
+INLINE_SCRIPT_RE = re.compile(
+    r"(<script(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)(</script>)", re.IGNORECASE
+)
+INLINE_STYLE_RE = re.compile(
+    r"(<style[^>]*>)([\s\S]*?)(</style>)", re.IGNORECASE
+)
 PRELOAD_MARKER_START = "<!-- WALACE_PRELOAD_START -->"
 PRELOAD_MARKER_END = "<!-- WALACE_PRELOAD_END -->"
 
@@ -59,6 +68,8 @@ def process_html(input_path: Path, out_dir: Path, apply_changes: bool) -> dict[s
         "new_bytes": orig_bytes,
         "images": 0,
         "audios": 0,
+        "scripts": 0,
+        "styles": 0,
         "preloads": 0,
     }
     seen: dict[str, str] = {}
@@ -114,6 +125,38 @@ def process_html(input_path: Path, out_dir: Path, apply_changes: bool) -> dict[s
         return rel_path
 
     new_html = DATA_URI_RE.sub(replacer, html)
+
+    def extract_large_style(match: re.Match[str]) -> str:
+        open_tag, body, _close_tag = match.group(1), match.group(2), match.group(3)
+        if len(body.encode("utf-8")) < 40_000:
+            return match.group(0)
+        digest = hashlib.sha256(body.encode("utf-8")).hexdigest()[:12]
+        rel_path = f"{out_dir.name}/css/app-{digest}.css"
+        stats["styles"] += 1
+        if apply_changes:
+            dest = out_dir / "css" / f"app-{digest}.css"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(body, encoding="utf-8")
+        return f'<link rel="stylesheet" href="{rel_path}">'
+
+    def extract_large_script(match: re.Match[str]) -> str:
+        open_tag, body, _close_tag = match.group(1), match.group(2), match.group(3)
+        if len(body.encode("utf-8")) < 40_000 or "walace-ai.config.js" in body:
+            return match.group(0)
+        digest = hashlib.sha256(body.encode("utf-8")).hexdigest()[:12]
+        rel_path = f"{out_dir.name}/js/app-{digest}.js"
+        stats["scripts"] += 1
+        if apply_changes:
+            dest = out_dir / "js" / f"app-{digest}.js"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(body, encoding="utf-8")
+        if 'type="module"' in open_tag.lower():
+            return f'<script type="module" src="{rel_path}"></script>'
+        return f'<script src="{rel_path}"></script>'
+
+    new_html = INLINE_STYLE_RE.sub(extract_large_style, new_html)
+    new_html = INLINE_SCRIPT_RE.sub(extract_large_script, new_html)
+
     critical = _find_critical_assets(new_html, extracted_imgs)
     if critical:
         new_html = _inject_preloads(new_html, critical)
@@ -126,7 +169,7 @@ def process_html(input_path: Path, out_dir: Path, apply_changes: bool) -> dict[s
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Modulariza assets base64 do index.html com preload seletivo")
+    parser = argparse.ArgumentParser(description="Modulariza assets, JS e CSS pesados do index.html")
     parser.add_argument("--input", default="index.html", type=Path)
     parser.add_argument("--out-dir", default="assets", type=Path)
     parser.add_argument("--apply", action="store_true", help="Escreve arquivos em disco")
@@ -136,7 +179,8 @@ def main() -> None:
     mode = "APLICADO" if args.apply else "SIMULAÇÃO (dry-run)"
     print(
         f"[{mode}] index.html: {stats['orig_bytes']/1024:.1f} KB -> {stats['new_bytes']/1024:.1f} KB | "
-        f"Imagens: {stats['images']} | Áudios: {stats['audios']} | Preloads: {stats['preloads']}"
+        f"Imagens: {stats['images']} | Áudios: {stats['audios']} | "
+        f"Scripts JS: {stats['scripts']} | Estilos CSS: {stats['styles']} | Preloads: {stats['preloads']}"
     )
 
 
