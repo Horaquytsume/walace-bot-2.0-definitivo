@@ -10,19 +10,55 @@ import base64
 import hashlib
 import io
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 DATA_URI_RE = re.compile(
     r"data:(image|audio)(?:\\/|/)([a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)"
 )
-INLINE_SCRIPT_RE = re.compile(
-    r"(<script(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)(</script>)", re.IGNORECASE
-)
-INLINE_STYLE_RE = re.compile(
-    r"(<style[^>]*>)([\s\S]*?)(</style>)", re.IGNORECASE
-)
 PRELOAD_MARKER_START = "<!-- WALACE_PRELOAD_START -->"
 PRELOAD_MARKER_END = "<!-- WALACE_PRELOAD_END -->"
+
+
+class _InlineAssetExtractor(HTMLParser):
+    """Localiza blocos <style> e <script> inline (sem atributo src) usando HTMLParser."""
+
+    def __init__(self, html: str) -> None:
+        super().__init__(convert_charrefs=False)
+        self._html = html
+        self._line_offsets = [0]
+        for line in html.splitlines(keepends=True):
+            self._line_offsets.append(self._line_offsets[-1] + len(line))
+        self._current: tuple[str, int, int, str] | None = None
+        self.blocks: list[tuple[str, int, int, str, str]] = []
+
+    def _offset(self, pos: tuple[int, int]) -> int:
+        lineno, colno = pos
+        return self._line_offsets[lineno - 1] + colno
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag_l = tag.lower()
+        if tag_l not in ("style", "script") or self._current is not None:
+            return
+        if tag_l == "script" and any(k.lower() == "src" for k, _ in attrs):
+            return
+        open_tag = self.get_starttag_text() or f"<{tag}>"
+        start = self._offset(self.getpos())
+        self._current = (tag_l, start, start + len(open_tag), open_tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        tag_l = tag.lower()
+        if self._current is None or self._current[0] != tag_l:
+            return
+        end_tag_start = self._offset(self.getpos())
+        close_end = self._html.find(">", end_tag_start)
+        if close_end == -1:
+            self._current = None
+            return
+        _, start, body_start, open_tag = self._current
+        body = self._html[body_start:end_tag_start]
+        self.blocks.append((tag_l, start, close_end + 1, open_tag, body))
+        self._current = None
 
 
 def _find_critical_assets(html: str, extracted_imgs: list[str]) -> list[str]:
@@ -126,10 +162,9 @@ def process_html(input_path: Path, out_dir: Path, apply_changes: bool) -> dict[s
 
     new_html = DATA_URI_RE.sub(replacer, html)
 
-    def extract_large_style(match: re.Match[str]) -> str:
-        open_tag, body, _close_tag = match.group(1), match.group(2), match.group(3)
+    def extract_large_style(open_tag: str, body: str, original: str) -> str:
         if len(body.encode("utf-8")) < 40_000:
-            return match.group(0)
+            return original
         digest = hashlib.sha256(body.encode("utf-8")).hexdigest()[:12]
         rel_path = f"{out_dir.name}/css/app-{digest}.css"
         stats["styles"] += 1
@@ -139,10 +174,9 @@ def process_html(input_path: Path, out_dir: Path, apply_changes: bool) -> dict[s
             dest.write_text(body, encoding="utf-8")
         return f'<link rel="stylesheet" href="{rel_path}">'
 
-    def extract_large_script(match: re.Match[str]) -> str:
-        open_tag, body, _close_tag = match.group(1), match.group(2), match.group(3)
+    def extract_large_script(open_tag: str, body: str, original: str) -> str:
         if len(body.encode("utf-8")) < 40_000 or "walace-ai.config.js" in body:
-            return match.group(0)
+            return original
         digest = hashlib.sha256(body.encode("utf-8")).hexdigest()[:12]
         rel_path = f"{out_dir.name}/js/app-{digest}.js"
         stats["scripts"] += 1
@@ -154,8 +188,26 @@ def process_html(input_path: Path, out_dir: Path, apply_changes: bool) -> dict[s
             return f'<script type="module" src="{rel_path}"></script>'
         return f'<script src="{rel_path}"></script>'
 
-    new_html = INLINE_STYLE_RE.sub(extract_large_style, new_html)
-    new_html = INLINE_SCRIPT_RE.sub(extract_large_script, new_html)
+    def _replace_inline_blocks(source_html: str) -> str:
+        parser = _InlineAssetExtractor(source_html)
+        parser.feed(source_html)
+        parser.close()
+        if not parser.blocks:
+            return source_html
+        parts: list[str] = []
+        cursor = 0
+        for tag, start, end, open_tag, body in parser.blocks:
+            parts.append(source_html[cursor:start])
+            original = source_html[start:end]
+            if tag == "style":
+                parts.append(extract_large_style(open_tag, body, original))
+            else:
+                parts.append(extract_large_script(open_tag, body, original))
+            cursor = end
+        parts.append(source_html[cursor:])
+        return "".join(parts)
+
+    new_html = _replace_inline_blocks(new_html)
 
     critical = _find_critical_assets(new_html, extracted_imgs)
     if critical:
