@@ -39,6 +39,11 @@ jobs:
       - name: Verificar sintaxe Python sem gerar __pycache__
         run: |
           python3 -B -c "import ast; ast.parse(open('integracao-ia/backend/main.py', encoding='utf-8').read())"
+          for f in integracao-ia/backend/app/*.py; do
+            if [ -f "$f" ]; then
+              python3 -B -c "import ast, sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())" "$f"
+            fi
+          done
           if [ -f scripts/modularize_assets.py ]; then
             python3 -B -c "import ast; ast.parse(open('scripts/modularize_assets.py', encoding='utf-8').read())"
           fi
@@ -50,6 +55,17 @@ jobs:
           node --check integracao-ia/frontend/walace-chat.js
           if [ -f integracao-ia/frontend/walace-enhancements.js ]; then
             node --check integracao-ia/frontend/walace-enhancements.js
+          fi
+          if [ -f integracao-ia/frontend/walace-3d-lipsync.js ]; then
+            node --check integracao-ia/frontend/walace-3d-lipsync.js
+          fi
+          for f in integracao-ia/frontend/tutor/js/*.js; do
+            if [ -f "$f" ]; then
+              node --input-type=module --check < "$f"
+            fi
+          done
+          if [ -f manifest.json ]; then
+            python3 -B -c "import json; json.load(open('manifest.json', encoding='utf-8'))"
           fi
           if [ -f sw.js ]; then
             node --check sw.js
