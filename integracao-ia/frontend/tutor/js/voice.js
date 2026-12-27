@@ -82,20 +82,20 @@ export class VoiceController {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 7000);
         try {
-          const res = await fetch(`${CONFIG.API_BASE_URL.replace(/\/+$/, "")}/api/fala`, {
+          const res = await fetch(`${CONFIG.API_BASE_URL.replace(/\/+$/, "")}/api/tts`, {
             method: "POST",
             signal: ctrl.signal,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              texto_en: text,
-              texto_pt: "",
+              
+              idioma: "en",
               texto: text,
-              voz_en: voiceEn
+              voz: voiceEn
             })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-          const b64 = data.audio_en_b64 || data.audio_b64 || data.audio;
+          const b64 = data.audio_b64;
           if (!b64) throw new Error("audio_missing");
           src = b64.startsWith("data:") ? b64 : `data:audio/mpeg;base64,${b64}`;
           if (this.audioCache.size > 40) this.audioCache.clear();
