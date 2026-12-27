@@ -3,7 +3,8 @@
 
   const NEURO_KEY = "walace_neuro_focus_v1";
   const ENTRADA_SESSION_KEY = "walace_entrada_done_v1";
-  const BANNER_SRC = "assets/img/topbar-walace-2-0.png"; const BANNER_FALLBACK_SRC = "assets/img/topbar-walace-2-0.webp";
+  const BANNER_SRC = "assets/img/topbar-walace-2-0.png";
+  const BANNER_FALLBACK_SRC = "assets/img/topbar-walace-2-0.webp";
   let pauseTimer = null;
   let globalMuted = false;
 
@@ -28,10 +29,33 @@
     }
   }
 
+  function injectRouterStyles() {
+    if (document.getElementById("walace-router-styles")) return;
+    const style = document.createElement("style");
+    style.id = "walace-router-styles";
+    style.textContent = [
+      ".walace-voice-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid rgba(56,189,248,.45);background:linear-gradient(135deg,rgba(14,165,233,.18),rgba(99,102,241,.22));color:inherit;font:600 13px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}",
+      ".walace-voice-btn:hover{border-color:rgba(56,189,248,.85);box-shadow:0 0 0 2px rgba(56,189,248,.2)}",
+      ".walace-voice-btn.is-listening{background:linear-gradient(135deg,#0284c7,#4f46e5);color:#fff;border-color:#7dd3fc;box-shadow:0 0 0 3px rgba(56,189,248,.35)}",
+      "body.walace-neuro-focus .walace-voice-btn,body.walace-neuro-focus #walaceRouteToast{transition:none!important;animation:none!important}",
+      "#walaceRouteToast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);z-index:99999;max-width:min(92vw,420px);padding:10px 16px;border-radius:12px;background:rgba(15,23,42,.94);color:#f8fafc;border:1px solid rgba(56,189,248,.45);box-shadow:0 10px 28px rgba(0,0,0,.35);font:500 13px/1.35 system-ui,-apple-system,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}",
+      "#walaceRouteToast.is-visible{opacity:1;transform:translateX(-50%) translateY(0)}",
+      "#walaceRouteToast.is-warn{border-color:rgba(251,191,36,.6)}",
+      ".entrada-voice-row{margin:12px 0 6px;display:flex;flex-direction:column;gap:6px;align-items:center}",
+      ".entrada-voice-hint{font-size:12px;opacity:.82;margin:0;text-align:center}"
+    ].join("\n");
+    document.head.appendChild(style);
+  }
+
   function applyBannerAndTitle() {
     const bg = document.querySelector("img.topbar-bg");
     if (bg) {
-      bg.onerror = () => { if (bg.dataset.fallbackApplied) return; bg.dataset.fallbackApplied = "1"; bg.src = BANNER_FALLBACK_SRC; }; bg.src = BANNER_SRC;
+      bg.onerror = () => {
+        if (bg.dataset.fallbackApplied) return;
+        bg.dataset.fallbackApplied = "1";
+        bg.src = BANNER_FALLBACK_SRC;
+      };
+      bg.src = BANNER_SRC;
       bg.alt = "Walace Bot 2.0";
     }
     const titleEl = document.querySelector(".topbar h1, .topbar .topbar-title");
@@ -58,7 +82,7 @@
       nextBtn.type = "button";
       nextBtn.title = "Trocar de música";
       nextBtn.setAttribute("aria-label", "Trocar de música");
-      nextBtn.textContent = "⏭️";
+      nextBtn.textContent = "⏭";
       nextBtn.addEventListener("click", () => {
         if (typeof window.nextMusicTrack === "function") {
           window.nextMusicTrack();
@@ -128,6 +152,14 @@
     }
   }
 
+  function startPauseOneMin() {
+    const bar = document.getElementById("walaceFocusBar");
+    const pauseBtn = bar ? bar.querySelector("#btnPauseOneMin") : null;
+    if (pauseBtn && !pauseTimer) {
+      pauseBtn.click();
+    }
+  }
+
   function setupNeuroFocusUI() {
     const targetBar = document.querySelector(".streak, .topbar-actions, .topbar") || document.body;
     if (!document.getElementById("btnNeuroFocus")) {
@@ -140,13 +172,34 @@
       targetBar.appendChild(btn);
     }
 
+    if (!document.getElementById("btnVoiceRoute")) {
+      const vBtn = document.createElement("button");
+      vBtn.id = "btnVoiceRoute";
+      vBtn.type = "button";
+      vBtn.className = "walace-voice-btn";
+      vBtn.textContent = "🎤 Falar e Ir";
+      vBtn.title = "Fale ou digite para ir direto a uma lição, aba ou modo";
+      vBtn.setAttribute("aria-label", "Falar e ir direto para o conteúdo");
+      vBtn.addEventListener("click", () => {
+        if (window.WalaceContentRouter) {
+          window.WalaceContentRouter.listen(vBtn);
+        }
+      });
+      const neuroBtn = document.getElementById("btnNeuroFocus");
+      if (neuroBtn && neuroBtn.parentNode) {
+        neuroBtn.insertAdjacentElement("afterend", vBtn);
+      } else {
+        targetBar.appendChild(vBtn);
+      }
+    }
+
     if (!document.getElementById("walaceFocusBar")) {
       const bar = document.createElement("div");
       bar.id = "walaceFocusBar";
       bar.setAttribute("role", "region");
       bar.setAttribute("aria-label", "Controles de Foco");
       bar.innerHTML = [
-        '<button type="button" id="btnPauseOneMin">⏸️ Pausa 1 min</button>',
+        '<button type="button" id="btnPauseOneMin">⏸ Pausa 1 min</button>',
         '<span id="pauseCountdown" aria-live="polite"></span>',
         '<button type="button" id="btnMuteAll">🔇 Silenciar tudo</button>'
       ].join(" ");
@@ -161,19 +214,19 @@
           clearInterval(pauseTimer);
           pauseTimer = null;
           countdown.textContent = "";
-          pauseBtn.textContent = "⏸️ Pausa 1 min";
+          pauseBtn.textContent = "⏸ Pausa 1 min";
           return;
         }
         let left = 60;
         countdown.textContent = "Respire fundo: " + left + "s";
-        pauseBtn.textContent = "▶️ Retomar";
+        pauseBtn.textContent = "▶ Retomar";
         pauseTimer = setInterval(() => {
           left -= 1;
           if (left <= 0) {
             clearInterval(pauseTimer);
             pauseTimer = null;
             countdown.textContent = "Pausa concluída!";
-            pauseBtn.textContent = "⏸️ Pausa 1 min";
+            pauseBtn.textContent = "⏸ Pausa 1 min";
           } else {
             countdown.textContent = "Respire fundo: " + left + "s";
           }
@@ -197,6 +250,15 @@
     setNeuroFocus(isNeuroFocus());
   }
 
+  function closeEntradaIfOpen() {
+    const overlay = document.getElementById("entrada");
+    if (!overlay) return;
+    try {
+      sessionStorage.setItem(ENTRADA_SESSION_KEY, "1");
+    } catch (_) {}
+    overlay.remove();
+  }
+
   function buildEntradaModal() {
     try {
       if (sessionStorage.getItem(ENTRADA_SESSION_KEY) === "1") return;
@@ -210,12 +272,7 @@
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-labelledby", "entradaTitle");
 
-    const closeModal = () => {
-      try {
-        sessionStorage.setItem(ENTRADA_SESSION_KEY, "1");
-      } catch (_) {}
-      overlay.remove();
-    };
+    const closeModal = () => closeEntradaIfOpen();
 
     const renderStep = () => {
       let bodyHtml = "";
@@ -302,6 +359,10 @@
         '<h2 id="entradaTitle">Bem-vindo ao Walace Bot 2.0</h2>' +
         '<p class="entrada-disclaimer">Orientação de estudo para adaptar sua sessão — não é diagnóstico.</p>' +
         bodyHtml +
+        '<div class="entrada-voice-row">' +
+        '<button type="button" id="entradaVoiceBtn" class="walace-voice-btn">🎤 Falar e Ir</button>' +
+        '<p class="entrada-voice-hint">Ou diga direto: "viagem", "fichas", "pronúncia", "estou cansado"...</p>' +
+        "</div>" +
         '<div class="entrada-actions">' +
         '<button type="button" id="entradaSkip">Pular</button>' +
         (state.step <= 3 ? '<button type="button" id="entradaNext">Próximo</button>' : '<button type="button" id="entradaClose">Fechar</button>') +
@@ -337,6 +398,14 @@
           const nextLesson = document.querySelector(".lesson-card:not(.done), [data-lesson-status='pending'], .tabs button");
           if (nextLesson && typeof nextLesson.click === "function") nextLesson.click();
         });
+      const entradaVoiceBtn = overlay.querySelector("#entradaVoiceBtn");
+      if (entradaVoiceBtn) {
+        entradaVoiceBtn.addEventListener("click", () => {
+          if (window.WalaceContentRouter) {
+            window.WalaceContentRouter.listen(entradaVoiceBtn);
+          }
+        });
+      }
     };
 
     const onKeyDown = (ev) => {
@@ -363,6 +432,14 @@
           window.Walace3D.setPose(safePose, { calm: !!calm });
         }
       },
+      react(pose, opts) {
+        const target = pose || "happy";
+        if (typeof this[target] === "function" && target !== "react") {
+          this[target](opts);
+        } else {
+          this.setPose(target, opts);
+        }
+      },
       happy() { this.setPose("happy"); },
       oops() { this.setPose("oops"); },
       think() { this.setPose("think"); },
@@ -383,10 +460,377 @@
     window.addEventListener("walace:ai-audio-end", () => window.WalaceRobotBridge.talk(false));
   }
 
+  function setupContentRouter() {
+    let toastTimer = null;
+
+    function normalize(text) {
+      return String(text || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function showToast(msg, isWarn) {
+      let el = document.getElementById("walaceRouteToast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "walaceRouteToast";
+        el.setAttribute("role", "status");
+        el.setAttribute("aria-live", "polite");
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.classList.toggle("is-warn", !!isWarn);
+      el.classList.add("is-visible");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("is-visible");
+      }, 3200);
+    }
+
+    function confirmRoute(label, opts) {
+      closeEntradaIfOpen();
+      showToast("🎤 Indo direto para: " + label, false);
+      if (window.WalaceRobotBridge) {
+        if (opts && opts.calm) {
+          window.WalaceRobotBridge.setPose("idle", { calm: true });
+        } else if (typeof window.WalaceRobotBridge.react === "function") {
+          window.WalaceRobotBridge.react("happy");
+        } else {
+          window.WalaceRobotBridge.happy();
+        }
+      }
+      return { routed: true, target: label, type: (opts && opts.type) || "route" };
+    }
+
+    function clickByMatch(selectorList, keywords) {
+      const candidates = document.querySelectorAll(selectorList);
+      for (const el of candidates) {
+        const hay = normalize(
+          [
+            el.id,
+            el.dataset && el.dataset.sec,
+            el.dataset && el.dataset.tab,
+            el.dataset && el.dataset.labTab,
+            el.getAttribute("aria-label"),
+            el.title,
+            el.textContent
+          ].join(" ")
+        );
+        if (!hay) continue;
+        if (keywords.some((kw) => hay.includes(kw))) {
+          if (typeof el.click === "function") {
+            el.click();
+            return el;
+          }
+        }
+      }
+      return null;
+    }
+
+    function getLessonEntries() {
+      const entries = [];
+      try {
+        if (window.__walace && typeof window.__walace.lessons === "function") {
+          const list = window.__walace.lessons();
+          if (Array.isArray(list)) {
+            list.forEach((item, idx) => {
+              const title = typeof item === "string" ? item : (item && (item.title || item.name || item.label || item.topic)) || "";
+              const desc = item && typeof item === "object" ? (item.desc || item.description || item.keywords || "") : "";
+              entries.push({ idx, title: String(title), text: normalize(title + " " + desc), source: "api" });
+            });
+          }
+        }
+      } catch (_) {}
+
+      const domButtons = document.querySelectorAll(".menu button, .lesson-card");
+      domButtons.forEach((btn, idx) => {
+        const label = (btn.textContent || "").trim();
+        if (!label) return;
+        entries.push({ idx, title: label.replace(/\s+/g, " "), text: normalize(label), el: btn, source: "dom" });
+      });
+      return entries;
+    }
+
+    function openLessonEntry(entry) {
+      if (!entry) return false;
+      if (entry.source === "api" && window.__walace && typeof window.__walace.start === "function") {
+        try {
+          window.__walace.start(entry.idx);
+          return true;
+        } catch (_) {}
+      }
+      if (entry.el && typeof entry.el.click === "function") {
+        entry.el.click();
+        return true;
+      }
+      const domButtons = document.querySelectorAll(".menu button, .lesson-card");
+      if (domButtons[entry.idx]) {
+        domButtons[entry.idx].click();
+        return true;
+      }
+      return false;
+    }
+
+    const LESSON_TOPICS = [
+      { label: "Cumprimentos / Greetings", keys: ["cumprimento", "cumprimentos", "saudacao", "saudacoes", "greeting", "greetings", "hello", "apresentacao", "apresentar"] },
+      { label: "Números / Numbers", keys: ["numero", "numeros", "number", "numbers", "contar", "count"] },
+      { label: "Cores / Colors", keys: ["cor", "cores", "color", "colors", "colour"] },
+      { label: "Família / Family", keys: ["familia", "family", "parente", "pais", "irmaos", "irmao", "irma"] },
+      { label: "Comida e Restaurante / Food", keys: ["comida", "restaurante", "food", "restaurant", "bebida", "drink", "almoco", "jantar", "cafe", "cardapio", "menu"] },
+      { label: "Viagem e Aeroporto / Travel", keys: ["viagem", "viajar", "aeroporto", "travel", "airport", "trip", "hotel", "passagem", "voo", "flight"] },
+      { label: "Trabalho e Entrevista / Job", keys: ["trabalho", "entrevista", "job", "work", "interview", "office", "emprego", "escritorio", "carreira"] },
+      { label: "Horas e Tempo / Time", keys: ["hora", "horas", "tempo", "time", "relogio", "clock", "clima", "weather", "data", "calendario"] },
+      { label: "Compras / Shopping", keys: ["compra", "compras", "shopping", "loja", "store", "comprar", "buy", "preco", "price", "dinheiro", "money"] },
+      { label: "Rotina / Routine", keys: ["rotina", "routine", "daily", "dia a dia", "acordar", "dormir", "morning", "manha"] },
+      { label: "Casa / Home", keys: ["casa", "home", "house", "quarto", "cozinha", "sala", "banheiro", "moveis", "furniture"] },
+      { label: "Saúde / Health", keys: ["saude", "health", "medico", "doctor", "hospital", "clinica", "remedio", "corpo", "body"] }
+    ];
+
+    function openNextPendingLesson() {
+      const pending = document.querySelector(".menu button:not(.done), .lesson-card:not(.done), [data-lesson-status='pending']");
+      if (pending && typeof pending.click === "function") {
+        pending.click();
+        return pending.textContent ? pending.textContent.trim().slice(0, 48) : "próxima lição";
+      }
+      const entries = getLessonEntries();
+      if (entries.length > 0) {
+        openLessonEntry(entries[0]);
+        return entries[0].title.slice(0, 48);
+      }
+      clickByMatch(".tabs button, [data-sec='lessons']", ["licoes", "lessons"]);
+      return "próxima lição pendente";
+    }
+
+    function matchLesson(norm) {
+      const entries = getLessonEntries();
+      if (!entries.length) return null;
+
+      const idxMatch = norm.match(/\b(?:licao|lesson|aula|unidade)\s*(\d+)\b/);
+      if (idxMatch) {
+        const targetNum = parseInt(idxMatch[1], 10) - 1;
+        const byNum = entries.find((e) => e.idx === targetNum);
+        if (byNum) return { entry: byNum, label: byNum.title || ("Lição " + (targetNum + 1)) };
+      }
+
+      for (const topic of LESSON_TOPICS) {
+        if (topic.keys.some((k) => norm.includes(k))) {
+          const found = entries.find((e) => topic.keys.some((k) => e.text.includes(k)));
+          if (found) return { entry: found, label: found.title || topic.label };
+        }
+      }
+
+      const stop = new Set(["abrir", "abre", "quero", "estudar", "vamos", "para", "com", "uma", "sobre", "ir", "vai", "licao", "aula", "lesson", "open", "study", "go", "the", "a", "o", "de", "do", "da", "em", "no", "na"]);
+      const tokens = norm.split(" ").filter((t) => t.length >= 3 && !stop.has(t));
+      if (tokens.length) {
+        let best = null;
+        let bestScore = 0;
+        for (const e of entries) {
+          let score = 0;
+          for (const t of tokens) {
+            if (e.text.includes(t)) score += 1;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            best = e;
+          }
+        }
+        if (best && bestScore > 0) {
+          return { entry: best, label: best.title || tokens.join(" ") };
+        }
+      }
+      return null;
+    }
+
+    function isCommandLike(text) {
+      const norm = normalize(text);
+      if (!norm) return false;
+      const prefixes = [
+        "abrir ", "abre ", "ir para", "vai para", "quero estudar", "estudar ",
+        "modo foco", "sem animacao", "estou cansado", "to cansado", "to agitado",
+        "estou agitado", "pausa", "tocar musica", "pausar musica", "proxima musica",
+        "trocar musica", "ativar modo", "desativar modo", "me leva", "leva para"
+      ];
+      if (prefixes.some((p) => norm.includes(p))) return true;
+      const exactTargets = [
+        "fichas", "revisao", "jogos", "cobrinha", "backup", "licoes",
+        "pronuncia", "ditado", "roleplay", "mini jogos", "minijogos",
+        "missao diaria", "ia adaptativa", "resumo ia", "tutor fonetico"
+      ];
+      return exactTargets.some((t) => norm === t || norm.includes(" " + t) || norm.startsWith(t + " "));
+    }
+
+    function routeFromSpeech(text, opts) {
+      const norm = normalize(text);
+      if (!norm) return { routed: false, reason: "empty" };
+
+      // 1) Estado emocional / Modo Neurodivergente / Pausa
+      if (/(desativar|sair|tirar).*(modo foco|neurodivergente)/.test(norm)) {
+        setNeuroFocus(false);
+        return confirmRoute("Modo normal (animações reativadas)", { type: "mode" });
+      }
+      if (/(^|\b)(pausa|pausar estudo|respirar|descansar|um minuto|1 min)(\b|$)/.test(norm) && !norm.includes("musica")) {
+        setNeuroFocus(true);
+        startPauseOneMin();
+        return confirmRoute("Pausa de 1 min + Modo Foco", { type: "neuro", calm: true });
+      }
+      if (/(estou cansad|to cansad|cansad|exaust|estou agitad|to agitad|agitad|ansios|sobrecarreg|modo foco|neurodivergente|sem animac|menos estimulo|ritmo calmo)/.test(norm)) {
+        setNeuroFocus(true);
+        const lessonLabel = openNextPendingLesson();
+        return confirmRoute("Modo Foco + " + lessonLabel, { type: "neuro", calm: true });
+      }
+
+      // 2) Controles de música
+      if (/(proxima|trocar|mudar|pular|next|skip).*(musica|som|trilha|song|track)/.test(norm)) {
+        const nextBtn = document.getElementById("tNextMusic");
+        if (nextBtn) nextBtn.click();
+        else if (typeof window.nextMusicTrack === "function") window.nextMusicTrack();
+        else window.dispatchEvent(new CustomEvent("walace:next-music"));
+        return confirmRoute("Próxima música", { type: "music" });
+      }
+      if (/(tocar|pausar|parar|ligar|desligar|play|pause).*(musica|som|trilha|music)/.test(norm) || norm === "musica") {
+        const tMusic = document.getElementById("tMusic");
+        if (tMusic) tMusic.click();
+        return confirmRoute("Música (tocar/pausar)", { type: "music" });
+      }
+
+      // 3) Abas e Ferramentas específicas (incl. Lab e Tutor Fonético)
+      const toolRoutes = [
+        { label: "Tutor Fonético", keys: ["tutor fonetico", "fonetica", "fonetico", "phonetic"], sel: "button, a, [role='tab']" },
+        { label: "Pronúncia (Lab)", keys: ["pronuncia", "pronunciation"], sel: "button, a, [role='tab']" },
+        { label: "Ditado (Lab)", keys: ["ditado", "dictation"], sel: "button, a, [role='tab']" },
+        { label: "Roleplay (Lab)", keys: ["roleplay", "role play", "encenacao", "simulacao"], sel: "button, a, [role='tab']" },
+        { label: "Mini-Jogos (Lab)", keys: ["mini jogo", "mini jogos", "minijogo", "minijogos", "mini game"], sel: "button, a, [role='tab']" },
+        { label: "Missão Diária / IA Adaptativa", keys: ["missao diaria", "missao", "ia adaptativa", "adaptativa", "adaptive"], sel: "button, a, [role='tab']" },
+        { label: "Resumo IA", keys: ["resumo ia", "resumo da ia", "resumo inteligente"], sel: "button, a, [role='tab']" },
+        { label: "Fichas", keys: ["ficha", "fichas", "flashcard", "flashcards", "card"], sel: ".tabs button, .tab, button, [role='tab']" },
+        { label: "Revisão", keys: ["revisao", "revisar", "review"], sel: ".tabs button, .tab, button, [role='tab']" },
+        { label: "Jogos / Cobrinha", keys: ["jogo", "jogos", "cobrinha", "snake", "game"], sel: ".tabs button, .tab, button, [role='tab']" },
+        { label: "Backup", keys: ["backup", "exportar", "salvar progresso"], sel: ".tabs button, .tab, button, [role='tab']" },
+        { label: "Lições", keys: ["licoes", "lessons", "menu de licoes", "todas as licoes"], sel: ".tabs button, .tab, button, [role='tab']" }
+      ];
+
+      for (const route of toolRoutes) {
+        if (route.keys.some((k) => norm.includes(k))) {
+          const hit = clickByMatch(route.sel, route.keys);
+          if (hit) return confirmRoute(route.label, { type: "tab" });
+          // Mesmo se o botão específico ainda não estiver montado, notifica o evento e confirma a intenção
+          window.dispatchEvent(new CustomEvent("walace:route", { detail: { target: route.label, query: text } }));
+          return confirmRoute(route.label, { type: "tab" });
+        }
+      }
+
+      // 4) Lições dinâmicas
+      const lessonMatch = matchLesson(norm);
+      if (lessonMatch && openLessonEntry(lessonMatch.entry)) {
+        return confirmRoute(lessonMatch.label, { type: "lesson" });
+      }
+
+      if (!opts || !opts.silent) {
+        showToast("🎤 Não encontrei um destino para: \"" + String(text).slice(0, 40) + "\"", true);
+      }
+      return { routed: false, reason: "no_match", query: text };
+    }
+
+    function promptTextFallback() {
+      const typed = window.prompt(
+        "Para onde você quer ir?\nEx.: viagem, fichas, revisão, pronúncia, cobrinha, modo foco, estou cansado:"
+      );
+      if (typed && typed.trim()) {
+        routeFromSpeech(typed.trim());
+      }
+    }
+
+    function listen(triggerBtn) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        promptTextFallback();
+        return;
+      }
+
+      try {
+        const rec = new SR();
+        rec.lang = "pt-BR";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+
+        const origText = triggerBtn ? triggerBtn.textContent : "";
+        if (triggerBtn) {
+          triggerBtn.classList.add("is-listening");
+          triggerBtn.textContent = "🎙️ Ouvindo...";
+        }
+
+        const restore = () => {
+          if (triggerBtn) {
+            triggerBtn.classList.remove("is-listening");
+            triggerBtn.textContent = origText || "🎤 Falar e Ir";
+          }
+        };
+
+        rec.onresult = (ev) => {
+          const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+          restore();
+          if (transcript) routeFromSpeech(transcript);
+        };
+        rec.onerror = () => {
+          restore();
+          promptTextFallback();
+        };
+        rec.onend = restore;
+        rec.start();
+      } catch (_) {
+        promptTextFallback();
+      }
+    }
+
+    window.WalaceContentRouter = {
+      routeFromSpeech,
+      isCommandLike,
+      normalize,
+      listen,
+      showToast
+    };
+
+    // Listener de evento de voz existente
+    window.addEventListener("walace:user-speech", (ev) => {
+      const txt = typeof ev.detail === "string" ? ev.detail : (ev.detail && (ev.detail.text || ev.detail.transcript)) || "";
+      if (txt && isCommandLike(txt)) {
+        routeFromSpeech(txt, { silent: true });
+      }
+    });
+
+    // Listener automático em formulários/inputs de chat (não bloqueia conversa normal em inglês)
+    document.addEventListener("submit", (ev) => {
+      const form = ev.target;
+      if (!form || !form.querySelector) return;
+      const input = form.querySelector("input[type='text'], input:not([type]), textarea");
+      if (!input || !input.value) return;
+      if (isCommandLike(input.value)) {
+        routeFromSpeech(input.value, { silent: true });
+      }
+    }, true);
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" || ev.shiftKey) return;
+      const el = ev.target;
+      if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) return;
+      const hint = normalize((el.id || "") + " " + (el.className || "") + " " + (el.placeholder || ""));
+      if (!/(chat|msg|mensagem|pergunta|falar|command|prompt|walace)/.test(hint)) return;
+      if (el.value && isCommandLike(el.value)) {
+        routeFromSpeech(el.value, { silent: true });
+      }
+    }, true);
+  }
+
   function init() {
+    injectRouterStyles();
     applyBannerAndTitle();
     setupMusicControls();
     setupSectionSync();
+    setupContentRouter();
     setupNeuroFocusUI();
     setupRobotBridge();
     buildEntradaModal();
