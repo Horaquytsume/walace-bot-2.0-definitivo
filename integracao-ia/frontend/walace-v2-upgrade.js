@@ -213,22 +213,9 @@
       rawTMusic.parentNode.replaceChild(tMusic, rawTMusic);
     }
 
-    let nextBtn = document.getElementById("tNextMusic");
-    if (!nextBtn) {
-      nextBtn = document.createElement("button");
-      nextBtn.id = "tNextMusic";
-      nextBtn.type = "button";
-      nextBtn.title = "Trocar de música";
-      nextBtn.setAttribute("aria-label", "Trocar de música");
-      nextBtn.textContent = "⏭";
-      tMusic.insertAdjacentElement("afterend", nextBtn);
-    } else {
-      nextBtn.onclick = null;
-      const clonedNext = nextBtn.cloneNode(true);
-      if (nextBtn.parentNode) {
-        nextBtn.parentNode.replaceChild(clonedNext, nextBtn);
-      }
-      nextBtn = clonedNext;
+    const legacyNextBtn = document.getElementById("tNextMusic");
+    if (legacyNextBtn && legacyNextBtn.parentNode) {
+      legacyNextBtn.parentNode.removeChild(legacyNextBtn);
     }
 
     const audio = new Audio();
@@ -402,16 +389,6 @@
       true
     );
 
-    nextBtn.addEventListener(
-      "click",
-      (ev) => {
-        ev.preventDefault();
-        ev.stopImmediatePropagation();
-        nextTrack();
-      },
-      true
-    );
-
     panel.addEventListener("click", (ev) => {
       const trackBtn = ev.target.closest(".wmp-track[data-track-idx]");
       if (trackBtn) {
@@ -534,37 +511,10 @@
   }
 
   function setupNeuroFocusUI() {
-    const targetBar = document.querySelector(".streak, .topbar-actions, .topbar") || document.body;
-    if (!document.getElementById("btnNeuroFocus")) {
-      const btn = document.createElement("button");
-      btn.id = "btnNeuroFocus";
-      btn.type = "button";
-      btn.textContent = "🧩 Modo Foco";
-      btn.setAttribute("aria-pressed", isNeuroFocus() ? "true" : "false");
-      btn.addEventListener("click", () => setNeuroFocus(!isNeuroFocus()));
-      targetBar.appendChild(btn);
-    }
-
-    if (!document.getElementById("btnVoiceRoute")) {
-      const vBtn = document.createElement("button");
-      vBtn.id = "btnVoiceRoute";
-      vBtn.type = "button";
-      vBtn.className = "walace-voice-btn";
-      vBtn.textContent = "🎤 Falar e Ir";
-      vBtn.title = "Fale ou digite para ir direto a uma lição, aba ou modo";
-      vBtn.setAttribute("aria-label", "Falar e ir direto para o conteúdo");
-      vBtn.addEventListener("click", () => {
-        if (window.WalaceContentRouter) {
-          window.WalaceContentRouter.listen(vBtn);
-        }
-      });
-      const neuroBtn = document.getElementById("btnNeuroFocus");
-      if (neuroBtn && neuroBtn.parentNode) {
-        neuroBtn.insertAdjacentElement("afterend", vBtn);
-      } else {
-        targetBar.appendChild(vBtn);
-      }
-    }
+    ["btnNeuroFocus", "btnVoiceRoute"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    });
 
     if (!document.getElementById("walaceFocusBar")) {
       const bar = document.createElement("div");
@@ -1322,71 +1272,15 @@
       tMusic.setAttribute("aria-label", "Abrir player de música");
       tMusic.setAttribute("title", "Abrir Player de Música");
     }
-    const tNextMusic = document.getElementById("tNextMusic");
-    if (tNextMusic) {
-      tNextMusic.setAttribute("aria-label", "Trocar de música");
-      tNextMusic.setAttribute("title", "Trocar de música");
-      tNextMusic.innerHTML =
-        '<span style="font-size:1.85rem;line-height:1" aria-hidden="true">⏭</span>' +
-        '<span style="font-size:10px;letter-spacing:.04em;margin-top:4px;font-weight:800;color:#fff">PRÓXIMA</span>';
-    }
   }
 
-  function stylePill(btn) {
-    if (!btn) return;
-    btn.style.display = "inline-flex";
-    btn.style.alignItems = "center";
-    btn.style.gap = "6px";
-    btn.style.padding = "6px 12px";
-    btn.style.borderRadius = "999px";
-    btn.style.background = "#0f172a";
-    btn.style.color = "#f8fafc";
-    btn.style.border = "1px solid rgba(148, 163, 184, 0.45)";
-    btn.style.fontWeight = "700";
-    btn.style.fontSize = "0.85rem";
-    btn.style.cursor = "pointer";
-    btn.style.textDecoration = "none";
-    btn.style.whiteSpace = "nowrap";
-  }
-
-  function placeActionButtons() {
-    const neuroBtn = document.getElementById("btnNeuroFocus");
-    const voiceBtn = document.getElementById("btnVoiceRoute");
-    if (!neuroBtn && !voiceBtn) return false;
-
-    if (neuroBtn) {
-      if (!neuroBtn.textContent.trim()) neuroBtn.textContent = "🧩 Modo Foco";
-      stylePill(neuroBtn);
-    }
-    if (voiceBtn) {
-      if (!voiceBtn.textContent.trim()) voiceBtn.textContent = "🎤 Falar e Ir";
-      stylePill(voiceBtn);
-    }
-
-    const streakBar = document.getElementById("wlab-streak-bar");
-    if (streakBar) {
-      if (neuroBtn && neuroBtn.parentElement !== streakBar) streakBar.appendChild(neuroBtn);
-      if (voiceBtn && voiceBtn.parentElement !== streakBar) streakBar.appendChild(voiceBtn);
-      return true;
-    }
-
-    const view = document.getElementById("view");
-    if (view && view.parentElement) {
-      let wrap = document.getElementById("walace-v2-toolbar-pills");
-      if (!wrap) {
-        wrap = document.createElement("div");
-        wrap.id = "walace-v2-toolbar-pills";
-        wrap.style.display = "flex";
-        wrap.style.flexWrap = "wrap";
-        wrap.style.alignItems = "center";
-        wrap.style.gap = "8px";
-        wrap.style.margin = "8px 0";
-        view.parentElement.insertBefore(wrap, view);
+  function removeExtraButtons() {
+    ["tNextMusic", "btnNeuroFocus", "btnVoiceRoute", "walace-v2-toolbar-pills"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.parentNode) {
+        el.parentNode.removeChild(el);
       }
-      if (neuroBtn && neuroBtn.parentElement !== wrap) wrap.appendChild(neuroBtn);
-      if (voiceBtn && voiceBtn.parentElement !== wrap) wrap.appendChild(voiceBtn);
-    }
-    return false;
+    });
   }
 
   function dedupeSearchBars() {
@@ -1408,7 +1302,7 @@
   function applyAll() {
     document.title = "Walace Bot 2.0 — Professor de Inglês Interativo";
     applyMusicLabels();
-    placeActionButtons();
+    removeExtraButtons();
     dedupeSearchBars();
   }
 
