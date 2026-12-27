@@ -5,8 +5,23 @@
   const ENTRADA_SESSION_KEY = "walace_entrada_done_v1";
   const BANNER_SRC = "assets/img/topbar-walace-2-0.png";
   const BANNER_FALLBACK_SRC = "assets/img/topbar-walace-2-0.webp";
+  const MUSIC_TRACKS = [
+    { title: "Aprendendo o ABC", src: "assets/catch_the_rhythm_high.mp3" },
+    { title: "Os Três Porquinhos", src: "assets/home_built_of_bricks.mp3" }
+  ];
+
   let pauseTimer = null;
   let globalMuted = false;
+
+  function normalizeText(text) {
+    return String(text || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
   function isNeuroFocus() {
     try {
@@ -37,12 +52,28 @@
       ".walace-voice-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid rgba(56,189,248,.45);background:linear-gradient(135deg,rgba(14,165,233,.18),rgba(99,102,241,.22));color:inherit;font:600 13px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}",
       ".walace-voice-btn:hover{border-color:rgba(56,189,248,.85);box-shadow:0 0 0 2px rgba(56,189,248,.2)}",
       ".walace-voice-btn.is-listening{background:linear-gradient(135deg,#0284c7,#4f46e5);color:#fff;border-color:#7dd3fc;box-shadow:0 0 0 3px rgba(56,189,248,.35)}",
-      "body.walace-neuro-focus .walace-voice-btn,body.walace-neuro-focus #walaceRouteToast{transition:none!important;animation:none!important}",
+      "body.walace-neuro-focus .walace-voice-btn,body.walace-neuro-focus #walaceRouteToast,body.walace-neuro-focus #walaceMusicPanel{transition:none!important;animation:none!important}",
       "#walaceRouteToast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);z-index:99999;max-width:min(92vw,420px);padding:10px 16px;border-radius:12px;background:rgba(15,23,42,.94);color:#f8fafc;border:1px solid rgba(56,189,248,.45);box-shadow:0 10px 28px rgba(0,0,0,.35);font:500 13px/1.35 system-ui,-apple-system,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}",
       "#walaceRouteToast.is-visible{opacity:1;transform:translateX(-50%) translateY(0)}",
       "#walaceRouteToast.is-warn{border-color:rgba(251,191,36,.6)}",
       ".entrada-voice-row{margin:12px 0 6px;display:flex;flex-direction:column;gap:6px;align-items:center}",
-      ".entrada-voice-hint{font-size:12px;opacity:.82;margin:0;text-align:center}"
+      ".entrada-voice-hint{font-size:12px;opacity:.82;margin:0;text-align:center}",
+      "#walaceMusicPanel{position:fixed;top:116px;right:16px;z-index:9990;width:min(92vw,320px);padding:14px;border-radius:16px;background:rgba(15,23,42,.96);color:#f8fafc;border:1px solid rgba(148,163,184,.35);box-shadow:0 18px 42px rgba(0,0,0,.45);backdrop-filter:blur(10px);font:500 14px/1.35 system-ui,-apple-system,sans-serif}",
+      "#walaceMusicPanel[hidden]{display:none!important}",
+      ".wmp-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}",
+      ".wmp-title{margin:0;font-size:15px;font-weight:800;letter-spacing:.01em}",
+      ".wmp-close{border:1px solid rgba(148,163,184,.35);background:rgba(30,41,59,.9);color:#e2e8f0;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12px;font-weight:700}",
+      ".wmp-list{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}",
+      ".wmp-track{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.25);background:rgba(30,41,59,.75);color:#f1f5f9;cursor:pointer;font:600 13px/1.25 system-ui,-apple-system,sans-serif}",
+      ".wmp-track:hover{border-color:rgba(56,189,248,.6)}",
+      ".wmp-track.is-active{background:linear-gradient(135deg,rgba(14,165,233,.32),rgba(99,102,241,.36));border-color:#7dd3fc;color:#fff}",
+      ".wmp-controls{display:flex;align-items:center;gap:8px;margin-bottom:10px}",
+      ".wmp-btn{flex:1;padding:8px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(30,41,59,.9);color:#f8fafc;font:700 13px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer}",
+      ".wmp-btn:hover{border-color:#7dd3fc}",
+      ".wmp-btn.is-primary{background:linear-gradient(135deg,#0284c7,#4f46e5);border-color:#7dd3fc}",
+      ".wmp-vol{display:flex;align-items:center;gap:8px;font-size:12px;color:#cbd5e1}",
+      ".wmp-vol input[type='range']{flex:1;accent-color:#38bdf8;cursor:pointer}",
+      ".wmp-status{margin:8px 0 0;font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
     ].join("\n");
     document.head.appendChild(style);
   }
@@ -72,48 +103,390 @@
     }
   }
 
-  function setupMusicControls() {
-    const tMusic = document.getElementById("tMusic");
-    if (!tMusic) return;
+  function setupAppBridge() {
+    function listLessonsFromDOM() {
+      const nodes = document.querySelectorAll("#view .menu button, #view .lesson-card");
+      const list = [];
+      nodes.forEach((el, idx) => {
+        const title = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (!title) return;
+        list.push({
+          idx,
+          title,
+          done: el.classList.contains("done") || el.dataset.lessonStatus === "done",
+          el
+        });
+      });
+      return list;
+    }
 
-    if (!document.getElementById("tNextMusic")) {
-      const nextBtn = document.createElement("button");
+    function ensureLessonsTab(cb) {
+      const view = document.getElementById("view");
+      const hasLessons = view && view.querySelectorAll(".menu button, .lesson-card").length > 0;
+      const tLessons = document.getElementById("tLessons");
+      if (!hasLessons && tLessons && typeof tLessons.click === "function") {
+        tLessons.click();
+        setTimeout(() => {
+          if (typeof cb === "function") cb();
+        }, 120);
+        return;
+      }
+      if (typeof cb === "function") cb();
+    }
+
+    function activateLessonEntry(entry) {
+      if (!entry || !entry.el || typeof entry.el.click !== "function") return false;
+      window.__walaceActiveContext = {
+        section: "lessons",
+        lessonTitle: entry.title,
+        updatedAt: Date.now()
+      };
+      entry.el.click();
+      if (window.WalaceRobotBridge && typeof window.WalaceRobotBridge.react === "function") {
+        window.WalaceRobotBridge.react("happy");
+      }
+      return true;
+    }
+
+    function openLessonByIndex(idx) {
+      const targetIdx = typeof idx === "number" && idx >= 0 ? idx : 0;
+      const currentList = listLessonsFromDOM();
+      if (currentList.length > 0) {
+        const pick = currentList[targetIdx] || currentList.find((item) => !item.done) || currentList[0];
+        return activateLessonEntry(pick);
+      }
+      ensureLessonsTab(() => {
+        const afterList = listLessonsFromDOM();
+        if (!afterList.length) return;
+        const pick = afterList[targetIdx] || afterList.find((item) => !item.done) || afterList[0];
+        activateLessonEntry(pick);
+      });
+      return true;
+    }
+
+    function openLessonByName(name) {
+      const q = normalizeText(name);
+      if (!q) return openLessonByIndex(0);
+
+      const findAndOpen = () => {
+        const list = listLessonsFromDOM();
+        if (!list.length) return false;
+        let match = list.find((item) => normalizeText(item.title).includes(q));
+        if (!match) {
+          const tokens = q.split(" ").filter((t) => t.length >= 3);
+          let bestScore = 0;
+          for (const item of list) {
+            const hay = normalizeText(item.title);
+            let score = 0;
+            for (const tok of tokens) {
+              if (hay.includes(tok)) score += 1;
+            }
+            if (score > bestScore) {
+              bestScore = score;
+              match = item;
+            }
+          }
+        }
+        return match ? activateLessonEntry(match) : false;
+      };
+
+      if (findAndOpen()) return true;
+      ensureLessonsTab(findAndOpen);
+      return false;
+    }
+
+    window.WalaceAppBridge = {
+      openLessonByIndex,
+      openLessonByName,
+      listLessonsFromDOM
+    };
+  }
+
+  function setupMusicControls() {
+    const rawTMusic = document.getElementById("tMusic");
+    if (!rawTMusic) return;
+
+    // Remove completamente qualquer listener antigo de #tMusic
+    rawTMusic.onclick = null;
+    const tMusic = rawTMusic.cloneNode(true);
+    if (rawTMusic.parentNode) {
+      rawTMusic.parentNode.replaceChild(tMusic, rawTMusic);
+    }
+
+    let nextBtn = document.getElementById("tNextMusic");
+    if (!nextBtn) {
+      nextBtn = document.createElement("button");
       nextBtn.id = "tNextMusic";
       nextBtn.type = "button";
       nextBtn.title = "Trocar de música";
       nextBtn.setAttribute("aria-label", "Trocar de música");
       nextBtn.textContent = "⏭";
-      nextBtn.addEventListener("click", () => {
-        if (typeof window.nextMusicTrack === "function") {
-          window.nextMusicTrack();
-        } else {
-          window.dispatchEvent(new CustomEvent("walace:next-music"));
-        }
-      });
       tMusic.insertAdjacentElement("afterend", nextBtn);
+    } else {
+      nextBtn.onclick = null;
+      const clonedNext = nextBtn.cloneNode(true);
+      if (nextBtn.parentNode) {
+        nextBtn.parentNode.replaceChild(clonedNext, nextBtn);
+      }
+      nextBtn = clonedNext;
     }
 
-    const syncMusicLabel = () => {
-      const audio = document.querySelector("audio#bgMusic, audio[data-role='music']");
-      const playing = audio ? !audio.paused : tMusic.dataset.playing === "true";
-      tMusic.setAttribute("aria-pressed", playing ? "true" : "false");
-      tMusic.title = playing ? "Pausar música" : "Tocar música";
-    };
+    const audio = new Audio();
+    audio.id = "walaceBgMusic";
+    audio.preload = "metadata";
+    audio.loop = true;
+    audio.volume = 0.7;
+    audio.dataset.role = "music";
+    audio.style.display = "none";
+    document.body.appendChild(audio);
 
-    tMusic.addEventListener("click", () => {
-      setTimeout(syncMusicLabel, 60);
+    let currentIdx = 0;
+    let isPlaying = false;
+    audio.src = MUSIC_TRACKS[currentIdx].src;
+
+    function pauseLegacyAudios() {
+      document.querySelectorAll("audio#bgMusic").forEach((el) => {
+        if (el !== audio && !el.paused) {
+          try {
+            el.pause();
+          } catch (_) {}
+        }
+      });
+    }
+
+    function positionPanel(panel) {
+      const tabs = document.querySelector(".tabs");
+      if (tabs) {
+        const rect = tabs.getBoundingClientRect();
+        panel.style.top = Math.max(12, Math.round(rect.bottom + 8)) + "px";
+      }
+    }
+
+    let panel = document.getElementById("walaceMusicPanel");
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.id = "walaceMusicPanel";
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-label", "Player de Música");
+      panel.hidden = true;
+      panel.innerHTML = [
+        '<div class="wmp-header">',
+        '  <h3 class="wmp-title">🎵 Player de Música</h3>',
+        '  <button type="button" id="walaceMusicClose" class="wmp-close" aria-label="Fechar player">✖ Fechar</button>',
+        "</div>",
+        '<div class="wmp-list" role="list"></div>',
+        '<div class="wmp-controls">',
+        '  <button type="button" id="walaceMusicToggle" class="wmp-btn is-primary">▶️ Tocar</button>',
+        '  <button type="button" id="walaceMusicNext" class="wmp-btn">⏭️ Próxima</button>',
+        "</div>",
+        '<label class="wmp-vol" for="walaceMusicVolume">',
+        "  <span>🔊 Volume</span>",
+        '  <input type="range" id="walaceMusicVolume" min="0" max="1" step="0.05" value="0.7">',
+        "</label>",
+        '<p class="wmp-status" id="walaceMusicStatus" aria-live="polite"></p>'
+      ].join("\n");
+      document.body.appendChild(panel);
+    }
+
+    const listEl = panel.querySelector(".wmp-list");
+    const toggleBtn = panel.querySelector("#walaceMusicToggle");
+    const panelNextBtn = panel.querySelector("#walaceMusicNext");
+    const closeBtn = panel.querySelector("#walaceMusicClose");
+    const volInput = panel.querySelector("#walaceMusicVolume");
+    const statusEl = panel.querySelector("#walaceMusicStatus");
+
+    function renderPanel() {
+      const track = MUSIC_TRACKS[currentIdx];
+      listEl.innerHTML = MUSIC_TRACKS.map((t, idx) => {
+        const active = idx === currentIdx;
+        return (
+          '<button type="button" role="listitem" class="wmp-track' +
+          (active ? " is-active" : "") +
+          '" data-track-idx="' +
+          idx +
+          '" aria-current="' +
+          (active ? "true" : "false") +
+          '">' +
+          "<span>" +
+          (active ? (isPlaying ? "🔊 " : "🎵 ") : "♪ ") +
+          t.title +
+          "</span>" +
+          "<span>" +
+          (active ? (isPlaying ? "Tocando" : "Ativa") : "Selecionar") +
+          "</span>" +
+          "</button>"
+        );
+      }).join("");
+
+      if (toggleBtn) {
+        toggleBtn.textContent = isPlaying ? "⏸️ Pausar" : "▶️ Tocar";
+        toggleBtn.setAttribute("aria-pressed", isPlaying ? "true" : "false");
+      }
+      if (statusEl) {
+        statusEl.textContent = (isPlaying ? "Tocando agora: " : "Faixa pronta: ") + track.title;
+      }
+      tMusic.dataset.playing = isPlaying ? "true" : "false";
+      tMusic.setAttribute("aria-pressed", isPlaying ? "true" : "false");
+      tMusic.setAttribute("aria-label", "Abrir player de música (" + track.title + ")");
+      tMusic.title = isPlaying ? "Player de Música — Tocando: " + track.title : "Abrir Player de Música";
+    }
+
+    function playCurrent() {
+      pauseLegacyAudios();
+      audio.muted = globalMuted;
+      if (globalMuted) {
+        isPlaying = false;
+        renderPanel();
+        return;
+      }
+      isPlaying = true;
+      renderPanel();
+      try {
+        const p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            // Em ambientes headless/autoplay bloqueado mantém o estado visual controlável
+          });
+        }
+      } catch (_) {}
+    }
+
+    function pauseCurrent() {
+      isPlaying = false;
+      try {
+        audio.pause();
+      } catch (_) {}
+      renderPanel();
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        pauseCurrent();
+      } else {
+        playCurrent();
+      }
+    }
+
+    function selectTrack(idx, autoPlay) {
+      const target = ((idx % MUSIC_TRACKS.length) + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
+      currentIdx = target;
+      audio.src = MUSIC_TRACKS[currentIdx].src;
+      if (autoPlay) {
+        playCurrent();
+      } else {
+        renderPanel();
+      }
+    }
+
+    function nextTrack() {
+      selectTrack(currentIdx + 1, true);
+    }
+
+    function togglePanel(forceOpen) {
+      const open = typeof forceOpen === "boolean" ? forceOpen : panel.hidden;
+      panel.hidden = !open;
+      if (open) {
+        positionPanel(panel);
+        renderPanel();
+      }
+    }
+
+    tMusic.addEventListener(
+      "click",
+      (ev) => {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        pauseLegacyAudios();
+        togglePanel();
+      },
+      true
+    );
+
+    nextBtn.addEventListener(
+      "click",
+      (ev) => {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        nextTrack();
+      },
+      true
+    );
+
+    panel.addEventListener("click", (ev) => {
+      const trackBtn = ev.target.closest(".wmp-track[data-track-idx]");
+      if (trackBtn) {
+        const idx = parseInt(trackBtn.dataset.trackIdx, 10);
+        if (!Number.isNaN(idx)) {
+          selectTrack(idx, isPlaying);
+        }
+        return;
+      }
+      if (ev.target.closest("#walaceMusicToggle")) {
+        togglePlay();
+        return;
+      }
+      if (ev.target.closest("#walaceMusicNext")) {
+        nextTrack();
+        return;
+      }
+      if (ev.target.closest("#walaceMusicClose")) {
+        togglePanel(false);
+      }
+    });
+
+    if (volInput) {
+      volInput.addEventListener("input", () => {
+        const v = Math.min(1, Math.max(0, parseFloat(volInput.value) || 0));
+        audio.volume = v;
+      });
+    }
+
+    audio.addEventListener("ended", () => {
+      if (!audio.loop) nextTrack();
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        const audio = document.querySelector("audio#bgMusic, audio[data-role='music']");
-        if (audio && !audio.paused) {
-          audio.pause();
-          tMusic.dataset.playing = "false";
-          syncMusicLabel();
-        }
+      if (document.hidden && isPlaying) {
+        pauseCurrent();
       }
     });
+
+    window.addEventListener("resize", () => {
+      if (!panel.hidden) positionPanel(panel);
+    });
+
+    window.addEventListener("walace:next-music", nextTrack);
+    window.addEventListener("walace:mute-all", (ev) => {
+      const muted = !!(ev.detail && ev.detail.muted);
+      audio.muted = muted;
+      if (muted && isPlaying) pauseCurrent();
+    });
+
+    window.nextMusicTrack = nextTrack;
+    window.WalaceMusicPlayer = {
+      togglePanel,
+      play: playCurrent,
+      pause: pauseCurrent,
+      togglePlay,
+      selectTrack,
+      nextTrack,
+      setVolume(v) {
+        const safe = Math.min(1, Math.max(0, Number(v) || 0));
+        audio.volume = safe;
+        if (volInput) volInput.value = String(safe);
+      },
+      getState() {
+        return {
+          currentIndex: currentIdx,
+          track: MUSIC_TRACKS[currentIdx],
+          isPlaying,
+          volume: audio.volume,
+          panelOpen: !panel.hidden
+        };
+      }
+    };
+
+    renderPanel();
   }
 
   function inferSectionName(el) {
@@ -131,12 +504,12 @@
     const tabs = document.querySelector(".tabs");
     if (!view) return;
 
-    const updateContext = (sec) => {
+    const updateContext = (sec, titleOverride) => {
       view.dataset.sec = sec;
       const heading = view.querySelector("h2, h3, .lesson-title");
       window.__walaceActiveContext = {
         section: sec,
-        lessonTitle: heading ? heading.textContent.trim() : "",
+        lessonTitle: typeof titleOverride === "string" ? titleOverride : heading ? heading.textContent.trim() : "",
         updatedAt: Date.now()
       };
     };
@@ -239,6 +612,10 @@
           m.muted = globalMuted;
           if (globalMuted && !m.paused) m.pause();
         });
+        window.dispatchEvent(new CustomEvent("walace:mute-all", { detail: { muted: globalMuted } }));
+        if (window.WalaceMusicPlayer && globalMuted) {
+          window.WalaceMusicPlayer.pause();
+        }
         if (globalMuted && "speechSynthesis" in window) {
           window.speechSynthesis.cancel();
         }
@@ -278,7 +655,7 @@
       let bodyHtml = "";
       if (state.step === 1) {
         bodyHtml =
-          '<p><strong>Passo 1 de 3:</strong> Como você está agora?</p>' +
+          "<p><strong>Passo 1 de 3:</strong> Como você está agora?</p>" +
           '<div class="entrada-options">' +
           ["Calmo", "Agitado", "Cansado"]
             .map(
@@ -297,7 +674,7 @@
           "</div>";
       } else if (state.step === 2) {
         bodyHtml =
-          '<p><strong>Passo 2 de 3:</strong> Quanto tempo você tem hoje?</p>' +
+          "<p><strong>Passo 2 de 3:</strong> Quanto tempo você tem hoje?</p>" +
           '<div class="entrada-options">' +
           ["5 min", "10 min", "20 min"]
             .map(
@@ -316,7 +693,7 @@
           "</div>";
       } else if (state.step === 3) {
         bodyHtml =
-          '<p><strong>Passo 3 de 3:</strong> Qual jeito prefere estudar agora?</p>' +
+          "<p><strong>Passo 3 de 3:</strong> Qual jeito prefere estudar agora?</p>" +
           '<div class="entrada-options">' +
           ["Ouvir", "Ver imagens", "Praticar"]
             .map(
@@ -336,7 +713,7 @@
       } else {
         const suggestFocus = state.humor === "Agitado" || state.humor === "Cansado";
         bodyHtml =
-          '<p><strong>Seu plano do dia está pronto!</strong></p>' +
+          "<p><strong>Seu plano de hoje</strong> está pronto!</p>" +
           "<ul>" +
           "<li>Humor: <b>" +
           state.humor +
@@ -349,9 +726,9 @@
           "</b></li>" +
           "</ul>" +
           (suggestFocus
-            ? '<p><button type="button" id="entradaEnableFocus" class="entrada-choice is-selected">🧩 Ativar Modo Foco agora</button></p>'
+            ? '<p><button type="button" id="entradaEnableFocus" class="entrada-choice is-selected">🧩 Ativar Modo Foco</button></p>'
             : "") +
-          '<p><button type="button" id="entradaStartLesson" class="entrada-choice is-selected">🚀 Iniciar próxima lição</button></p>';
+          '<p><button type="button" id="entradaStartLesson" class="entrada-choice is-selected">🚀 Começar próxima lição</button></p>';
       }
 
       overlay.innerHTML =
@@ -368,45 +745,60 @@
         (state.step <= 3 ? '<button type="button" id="entradaNext">Próximo</button>' : '<button type="button" id="entradaClose">Fechar</button>') +
         "</div>" +
         "</div>";
-
-      overlay.querySelectorAll(".entrada-choice[data-key]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state[btn.dataset.key] = btn.dataset.val;
-          renderStep();
-        });
-      });
-      const skip = overlay.querySelector("#entradaSkip");
-      if (skip) skip.addEventListener("click", closeModal);
-      const closeBtn = overlay.querySelector("#entradaClose");
-      if (closeBtn) closeBtn.addEventListener("click", closeModal);
-      const next = overlay.querySelector("#entradaNext");
-      if (next)
-        next.addEventListener("click", () => {
-          state.step += 1;
-          renderStep();
-        });
-      const enableFocus = overlay.querySelector("#entradaEnableFocus");
-      if (enableFocus)
-        enableFocus.addEventListener("click", () => {
-          setNeuroFocus(true);
-          enableFocus.textContent = "✅ Modo Foco ativado";
-        });
-      const startLesson = overlay.querySelector("#entradaStartLesson");
-      if (startLesson)
-        startLesson.addEventListener("click", () => {
-          closeModal();
-          const nextLesson = document.querySelector(".lesson-card:not(.done), [data-lesson-status='pending'], .tabs button");
-          if (nextLesson && typeof nextLesson.click === "function") nextLesson.click();
-        });
-      const entradaVoiceBtn = overlay.querySelector("#entradaVoiceBtn");
-      if (entradaVoiceBtn) {
-        entradaVoiceBtn.addEventListener("click", () => {
-          if (window.WalaceContentRouter) {
-            window.WalaceContentRouter.listen(entradaVoiceBtn);
-          }
-        });
-      }
     };
+
+    // Delegação única diretamente no container #entrada
+    overlay.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button");
+      if (!btn || !overlay.contains(btn)) return;
+
+      if (btn.matches(".entrada-choice[data-key]")) {
+        const key = btn.dataset.key;
+        const val = btn.dataset.val;
+        if (key && val) {
+          state[key] = val;
+          state.step = Math.min(4, state.step + 1);
+          renderStep();
+        }
+        return;
+      }
+
+      if (btn.id === "entradaSkip" || btn.id === "entradaClose") {
+        closeModal();
+        return;
+      }
+
+      if (btn.id === "entradaNext") {
+        state.step = Math.min(4, state.step + 1);
+        renderStep();
+        return;
+      }
+
+      if (btn.id === "entradaEnableFocus") {
+        setNeuroFocus(true);
+        closeModal();
+        return;
+      }
+
+      if (btn.id === "entradaStartLesson") {
+        closeModal();
+        if (window.WalaceAppBridge && typeof window.WalaceAppBridge.openLessonByIndex === "function") {
+          window.WalaceAppBridge.openLessonByIndex(0);
+        } else {
+          const tLessons = document.getElementById("tLessons");
+          if (tLessons) tLessons.click();
+          const firstLesson = document.querySelector("#view .menu button, #view .lesson-card");
+          if (firstLesson && typeof firstLesson.click === "function") firstLesson.click();
+        }
+        return;
+      }
+
+      if (btn.id === "entradaVoiceBtn") {
+        if (window.WalaceContentRouter) {
+          window.WalaceContentRouter.listen(btn);
+        }
+      }
+    });
 
     const onKeyDown = (ev) => {
       if (ev.key === "Escape") {
@@ -421,6 +813,8 @@
   }
 
   function setupRobotBridge() {
+    let talkFallbackTimer = null;
+
     window.WalaceRobotBridge = {
       setPose(pose, opts) {
         const calm = isNeuroFocus() || (opts && opts.calm);
@@ -434,23 +828,47 @@
       },
       react(pose, opts) {
         const target = pose || "happy";
+        if (target === "talk") {
+          this.talk(true);
+          return;
+        }
         if (typeof this[target] === "function" && target !== "react") {
           this[target](opts);
         } else {
           this.setPose(target, opts);
         }
       },
-      happy() { this.setPose("happy"); },
-      oops() { this.setPose("oops"); },
-      think() { this.setPose("think"); },
+      happy() {
+        this.setPose("happy");
+      },
+      oops() {
+        this.setPose("oops");
+      },
+      think() {
+        this.setPose("think");
+      },
       talk(active) {
-        this.setPose(active ? "talk" : "idle");
+        const on = !!active;
+        this.setPose(on ? "talk" : "idle");
         if (window.Walace3D && typeof window.Walace3D.setLipSync === "function") {
-          window.Walace3D.setLipSync(!!active && !isNeuroFocus());
+          window.Walace3D.setLipSync(on && !isNeuroFocus());
         }
       },
-      idle() { this.setPose("idle"); },
-      getContext() { return window.__walaceActiveContext || { section: "lessons", lessonTitle: "" }; }
+      idle() {
+        this.setPose("idle");
+      },
+      getContext() {
+        return window.__walaceActiveContext || { section: "lessons", lessonTitle: "" };
+      }
+    };
+
+    const pulseTalk = (ms) => {
+      if (talkFallbackTimer) clearTimeout(talkFallbackTimer);
+      window.WalaceRobotBridge.talk(true);
+      talkFallbackTimer = setTimeout(() => {
+        window.WalaceRobotBridge.talk(false);
+        talkFallbackTimer = null;
+      }, ms || 2200);
     };
 
     window.addEventListener("walace:quiz-correct", () => window.WalaceRobotBridge.happy());
@@ -458,20 +876,117 @@
     window.addEventListener("walace:ai-thinking", () => window.WalaceRobotBridge.think());
     window.addEventListener("walace:ai-audio-start", () => window.WalaceRobotBridge.talk(true));
     window.addEventListener("walace:ai-audio-end", () => window.WalaceRobotBridge.talk(false));
+
+    // Delegação global no #view para cards de lição e botões de áudio
+    const view = document.getElementById("view");
+    if (view) {
+      view.addEventListener("click", (ev) => {
+        const lessonCard = ev.target.closest(".menu button, .lesson-card");
+        if (lessonCard) {
+          const title = (lessonCard.textContent || "").replace(/\s+/g, " ").trim();
+          window.__walaceActiveContext = {
+            section: view.dataset.sec || "lessons",
+            lessonTitle: title,
+            updatedAt: Date.now()
+          };
+          window.WalaceRobotBridge.react("happy");
+          return;
+        }
+
+        const audioBtn = ev.target.closest(
+          "button[data-audio], .btn-audio, .speak-btn, [aria-label*='ouvir' i], [aria-label*='áudio' i], [aria-label*='audio' i], [aria-label*='pronúncia' i]"
+        );
+        if (audioBtn) {
+          pulseTalk(2400);
+        }
+      });
+
+      // Observa feedback de acerto/erro no DOM dentro de #view
+      let lastFeedbackAt = 0;
+      const observer = new MutationObserver((mutations) => {
+        const now = Date.now();
+        if (now - lastFeedbackAt < 350) return;
+        for (const m of mutations) {
+          for (const node of m.addedNodes) {
+            if (!node || node.nodeType !== 1) continue;
+            const cls = (node.className && String(node.className)) || "";
+            const txt = normalizeText(node.textContent || "");
+            if (
+              /\b(correct|ok|acerto|success|right)\b/i.test(cls) ||
+              /\b(muito bem|acertou|correto|parabens|excelente|correct)\b/.test(txt)
+            ) {
+              lastFeedbackAt = now;
+              window.WalaceRobotBridge.react("happy");
+              return;
+            }
+            if (
+              /\b(wrong|erro|error|oops|fail|incorrect)\b/i.test(cls) ||
+              /\b(tente novamente|errou|incorreto|ops|quase|wrong)\b/.test(txt)
+            ) {
+              lastFeedbackAt = now;
+              window.WalaceRobotBridge.react("oops");
+              return;
+            }
+          }
+        }
+      });
+      observer.observe(view, { childList: true, subtree: true });
+    }
+
+    // Intercepta qualquer reprodução de <audio> (exceto música de fundo)
+    document.addEventListener(
+      "play",
+      (ev) => {
+        const el = ev.target;
+        if (!el || el.tagName !== "AUDIO") return;
+        if (el.dataset && el.dataset.role === "music") return;
+        if (el.id === "bgMusic" || el.id === "walaceBgMusic") return;
+        window.WalaceRobotBridge.talk(true);
+      },
+      true
+    );
+
+    ["ended", "pause"].forEach((evtName) => {
+      document.addEventListener(
+        evtName,
+        (ev) => {
+          const el = ev.target;
+          if (!el || el.tagName !== "AUDIO") return;
+          if (el.dataset && el.dataset.role === "music") return;
+          if (el.id === "bgMusic" || el.id === "walaceBgMusic") return;
+          window.WalaceRobotBridge.talk(false);
+        },
+        true
+      );
+    });
+
+    // Hook automático para speakNeural quando presente
+    const wrapSpeakNeural = () => {
+      if (typeof window.speakNeural === "function" && !window.speakNeural.__walaceWrapped) {
+        const orig = window.speakNeural;
+        const wrapped = function () {
+          pulseTalk(2600);
+          try {
+            const res = orig.apply(this, arguments);
+            if (res && typeof res.finally === "function") {
+              res.finally(() => window.WalaceRobotBridge.talk(false));
+            }
+            return res;
+          } catch (err) {
+            window.WalaceRobotBridge.talk(false);
+            throw err;
+          }
+        };
+        wrapped.__walaceWrapped = true;
+        window.speakNeural = wrapped;
+      }
+    };
+    wrapSpeakNeural();
+    setTimeout(wrapSpeakNeural, 1200);
   }
 
   function setupContentRouter() {
     let toastTimer = null;
-
-    function normalize(text) {
-      return String(text || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
 
     function showToast(msg, isWarn) {
       let el = document.getElementById("walaceRouteToast");
@@ -509,7 +1024,7 @@
     function clickByMatch(selectorList, keywords) {
       const candidates = document.querySelectorAll(selectorList);
       for (const el of candidates) {
-        const hay = normalize(
+        const hay = normalizeText(
           [
             el.id,
             el.dataset && el.dataset.sec,
@@ -531,50 +1046,6 @@
       return null;
     }
 
-    function getLessonEntries() {
-      const entries = [];
-      try {
-        if (window.__walace && typeof window.__walace.lessons === "function") {
-          const list = window.__walace.lessons();
-          if (Array.isArray(list)) {
-            list.forEach((item, idx) => {
-              const title = typeof item === "string" ? item : (item && (item.title || item.name || item.label || item.topic)) || "";
-              const desc = item && typeof item === "object" ? (item.desc || item.description || item.keywords || "") : "";
-              entries.push({ idx, title: String(title), text: normalize(title + " " + desc), source: "api" });
-            });
-          }
-        }
-      } catch (_) {}
-
-      const domButtons = document.querySelectorAll(".menu button, .lesson-card");
-      domButtons.forEach((btn, idx) => {
-        const label = (btn.textContent || "").trim();
-        if (!label) return;
-        entries.push({ idx, title: label.replace(/\s+/g, " "), text: normalize(label), el: btn, source: "dom" });
-      });
-      return entries;
-    }
-
-    function openLessonEntry(entry) {
-      if (!entry) return false;
-      if (entry.source === "api" && window.__walace && typeof window.__walace.start === "function") {
-        try {
-          window.__walace.start(entry.idx);
-          return true;
-        } catch (_) {}
-      }
-      if (entry.el && typeof entry.el.click === "function") {
-        entry.el.click();
-        return true;
-      }
-      const domButtons = document.querySelectorAll(".menu button, .lesson-card");
-      if (domButtons[entry.idx]) {
-        domButtons[entry.idx].click();
-        return true;
-      }
-      return false;
-    }
-
     const LESSON_TOPICS = [
       { label: "Cumprimentos / Greetings", keys: ["cumprimento", "cumprimentos", "saudacao", "saudacoes", "greeting", "greetings", "hello", "apresentacao", "apresentar"] },
       { label: "Números / Numbers", keys: ["numero", "numeros", "number", "numbers", "contar", "count"] },
@@ -591,62 +1062,53 @@
     ];
 
     function openNextPendingLesson() {
-      const pending = document.querySelector(".menu button:not(.done), .lesson-card:not(.done), [data-lesson-status='pending']");
-      if (pending && typeof pending.click === "function") {
-        pending.click();
-        return pending.textContent ? pending.textContent.trim().slice(0, 48) : "próxima lição";
-      }
-      const entries = getLessonEntries();
-      if (entries.length > 0) {
-        openLessonEntry(entries[0]);
-        return entries[0].title.slice(0, 48);
+      if (window.WalaceAppBridge) {
+        const list = window.WalaceAppBridge.listLessonsFromDOM();
+        const pendingIdx = list.findIndex((item) => !item.done);
+        if (pendingIdx >= 0) {
+          window.WalaceAppBridge.openLessonByIndex(pendingIdx);
+          return list[pendingIdx].title.slice(0, 48);
+        }
+        window.WalaceAppBridge.openLessonByIndex(0);
+        return list[0] ? list[0].title.slice(0, 48) : "próxima lição";
       }
       clickByMatch(".tabs button, [data-sec='lessons']", ["licoes", "lessons"]);
       return "próxima lição pendente";
     }
 
-    function matchLesson(norm) {
-      const entries = getLessonEntries();
-      if (!entries.length) return null;
-
+    function matchAndOpenLesson(norm) {
+      if (!window.WalaceAppBridge) return null;
+      const entries = window.WalaceAppBridge.listLessonsFromDOM();
       const idxMatch = norm.match(/\b(?:licao|lesson|aula|unidade)\s*(\d+)\b/);
       if (idxMatch) {
         const targetNum = parseInt(idxMatch[1], 10) - 1;
-        const byNum = entries.find((e) => e.idx === targetNum);
-        if (byNum) return { entry: byNum, label: byNum.title || ("Lição " + (targetNum + 1)) };
+        if (window.WalaceAppBridge.openLessonByIndex(targetNum)) {
+          return entries[targetNum] ? entries[targetNum].title : "Lição " + (targetNum + 1);
+        }
       }
 
       for (const topic of LESSON_TOPICS) {
         if (topic.keys.some((k) => norm.includes(k))) {
-          const found = entries.find((e) => topic.keys.some((k) => e.text.includes(k)));
-          if (found) return { entry: found, label: found.title || topic.label };
+          const found = entries.find((e) => topic.keys.some((k) => normalizeText(e.title).includes(k)));
+          if (found) {
+            window.WalaceAppBridge.openLessonByIndex(found.idx);
+            return found.title || topic.label;
+          }
+          window.WalaceAppBridge.openLessonByName(topic.keys[0]);
+          return topic.label;
         }
       }
 
       const stop = new Set(["abrir", "abre", "quero", "estudar", "vamos", "para", "com", "uma", "sobre", "ir", "vai", "licao", "aula", "lesson", "open", "study", "go", "the", "a", "o", "de", "do", "da", "em", "no", "na"]);
       const tokens = norm.split(" ").filter((t) => t.length >= 3 && !stop.has(t));
-      if (tokens.length) {
-        let best = null;
-        let bestScore = 0;
-        for (const e of entries) {
-          let score = 0;
-          for (const t of tokens) {
-            if (e.text.includes(t)) score += 1;
-          }
-          if (score > bestScore) {
-            bestScore = score;
-            best = e;
-          }
-        }
-        if (best && bestScore > 0) {
-          return { entry: best, label: best.title || tokens.join(" ") };
-        }
+      if (tokens.length && window.WalaceAppBridge.openLessonByName(tokens.join(" "))) {
+        return tokens.join(" ");
       }
       return null;
     }
 
     function isCommandLike(text) {
-      const norm = normalize(text);
+      const norm = normalizeText(text);
       if (!norm) return false;
       const prefixes = [
         "abrir ", "abre ", "ir para", "vai para", "quero estudar", "estudar ",
@@ -664,10 +1126,9 @@
     }
 
     function routeFromSpeech(text, opts) {
-      const norm = normalize(text);
+      const norm = normalizeText(text);
       if (!norm) return { routed: false, reason: "empty" };
 
-      // 1) Estado emocional / Modo Neurodivergente / Pausa
       if (/(desativar|sair|tirar).*(modo foco|neurodivergente)/.test(norm)) {
         setNeuroFocus(false);
         return confirmRoute("Modo normal (animações reativadas)", { type: "mode" });
@@ -683,21 +1144,22 @@
         return confirmRoute("Modo Foco + " + lessonLabel, { type: "neuro", calm: true });
       }
 
-      // 2) Controles de música
       if (/(proxima|trocar|mudar|pular|next|skip).*(musica|som|trilha|song|track)/.test(norm)) {
-        const nextBtn = document.getElementById("tNextMusic");
-        if (nextBtn) nextBtn.click();
+        if (window.WalaceMusicPlayer) window.WalaceMusicPlayer.nextTrack();
         else if (typeof window.nextMusicTrack === "function") window.nextMusicTrack();
-        else window.dispatchEvent(new CustomEvent("walace:next-music"));
         return confirmRoute("Próxima música", { type: "music" });
       }
       if (/(tocar|pausar|parar|ligar|desligar|play|pause).*(musica|som|trilha|music)/.test(norm) || norm === "musica") {
-        const tMusic = document.getElementById("tMusic");
-        if (tMusic) tMusic.click();
+        if (window.WalaceMusicPlayer) {
+          window.WalaceMusicPlayer.togglePanel(true);
+          window.WalaceMusicPlayer.togglePlay();
+        } else {
+          const tMusic = document.getElementById("tMusic");
+          if (tMusic) tMusic.click();
+        }
         return confirmRoute("Música (tocar/pausar)", { type: "music" });
       }
 
-      // 3) Abas e Ferramentas específicas (incl. Lab e Tutor Fonético)
       const toolRoutes = [
         { label: "Tutor Fonético", keys: ["tutor fonetico", "fonetica", "fonetico", "phonetic"], sel: "button, a, [role='tab']" },
         { label: "Pronúncia (Lab)", keys: ["pronuncia", "pronunciation"], sel: "button, a, [role='tab']" },
@@ -717,20 +1179,18 @@
         if (route.keys.some((k) => norm.includes(k))) {
           const hit = clickByMatch(route.sel, route.keys);
           if (hit) return confirmRoute(route.label, { type: "tab" });
-          // Mesmo se o botão específico ainda não estiver montado, notifica o evento e confirma a intenção
           window.dispatchEvent(new CustomEvent("walace:route", { detail: { target: route.label, query: text } }));
           return confirmRoute(route.label, { type: "tab" });
         }
       }
 
-      // 4) Lições dinâmicas
-      const lessonMatch = matchLesson(norm);
-      if (lessonMatch && openLessonEntry(lessonMatch.entry)) {
-        return confirmRoute(lessonMatch.label, { type: "lesson" });
+      const lessonLabel = matchAndOpenLesson(norm);
+      if (lessonLabel) {
+        return confirmRoute(lessonLabel, { type: "lesson" });
       }
 
       if (!opts || !opts.silent) {
-        showToast("🎤 Não encontrei um destino para: \"" + String(text).slice(0, 40) + "\"", true);
+        showToast('🎤 Não encontrei um destino para: "' + String(text).slice(0, 40) + '"', true);
       }
       return { routed: false, reason: "no_match", query: text };
     }
@@ -760,7 +1220,7 @@
         const origText = triggerBtn ? triggerBtn.textContent : "";
         if (triggerBtn) {
           triggerBtn.classList.add("is-listening");
-          triggerBtn.textContent = "🎙️ Ouvindo...";
+          triggerBtn.textContent = "🎙 Ouvindo...";
         }
 
         const restore = () => {
@@ -789,12 +1249,11 @@
     window.WalaceContentRouter = {
       routeFromSpeech,
       isCommandLike,
-      normalize,
+      normalize: normalizeText,
       listen,
       showToast
     };
 
-    // Listener de evento de voz existente
     window.addEventListener("walace:user-speech", (ev) => {
       const txt = typeof ev.detail === "string" ? ev.detail : (ev.detail && (ev.detail.text || ev.detail.transcript)) || "";
       if (txt && isCommandLike(txt)) {
@@ -802,32 +1261,40 @@
       }
     });
 
-    // Listener automático em formulários/inputs de chat (não bloqueia conversa normal em inglês)
-    document.addEventListener("submit", (ev) => {
-      const form = ev.target;
-      if (!form || !form.querySelector) return;
-      const input = form.querySelector("input[type='text'], input:not([type]), textarea");
-      if (!input || !input.value) return;
-      if (isCommandLike(input.value)) {
-        routeFromSpeech(input.value, { silent: true });
-      }
-    }, true);
+    document.addEventListener(
+      "submit",
+      (ev) => {
+        const form = ev.target;
+        if (!form || !form.querySelector) return;
+        const input = form.querySelector("input[type='text'], input:not([type]), textarea");
+        if (!input || !input.value) return;
+        if (isCommandLike(input.value)) {
+          routeFromSpeech(input.value, { silent: true });
+        }
+      },
+      true
+    );
 
-    document.addEventListener("keydown", (ev) => {
-      if (ev.key !== "Enter" || ev.shiftKey) return;
-      const el = ev.target;
-      if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) return;
-      const hint = normalize((el.id || "") + " " + (el.className || "") + " " + (el.placeholder || ""));
-      if (!/(chat|msg|mensagem|pergunta|falar|command|prompt|walace)/.test(hint)) return;
-      if (el.value && isCommandLike(el.value)) {
-        routeFromSpeech(el.value, { silent: true });
-      }
-    }, true);
+    document.addEventListener(
+      "keydown",
+      (ev) => {
+        if (ev.key !== "Enter" || ev.shiftKey) return;
+        const el = ev.target;
+        if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) return;
+        const hint = normalizeText((el.id || "") + " " + (el.className || "") + " " + (el.placeholder || ""));
+        if (!/(chat|msg|mensagem|pergunta|falar|command|prompt|walace)/.test(hint)) return;
+        if (el.value && isCommandLike(el.value)) {
+          routeFromSpeech(el.value, { silent: true });
+        }
+      },
+      true
+    );
   }
 
   function init() {
     injectRouterStyles();
     applyBannerAndTitle();
+    setupAppBridge();
     setupMusicControls();
     setupSectionSync();
     setupContentRouter();
@@ -852,15 +1319,15 @@
   function applyMusicLabels() {
     const tMusic = document.getElementById("tMusic");
     if (tMusic) {
-      tMusic.setAttribute("aria-label", "Tocar ou pausar música");
-      tMusic.setAttribute("title", "Tocar ou pausar música");
+      tMusic.setAttribute("aria-label", "Abrir player de música");
+      tMusic.setAttribute("title", "Abrir Player de Música");
     }
     const tNextMusic = document.getElementById("tNextMusic");
     if (tNextMusic) {
       tNextMusic.setAttribute("aria-label", "Trocar de música");
       tNextMusic.setAttribute("title", "Trocar de música");
       tNextMusic.innerHTML =
-        '<span style="font-size:1.85rem;line-height:1" aria-hidden="true">⏭️</span>' +
+        '<span style="font-size:1.85rem;line-height:1" aria-hidden="true">⏭</span>' +
         '<span style="font-size:10px;letter-spacing:.04em;margin-top:4px;font-weight:800;color:#fff">PRÓXIMA</span>';
     }
   }
