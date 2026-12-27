@@ -8,6 +8,8 @@ export class VoiceController {
     this.onError = onError || (() => {});
     this.isListening = false;
     this.recognition = null;
+    this.currentAudio = null;
+    this.audioCache = new Map();
     this._initRecognition();
   }
 
@@ -70,6 +72,47 @@ export class VoiceController {
     if (this.recognition && this.isListening) this.recognition.stop();
   }
 
+  async speakNeural(text, { rate = 1.0, voiceEn = "en-US-AndrewNeural" } = {}) {
+    if (!text) return;
+    this.stopSpeaking();
+    const key = `${voiceEn}::${text}`;
+    try {
+      let src = this.audioCache.get(key);
+      if (!src) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 7000);
+        try {
+          const res = await fetch(`${CONFIG.API_BASE_URL.replace(/\/+$/, "")}/api/fala`, {
+            method: "POST",
+            signal: ctrl.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              texto_en: text,
+              texto_pt: "",
+              texto: text,
+              voz_en: voiceEn
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const b64 = data.audio_en_b64 || data.audio_b64 || data.audio;
+          if (!b64) throw new Error("audio_missing");
+          src = b64.startsWith("data:") ? b64 : `data:audio/mpeg;base64,${b64}`;
+          if (this.audioCache.size > 40) this.audioCache.clear();
+          this.audioCache.set(key, src);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      const audio = new Audio(src);
+      audio.playbackRate = rate;
+      this.currentAudio = audio;
+      await audio.play();
+    } catch (_) {
+      this.speak(text, { rate });
+    }
+  }
+
   speak(text, { lang = CONFIG.TTS_LANG, rate = 1.0 } = {}) {
     if (!window.speechSynthesis || !text) return;
     this.stopSpeaking();
@@ -80,6 +123,10 @@ export class VoiceController {
   }
 
   stopSpeaking() {
+    if (this.currentAudio) {
+      try { this.currentAudio.pause(); } catch (_) {}
+      this.currentAudio = null;
+    }
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
-}
+} 
