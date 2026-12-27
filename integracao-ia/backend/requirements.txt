@@ -1,5 +1,5 @@
 # Dependências de runtime (verificadas no sandbox)
-fastapi==0.115.12
+fastapi==0.168.4
 starlette==0.46.2
 pydantic==2.13.4
 httpx==0.28.1
