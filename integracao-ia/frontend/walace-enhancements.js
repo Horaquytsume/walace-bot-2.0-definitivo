@@ -207,7 +207,7 @@
       "body.walace-rm *, body.walace-rm *::before, body.walace-rm *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }",
       "@media (min-width: 1080px) {",
       "  main { display: grid !important; grid-template-columns: 330px minmax(0, 1fr) !important; column-gap: 22px !important; align-items: start !important; max-width: 1360px !important; margin: 0 auto !important; padding: 10px 24px 96px !important; }",
-      "  main > header.topbar, main > nav.tabs, #wlab-streak-bar { grid-column: 1 / -1 !important; }",
+      "  main > header.topbar, main > nav.tabs, #wlab-streak-bar { grid-column: 1 / -1 !important; }", "  header.topbar { position: relative !important; top: auto !important; }",
       "  main > section#stage.stage { grid-column: 1 !important; position: sticky !important; top: 12px !important; width: 100% !important; max-width: 330px !important; margin: 0 !important; padding: 14px !important; flex-direction: column !important; align-items: center !important; }",
       "  main > #view { grid-column: 2 !important; min-width: 0 !important; }",
       "  section#stage.stage div#bub.bubble { max-width: 100% !important; font-size: 0.92rem !important; }",
@@ -1232,7 +1232,7 @@
     container.appendChild(card);
   }
 
-  function init() {
+  function init() { document.title = "Walace Bot v11 — Professor de Inglês Interativo";
     installFetchEnhancer();
     injectStyles();
     applyA11y();
