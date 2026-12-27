@@ -66,7 +66,7 @@ header.topbar {
 /* Barra .tabs com gradiente azul e brilho suave no botão ativo */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
   padding: 8px;
   border-radius: 14px;
@@ -97,24 +97,9 @@ header.topbar {
   box-shadow: 0 0 14px var(--wb-accent-glow);
 }
 
-#tNextMusic {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: rgba(14, 116, 144, 0.55);
-  border-color: rgba(125, 211, 252, 0.4);
-}
-
-#tNextMusic:hover,
-#tNextMusic:focus-visible {
-  background: rgba(2, 132, 199, 0.85);
-  box-shadow: 0 0 12px var(--wb-accent-glow);
-}
-
 @media (max-width: 600px) {
   .tabs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
     padding: 6px;
   }
@@ -326,7 +311,7 @@ body.walace-neuro-focus {
 /* Barra .tabs em 1 única linha no PC (>= 601px) */
 .tabs {
   display: grid !important;
-  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   gap: 8px !important;
   width: 100% !important;
   max-width: 820px !important;
@@ -345,23 +330,8 @@ body.walace-neuro-focus {
 
 @media (max-width: 600px) {
   .tabs {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
-}
-
-/* Botão #tNextMusic */
-#tNextMusic {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 4px !important;
-  color: #ffffff !important;
-  font-weight: 800 !important;
-}
-
-#tNextMusic > span:first-child {
-  font-size: 1.9rem;
 }
 
 /* Cabeçalho #view[data-sec]::before com alto contraste */
