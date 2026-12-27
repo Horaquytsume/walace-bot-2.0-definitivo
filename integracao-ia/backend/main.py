@@ -518,6 +518,25 @@ async def chat(request: ChatRequest, http_request: Request):
         _log_gemini_error("api/chat", exc)
         return _chat_fallback()
 
+class TtsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    texto: str = Field(min_length=1, max_length=600)
+    idioma: Literal["en", "pt"] = "en"
+    voz: str | None = Field(default=None, max_length=60)
+
+
+@app.post("/api/tts")
+async def tts(request: TtsRequest):
+    if request.idioma == "pt":
+        allowed = ALLOWED_VOICES_PT
+        default_voice = os.getenv("WALACE_VOICE_PT", "pt-BR-AntonioNeural")
+    else:
+        allowed = ALLOWED_VOICES_EN
+        default_voice = os.getenv("WALACE_VOICE_EN", "en-US-AndrewNeural")
+    voice = request.voz if (request.voz and request.voz in allowed) else default_voice
+    audio_b64 = await _synthesize_male_b64(request.texto, voice)
+    return {"audio_b64": audio_b64, "mime": "audio/mpeg", "voz": voice}
+
 
 if __name__ == "__main__":
     import uvicorn
