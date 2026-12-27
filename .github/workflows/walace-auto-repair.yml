@@ -53,6 +53,7 @@ jobs:
           node --check integracao-ia/frontend/walace-ai.js
           node --check integracao-ia/frontend/walace-ai.config.js
           node --check integracao-ia/frontend/walace-chat.js
+          node --check integracao-ia/frontend/walace-v2-upgrade.js
           if [ -f integracao-ia/frontend/walace-enhancements.js ]; then
             node --check integracao-ia/frontend/walace-enhancements.js
           fi
