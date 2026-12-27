@@ -522,3 +522,11 @@ async def chat(request: ChatRequest, http_request: Request):
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host=os.getenv("HOST", "0.0.0.0"), port=int(os.getenv("PORT", "8000")), log_level="warning")
+
+try:
+    from app.main import tutor_router, init_tutor_db
+    init_tutor_db()
+    app.include_router(tutor_router)
+except Exception as _tutor_err:
+    print(f"[warn] tutor_router não carregado: {_tutor_err}")
+    
