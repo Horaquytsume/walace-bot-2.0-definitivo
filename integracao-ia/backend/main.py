@@ -384,7 +384,7 @@ async def _call_gemini_chat(mensagem: str, historico: list[ChatTurn], api_key: s
                     "fala_pt": {"type": "STRING"},
                     "frase_en": {"type": "STRING"},
                     "pose": {"type": "STRING", "enum": list(POSES)},
-                    "nivel_detectado": {"type": "STRING", "enum": ["", "iniciante", "intermediario", "avancado"]},
+                    "nivel_detectado": {"type": "STRING", "enum": ["iniciante", "intermediario", "avancado"], "nullable": True},
                     "licao_indice": {"type": "INTEGER", "nullable": True},
                     "licao_titulo": {"type": "STRING"},
                 },
