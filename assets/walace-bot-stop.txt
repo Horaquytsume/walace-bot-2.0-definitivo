@@ -77,8 +77,9 @@ function type(k){
   }
   list[sel]=a;draw();
 }
+const VOCAB30K=new Set();fetch('vocab-30k.txt').then(r=>r.ok?r.text():'').then(t=>{if(!t)return;t.split(/\r?\n/).forEach(w=>{const u=w.trim().toUpperCase();if(u)VOCAB30K.add(u);});}).catch(()=>{});
 function points(i){
-  const w=ans.map((l,j)=>{const a=l[i].trim();return a.length>=LEVELS[level][1]&&a[0]===letter&&(bad[j][i]??CATS[i][2].has(a))?a:''});
+  const w=ans.map((l,j)=>{const a=l[i].trim();return a.length>=LEVELS[level][1]&&a[0]===letter&&(bad[j][i]??(CATS[i][2].has(a)||VOCAB30K.has(a)))?a:''});
   return w.map(a=>!a?0:w.filter(b=>b===a).length>1?5:10);
 }
 function next(){
@@ -148,7 +149,7 @@ function draw(){
       text(`${en} (${pt})`,190,y+6,14,RED);
       ans.forEach((l,j)=>{
         const px=28+j*cw,a=l[i];
-        btn(a?(pts[j]?`${icon(a.trim())} ${a}`:a):'(vazio)',px,y+15,cw-4,30,()=>{bad[j][i]=!(bad[j][i]??set.has(a.trim()));draw()},pts[j]?'#d9f5d0':'#ffd9d9','#000',n>2?14:17);
+        btn(a?(pts[j]?`${icon(a.trim())} ${a}`:a):'(vazio)',px,y+15,cw-4,30,()=>{bad[j][i]=!(bad[j][i]??(set.has(a.trim())||VOCAB30K.has(a.trim())));draw()},pts[j]?'#d9f5d0':'#ffd9d9','#000',n>2?14:17);
         text('+'+pts[j],px+cw/2,y+54,12);
       });
       const tip=lesson.find(w=>w[0][0].toUpperCase()===letter);
