@@ -5,3 +5,5 @@ compatibility_date = "2026-12-01"
 [vars]
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GROQ_MODEL = "llama-3.3-70b-versatile"
+DISCORD_APP_ID = "1586961191253839965"
+DISCORD_PUBLIC_KEY = "f74f9a73dfbf3d3c135081bddc0cb6d27e60df7807aea54b56fecbfd07d6b77b"
