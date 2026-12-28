@@ -1,4 +1,4 @@
-const RENDER_HOST = "walace-bot-2-0-definitivo.onrender.com";
+const RENDER_HOST = "walace-bot-2-0-definitivo.walace-baieta2017.workers.dev";
 export const CONFIG = {
   API_BASE_URL:
     window.WALACE_API_URL ||
