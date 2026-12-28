@@ -1497,3 +1497,83 @@
     startObserver();
   }
 })();
+/* === WALACE BOT 2.0 - MELHORIAS DE ACESSIBILIDADE WCAG 2.1 AA === */
+(function () {
+  if (window.__walaceA11yLoaded) return;
+  window.__walaceA11yLoaded = true;
+
+  function applyA11y() {
+    var chatInput = document.querySelector('#walace-chat-panel input.wc-input');
+    if (chatInput) {
+      if (!chatInput.id) chatInput.id = 'walace-chat-input';
+      if (!chatInput.getAttribute('aria-label')) {
+        chatInput.setAttribute('aria-label', 'Digite sua mensagem para o Walace');
+      }
+    }
+    var lessonSearch = document.getElementById('wlab-lesson-search');
+    if (lessonSearch && !lessonSearch.getAttribute('aria-label')) {
+      lessonSearch.setAttribute('aria-label', 'Buscar licao por tema ou palavra');
+    }
+    var chatPanel = document.getElementById('walace-chat-panel');
+    if (chatPanel) {
+      chatPanel.setAttribute('aria-modal', 'true');
+      var micBtn = chatPanel.querySelector('.wc-btn-mic');
+      if (micBtn && !micBtn.getAttribute('aria-label')) {
+        micBtn.setAttribute('aria-label', 'Falar pelo microfone');
+      }
+      var closeBtn = chatPanel.querySelector('.wc-close');
+      if (closeBtn && !closeBtn.getAttribute('aria-label')) {
+        closeBtn.setAttribute('aria-label', 'Fechar conversa com Walace');
+      }
+      var sendBtn = chatPanel.querySelector('.wc-btn:not(.wc-btn-mic):not(.wc-btn-stop)');
+      if (sendBtn && !sendBtn.getAttribute('aria-label')) {
+        sendBtn.setAttribute('aria-label', 'Enviar mensagem');
+      }
+      var stopBtn = chatPanel.querySelector('.wc-btn-stop');
+      if (stopBtn && !stopBtn.getAttribute('aria-label')) {
+        stopBtn.setAttribute('aria-label', 'Parar fala do Walace');
+      }
+      var msgs = chatPanel.querySelector('.wc-msgs, .wc-messages, .wc-body');
+      if (msgs && !msgs.getAttribute('aria-live')) {
+        msgs.setAttribute('role', 'log');
+        msgs.setAttribute('aria-live', 'polite');
+        msgs.setAttribute('aria-relevant', 'additions');
+      }
+      var statusEl = chatPanel.querySelector('.wc-status');
+      if (statusEl && !statusEl.getAttribute('aria-live')) {
+        statusEl.setAttribute('role', 'status');
+        statusEl.setAttribute('aria-live', 'polite');
+      }
+    }
+    var musicPanel = document.getElementById('walaceMusicPanel');
+    if (musicPanel && musicPanel.getAttribute('role') === 'dialog') {
+      musicPanel.setAttribute('role', 'region');
+    }
+    var emptyImgs = document.querySelectorAll('img.mv');
+    for (var i = 0; i < emptyImgs.length; i++) {
+      if (!emptyImgs[i].getAttribute('src')) {
+        emptyImgs[i].setAttribute('aria-hidden', 'true');
+      }
+    }
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      var chatPanel = document.getElementById('walace-chat-panel');
+      if (chatPanel && chatPanel.offsetParent !== null) {
+        var closeBtn = chatPanel.querySelector('.wc-close');
+        if (closeBtn) closeBtn.click();
+      }
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyA11y);
+  } else {
+    applyA11y();
+  }
+  if (typeof MutationObserver !== 'undefined') {
+    var obs = new MutationObserver(function () { applyA11y(); });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+})();
