@@ -30,7 +30,7 @@ except Exception:
 
 BASE_DIR = Path(__file__).resolve().parent
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 LAST_GEMINI_STATUS: dict[str, object] = {"model": None, "status": None, "error": None}
 POSES = ("idle", "happy", "think", "oops", "wave")
 ALLOWED_VOICES_PT = {"pt-BR-AntonioNeural", "pt-BR-DonatoNeural", "pt-BR-FabioNeural", "pt-BR-HumbertoNeural", "pt-BR-FranciscaNeural", "pt-BR-ThalitaMultilingualNeural"}
@@ -279,7 +279,7 @@ async def _synthesize_male_pt_b64(text: str) -> str:
     
 
 async def _post_gemini(api_key: str, payload: dict) -> dict:
-    models_to_try = list(dict.fromkeys([GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]))
+    models_to_try = list(dict.fromkeys(["gemini-3.8-flash", GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"]))
     timeout = httpx.Timeout(25.0, connect=5.0)
     headers = {"x-goog-api-key": api_key}
     last_response = None
