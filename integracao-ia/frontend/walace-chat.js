@@ -25,7 +25,7 @@
   var modoContinuo = false;
   var conversaAtiva = false;
   var aguardandoResposta = false;
-  var restartWakeTimer = null;
+  var restartWakeTimer = null; var MIC_LANG_KEY = "walace_mic_lang"; var musicaPausadaPorMic = false; var volumeOriginalMusica = null; function lerIdiomaMic() { try { var v = window.localStorage.getItem(MIC_LANG_KEY); return (v === "en-US" || v === "pt-BR") ? v : "pt-BR"; } catch (_) { return "pt-BR"; } } function salvarIdiomaMic(lang) { try { window.localStorage.setItem(MIC_LANG_KEY, lang === "en-US" ? "en-US" : "pt-BR"); } catch (_) {} } function ehDispositivoMovel() { try { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || ""); } catch (_) { return false; } } function traduzirErroMic(code) { var c = String(code || "desconhecido"); if (c === "not-allowed" || c === "service-not-allowed") return "Permita o acesso ao microfone no navegador"; if (c === "no-speech") return "Não consegui ouvir — fale um pouco mais perto e tente de novo"; if (c === "audio-capture") return "Microfone indisponível ou usado por outro app"; if (c === "network") return "Falha de rede no reconhecimento de voz"; return "Erro no microfone: " + c; } function pausarMusicaParaMic() { try { var mp = window.WalaceMusicPlayer; if (!mp) return; if (typeof mp.isPlaying === "function" ? mp.isPlaying() : true) { if (typeof mp.pause === "function") { mp.pause(); musicaPausadaPorMic = true; } else if (typeof mp.setVolume === "function") { volumeOriginalMusica = typeof mp.getVolume === "function" ? mp.getVolume() : 1; mp.setVolume(0.08); musicaPausadaPorMic = true; } } } catch (_) {} } function restaurarMusicaAposMic() { if (!musicaPausadaPorMic) return; musicaPausadaPorMic = false; try { var mp = window.WalaceMusicPlayer; if (!mp) return; if (volumeOriginalMusica !== null && typeof mp.setVolume === "function") { mp.setVolume(volumeOriginalMusica); volumeOriginalMusica = null; } else if (typeof mp.resume === "function") { mp.resume(); } else if (typeof mp.play === "function") { mp.play(); } } catch (_) {} } function pararAudiosResposta() { try { if (audioAtual) { try { audioAtual.pause(); audioAtual.currentTime = 0; } catch (_) {} audioAtual = null; } } catch (_) {} try { var audios = document.querySelectorAll("audio"); for (var ai = 0; ai < audios.length; ai++) { var a = audios[ai]; if (a && !a.paused && (!a.id || a.id.indexOf("music") === -1)) { try { a.pause(); a.currentTime = 0; } catch (_) {} } } } catch (_) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {} }
 
   var REGEX_VOZ_MASC_PT = /daniel|antonio|felipe|fabio|ricardo|humberto|julio|donato|nicolau|valerio|male|masculin|ptd|pte/i;
   var REGEX_VOZ_FEM_PT = /maria|francisca|luciana|thalita|brenda|elza|giovanna|leila|leticia|manuela|yara|female|feminin|afs|ptb/i;
@@ -345,7 +345,7 @@
       ".wc-mouth.wc-listening .wc-bar{background:#fb7185;opacity:1;animation:wcListen .6s ease-in-out infinite alternate}",
       "@keyframes wcListen{from{height:6px}to{height:18px}}",
       ".wc-status{font-size:11px;color:#94a3b8;min-height:14px}",
-      ".wc-msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:150px;max-height:300px;scroll-behavior:smooth}",".wc-header-actions{display:flex;align-items:center;gap:6px}",".wc-btn-clear{background:rgba(51,65,85,.7);border:1px solid rgba(148,163,184,.28);color:#cbd5e1;font:600 11px/1 system-ui,sans-serif;padding:4px 8px;border-radius:6px;cursor:pointer;transition:background .2s cubic-bezier(.22,1,.36,1),color .2s cubic-bezier(.22,1,.36,1)}",".wc-btn-clear:hover{background:rgba(225,29,72,.28);color:#fecdd3;border-color:rgba(251,113,133,.5)}",".wc-en-row{margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}",".wc-btn-slow{background:rgba(14,165,233,.16);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;font:600 11px/1 system-ui,sans-serif;padding:3px 7px;border-radius:999px;cursor:pointer;transition:background .2s cubic-bezier(.22,1,.36,1),transform .15s cubic-bezier(.22,1,.36,1)}",".wc-btn-slow:hover{background:rgba(14,165,233,.32);transform:translateY(-1px)}",".wc-footer-lgpd{display:flex;align-items:center;justify-content:center;padding:4px 10px 6px;background:rgba(15,23,42,.95);border-top:1px solid rgba(56,189,248,.12)}",".wc-lgpd-link{background:none;border:none;color:#94a3b8;font:500 11px/1 system-ui,sans-serif;cursor:pointer;text-decoration:underline;padding:2px 4px;transition:color .2s cubic-bezier(.22,1,.36,1)}",".wc-lgpd-link:hover{color:#7dd3fc}",".wc-lgpd-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}",".wc-lgpd-overlay.wc-open{display:flex;animation:wcPanelIn .2s cubic-bezier(.22,1,.36,1)}",".wc-lgpd-modal{width:100%;max-width:380px;background:rgba(15,23,42,.97);border:1px solid rgba(56,189,248,.4);border-radius:14px;padding:18px;color:#e2e8f0;font:13px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.65)}",".wc-lgpd-modal h3{margin:0 0 8px;font-size:15px;color:#7dd3fc}",".wc-lgpd-modal ul{margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:#cbd5e1}",".wc-lgpd-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}",".wc-btn-lgpd-revoke{background:#7f1d1d;color:#fee2e2;margin-right:auto}",
+      ".wc-msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:150px;max-height:300px;scroll-behavior:smooth}",".wc-header-actions{display:flex;align-items:center;gap:6px}",".wc-btn-clear{background:rgba(51,65,85,.7);border:1px solid rgba(148,163,184,.28);color:#cbd5e1;font:600 11px/1 system-ui,sans-serif;padding:4px 8px;border-radius:6px;cursor:pointer;transition:background .2s cubic-bezier(.22,1,.36,1),color .2s cubic-bezier(.22,1,.36,1)}",".wc-btn-clear:hover{background:rgba(225,29,72,.28);color:#fecdd3;border-color:rgba(251,113,133,.5)}",".wc-btn-lang{background:rgba(14,165,233,.18);border:1px solid rgba(56,189,248,.42);color:#e0f2fe;font:700 11px/1 system-ui,sans-serif;padding:4px 7px;border-radius:6px;cursor:pointer;transition:background .2s ease,border-color .2s ease}",".wc-btn-lang:hover{background:rgba(14,165,233,.34);border-color:#7dd3fc}",".wc-en-row{margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}",".wc-btn-slow{background:rgba(14,165,233,.16);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;font:600 11px/1 system-ui,sans-serif;padding:3px 7px;border-radius:999px;cursor:pointer;transition:background .2s cubic-bezier(.22,1,.36,1),transform .15s cubic-bezier(.22,1,.36,1)}",".wc-btn-slow:hover{background:rgba(14,165,233,.32);transform:translateY(-1px)}",".wc-footer-lgpd{display:flex;align-items:center;justify-content:center;padding:4px 10px 6px;background:rgba(15,23,42,.95);border-top:1px solid rgba(56,189,248,.12)}",".wc-lgpd-link{background:none;border:none;color:#94a3b8;font:500 11px/1 system-ui,sans-serif;cursor:pointer;text-decoration:underline;padding:2px 4px;transition:color .2s cubic-bezier(.22,1,.36,1)}",".wc-lgpd-link:hover{color:#7dd3fc}",".wc-lgpd-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}",".wc-lgpd-overlay.wc-open{display:flex;animation:wcPanelIn .2s cubic-bezier(.22,1,.36,1)}",".wc-lgpd-modal{width:100%;max-width:380px;background:rgba(15,23,42,.97);border:1px solid rgba(56,189,248,.4);border-radius:14px;padding:18px;color:#e2e8f0;font:13px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.65)}",".wc-lgpd-modal h3{margin:0 0 8px;font-size:15px;color:#7dd3fc}",".wc-lgpd-modal ul{margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:#cbd5e1}",".wc-lgpd-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}",".wc-btn-lgpd-revoke{background:#7f1d1d;color:#fee2e2;margin-right:auto}",
       ".wc-msg{padding:8px 10px;border-radius:10px;font-size:13px;word-break:break-word}",
       ".wc-msg-user{align-self:flex-end;background:#1d4ed8;color:#fff;max-width:85%}",
       ".wc-msg-bot{align-self:flex-start;background:#1e293b;border:1px solid rgba(56,189,248,.22);color:#e2e8f0;max-width:90%}",
@@ -445,7 +445,7 @@
     closeBtn.type = "button";
     closeBtn.setAttribute("aria-label", "Fechar conversa");
     closeBtn.textContent = "\u00d7";
-    var headerActions = document.createElement("div"); headerActions.className = "wc-header-actions"; var clearBtn = document.createElement("button"); clearBtn.id = "walace-btn-clear"; clearBtn.className = "wc-btn-clear"; clearBtn.type = "button"; clearBtn.title = "Limpar histórico local"; clearBtn.textContent = "🗑️ Limpar"; headerActions.appendChild(clearBtn); headerActions.appendChild(closeBtn); header.appendChild(title);
+    var headerActions = document.createElement("div"); headerActions.className = "wc-header-actions"; var langBtn = document.createElement("button"); langBtn.id = "walace-mic-lang"; langBtn.className = "wc-btn-lang"; langBtn.type = "button"; function atualizarBotaoIdiomaMic() { var lg = lerIdiomaMic(); langBtn.textContent = lg === "en-US" ? "🇺🇸 EN" : "🇧🇷 PT"; langBtn.title = lg === "en-US" ? "Microfone em Inglês (EN-US) — clique para mudar para Português" : "Microfone em Português (PT-BR) — clique para mudar para Inglês"; } atualizarBotaoIdiomaMic(); langBtn.addEventListener("click", function () { var novo = lerIdiomaMic() === "en-US" ? "pt-BR" : "en-US"; salvarIdiomaMic(novo); atualizarBotaoIdiomaMic(); statusEl.textContent = novo === "en-US" ? "Microfone: Inglês (EN-US)" : "Microfone: Português (PT-BR)"; }); headerActions.appendChild(langBtn); var clearBtn = document.createElement("button"); clearBtn.id = "walace-btn-clear"; clearBtn.className = "wc-btn-clear"; clearBtn.type = "button"; clearBtn.title = "Limpar histórico local"; clearBtn.textContent = "🗑️ Limpar"; headerActions.appendChild(clearBtn); headerActions.appendChild(closeBtn); header.appendChild(title);
     header.appendChild(headerActions);
 
     var visor = document.createElement("div");
@@ -581,7 +581,7 @@
         falaTimer = null;
       }
       try {
-        if (audioAtual) { try { audioAtual.pause(); audioAtual.currentTime = 0; } catch (_) {} audioAtual = null; } if (window.speechSynthesis) window.speechSynthesis.cancel();
+        pararAudiosResposta();
       } catch (_) {}
       pararPulsoBoca("");
       statusEl.textContent = ouvindo ? "Ouvindo..." : "Pronto para conversar";
@@ -861,9 +861,9 @@
       }
 
       recognition = new SpeechRec();
-      recognition.lang = "pt-BR";
+      recognition.lang = lerIdiomaMic();
       recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
+      recognition.maxAlternatives = 3; recognition.continuous = false;
       recognition.continuous = false;
 
       recognition.onstart = function () {
@@ -885,7 +885,7 @@
       };
 
       recognition.onerror = function (event) {
-        var errCode = (event && event.error) ? String(event.error) : "desconhecido"; var msgErr = (errCode === "not-allowed" || errCode === "service-not-allowed") ? "Permita o acesso ao microfone no navegador para falar com o Walace." : (errCode === "no-speech" ? "" : "Erro no microfone: " + errCode); if (msgErr) { statusEl.textContent = msgErr; atualizarBalaoPrincipal(msgErr); } if (!modoContinuo) {
+        var errCode = (event && event.error) ? String(event.error) : "desconhecido"; var msgErr = (errCode === "no-speech" && !conversaAtiva) ? "" : traduzirErroMic(errCode); if (msgErr) { statusEl.textContent = msgErr; atualizarBalaoPrincipal(msgErr); } if (!modoContinuo) {
           statusEl.textContent = "Não consegui ouvir. Tente de novo.";
         }
       };
@@ -960,12 +960,12 @@
         return;
       }
 
-      modoOuvindoSilencioso = !!silenciosoForaDoChat;
+      modoOuvindoSilencioso = !!silenciosoForaDoChat; if (recognition) { try { recognition.abort(); } catch (_) {} recognition = null; } pausarMusicaParaMic(); var ultimoTextoParcial = ""; var jaEnviouFinal = false;
       pararFala();
       recognition = new SpeechRec();
-      recognition.lang = "pt-BR";
+      recognition.lang = lerIdiomaMic();
       recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
+      recognition.maxAlternatives = 3; recognition.continuous = false;
 
       recognition.onstart = function () {
         ouvindo = true;
@@ -980,11 +980,11 @@
         }
         if (transcript) {
           input.value = transcript;
-          if (event.results && event.results[0] && event.results[0].isFinal) { atualizarBalaoPrincipal("\ud83e\udd14 Pensando..."); enviarMensagem(transcript); } else if (modoOuvindoSilencioso) { atualizarBalaoPrincipal("\ud83c\udfa4 " + transcript); }
+          ultimoTextoParcial = transcript; statusEl.textContent = "\ud83c\udfa4 Ouvindo: \"" + transcript + "\""; if (event.results && event.results[event.results.length - 1] && event.results[event.results.length - 1].isFinal) { jaEnviouFinal = true; atualizarBalaoPrincipal("\ud83e\udd14 Pensando..."); enviarMensagem(transcript); } else if (modoOuvindoSilencioso) { atualizarBalaoPrincipal("\ud83c\udfa4 " + transcript); }
         }
       };
       recognition.onerror = function (event) {
-        var code = (event && event.error) ? String(event.error) : "desconhecido"; var aviso = (code === "not-allowed" || code === "service-not-allowed") ? "Permita o acesso ao microfone no navegador para falar com o Walace." : (code === "no-speech" ? "Não ouvi nada. Toque em \ud83c\udfa4 Falar e tente novamente." : "Erro no microfone: " + code); atualizarBalaoPrincipal(aviso);
+        var code = (event && event.error) ? String(event.error) : "desconhecido"; var aviso = traduzirErroMic(code); atualizarBalaoPrincipal(aviso);
         statusEl.textContent = aviso;
         if (modoOuvindoSilencioso) {
           atualizarBalaoPrincipal(aviso);
@@ -995,7 +995,7 @@
         ouvindo = false;
         atualizarBotoesMic(false);
         aplicarEstadoOuvindo(false);
-        if (!falando) statusEl.textContent = "Pronto para conversar";
+        restaurarMusicaAposMic(); if (!jaEnviouFinal && ultimoTextoParcial && String(ultimoTextoParcial).trim()) { var textoAproveitado = String(ultimoTextoParcial).trim(); jaEnviouFinal = true; input.value = textoAproveitado; atualizarBalaoPrincipal("\ud83e\udd14 Pensando..."); enviarMensagem(textoAproveitado); return; } if (!falando) statusEl.textContent = "Pronto para conversar";
       };
 
       try {
