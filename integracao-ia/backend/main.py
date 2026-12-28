@@ -30,7 +30,8 @@ except Exception:
 
 BASE_DIR = Path(__file__).resolve().parent
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+LAST_GEMINI_STATUS: dict[str, object] = {"model": None, "status": None, "error": None}
 POSES = ("idle", "happy", "think", "oops", "wave")
 ALLOWED_VOICES_PT = {"pt-BR-AntonioNeural", "pt-BR-DonatoNeural", "pt-BR-FabioNeural", "pt-BR-HumbertoNeural", "pt-BR-FranciscaNeural", "pt-BR-ThalitaMultilingualNeural"}
 ALLOWED_VOICES_EN = {"en-US-AndrewNeural", "en-US-BrianNeural", "en-US-GuyNeural", "en-US-JennyNeural"}
@@ -278,16 +279,31 @@ async def _synthesize_male_pt_b64(text: str) -> str:
     
 
 async def _post_gemini(api_key: str, payload: dict) -> dict:
-    primary_url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-    vertex_url = f"https://aiplatform.googleapis.com/v1beta1/publishers/google/models/{GEMINI_MODEL}:generateContent"
+    models_to_try = list(dict.fromkeys([GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]))
     timeout = httpx.Timeout(25.0, connect=5.0)
     headers = {"x-goog-api-key": api_key}
+    last_response = None
     async with httpx.AsyncClient(timeout=timeout) as client:
-        response = await client.post(primary_url, headers=headers, json=payload)
-        if response.status_code in (401, 403) and api_key.startswith("AQ."):
-            response = await client.post(vertex_url, headers=headers, json=payload)
-        response.raise_for_status()
-        return response.json()
+        for model in models_to_try:
+            primary_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            vertex_url = f"https://aiplatform.googleapis.com/v1beta1/publishers/google/models/{model}:generateContent"
+            response = await client.post(primary_url, headers=headers, json=payload)
+            if response.status_code in (401, 403) and api_key.startswith("AQ."):
+                response = await client.post(vertex_url, headers=headers, json=payload)
+            last_response = response
+            if response.status_code in (400, 404, 429, 500, 503):
+                safe_err = (response.text or "").replace(api_key, "[REDACTED]")[:200]
+                LAST_GEMINI_STATUS.update({"model": model, "status": response.status_code, "error": safe_err})
+                continue
+            if response.is_success:
+                LAST_GEMINI_STATUS.update({"model": model, "status": response.status_code, "error": None})
+                return response.json()
+            safe_err = (response.text or "").replace(api_key, "[REDACTED]")[:200]
+            LAST_GEMINI_STATUS.update({"model": model, "status": response.status_code, "error": safe_err})
+            response.raise_for_status()
+    if last_response is not None:
+        last_response.raise_for_status()
+    raise RuntimeError("Nenhum modelo Gemini disponivel.")
 
 
 async def _call_gemini(context: dict[str, str], api_key: str) -> dict:
@@ -444,6 +460,8 @@ async def health() -> dict:
     return {
         "status": "ok",
         "provider_configured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
+        "gemini_model": GEMINI_MODEL,
+        "last_gemini_status": LAST_GEMINI_STATUS,
         "counts": {
             "licoes": len(KNOWLEDGE["licoes"]),
             "cartelas": len(KNOWLEDGE["cartelas"]),
