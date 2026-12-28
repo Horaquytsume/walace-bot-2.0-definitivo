@@ -42,6 +42,18 @@
     .msg-pt { color: var(--muted); font-size: 0.84rem; margin-top: 4px; }
     ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
   </style>
+  <style id="tutor-a11y-wcag">
+    button, a.btn-link, input, select { min-height: 44px; }
+    select#voiceSelect { min-height: 44px; padding: 8px 12px; }
+    :is(button, a, input, select, textarea):focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
 <body>
   <main class="wrap">
@@ -77,7 +89,7 @@
         </div>
         <div id="transcriptBox" class="transcript">Toque no microfone e fale uma frase em inglês.</div>
         <form id="textForm">
-          <input id="textInput" type="text" placeholder="Ou digite em inglês aqui..." autocomplete="off" />
+          <input id="textInput" type="text" placeholder="Ou digite em inglês aqui..." autocomplete="off" aria-label="Digite sua frase em ingles" />
           <button type="submit">Enviar</button>
         </form>
         <div id="chatLog" class="chat-log" aria-live="polite"></div>
