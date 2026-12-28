@@ -53,9 +53,9 @@ async function fetchWithTimeout(url, options, timeoutMs = 18000) {
 
 async function callGemini(env, systemPrompt, userPrompt, history = []) {
   if (!env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY nao configurada");
-  const primary = (env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+  const primary = (env.GEMINI_MODEL || "gemini-3.8-flash").trim();
   const models = Array.from(
-    new Set([primary, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"])
+    new Set(["gemini-3.8-flash", primary, "gemini-2.5-flash", "gemini-2.5-flash-lite"])
   );
 
   const contents = [];
@@ -249,7 +249,7 @@ export default {
           provider_configured: Boolean(env.GEMINI_API_KEY || env.GROQ_API_KEY),
           gemini_configured: Boolean(env.GEMINI_API_KEY),
           groq_configured: Boolean(env.GROQ_API_KEY),
-          gemini_model: env.GEMINI_MODEL || "gemini-2.5-flash",
+          gemini_model: env.GEMINI_MODEL || "gemini-3.8-flash",
           groq_model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
         });
       }
