@@ -1560,7 +1560,7 @@
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') {
       var chatPanel = document.getElementById('walace-chat-panel');
-      if (chatPanel && chatPanel.offsetParent !== null) {
+      if (chatPanel && window.getComputedStyle(chatPanel).display !== 'none') {
         var closeBtn = chatPanel.querySelector('.wc-close');
         if (closeBtn) closeBtn.click();
       }
