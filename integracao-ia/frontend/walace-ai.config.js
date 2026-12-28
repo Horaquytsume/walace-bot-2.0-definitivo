@@ -1,4 +1,4 @@
-if (window.WalaceAI) { window.WalaceAI.configure({ enabled: true, endpoint: "https://walace-bot-2-0-definitivo.onrender.com/api/fala" }); }
+if (window.WalaceAI) { window.WalaceAI.configure({ enabled: true, endpoint: "https://walace-bot-2-0-definitivo.walace-baieta2017.workers.dev/api/fala" }); }
 (function () {
   var target = document.head || document.body;
   var themeHref = "assets/css/walace-theme.css";
