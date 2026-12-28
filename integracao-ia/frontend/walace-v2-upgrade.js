@@ -1296,3 +1296,204 @@
     retryLoop();
   }
 })();
+
+/* === WALACE BOT 2.0 - SELETOR DE JOGOS (LingoGoat & Snake Pro + Stop! Batalha de Ingles) === */
+(function () {
+  if (window.__walaceGamesSwitcherLoaded) return;
+  window.__walaceGamesSwitcherLoaded = true;
+
+  var STOP_GAME_URL = 'assets/walace-bot-stop.html';
+  var pendingOpenStop = false;
+
+  function ensureStyles() {
+    if (document.getElementById('walace-games-switcher-style')) return;
+    var style = document.createElement('style');
+    style.id = 'walace-games-switcher-style';
+    style.textContent = [
+      '#walaceGamesSwitcher {',
+      '  display: flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: center;',
+      '  gap: 10px;',
+      '  padding: 10px 14px;',
+      '  background: rgba(15, 23, 42, 0.92);',
+      '  border-bottom: 1px solid rgba(56, 189, 248, 0.28);',
+      '}',
+      '#walaceGamesSwitcher .wg-pill {',
+      '  flex: 1 1 180px;',
+      '  min-height: 44px;',
+      '  padding: 10px 14px;',
+      '  border-radius: 12px;',
+      '  border: 1px solid rgba(148, 163, 184, 0.35);',
+      '  background: rgba(30, 41, 59, 0.88);',
+      '  color: #e2e8f0;',
+      '  font-family: inherit;',
+      '  font-weight: 700;',
+      '  font-size: 0.95rem;',
+      '  cursor: pointer;',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  justify-content: center;',
+      '  gap: 8px;',
+      '  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;',
+      '}',
+      '#walaceGamesSwitcher .wg-pill:hover {',
+      '  border-color: rgba(56, 189, 248, 0.75);',
+      '  transform: translateY(-1px);',
+      '}',
+      '#walaceGamesSwitcher .wg-pill.active {',
+      '  background: linear-gradient(135deg, #0284c7, #2563eb);',
+      '  border-color: #38bdf8;',
+      '  color: #ffffff;',
+      '  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);',
+      '}',
+      '#walaceGamesSwitcher .wg-ext {',
+      '  padding: 9px 12px;',
+      '  border-radius: 10px;',
+      '  border: 1px solid rgba(56, 189, 248, 0.4);',
+      '  background: rgba(2, 132, 199, 0.18);',
+      '  color: #bae6fd;',
+      '  font-size: 0.85rem;',
+      '  font-weight: 700;',
+      '  text-decoration: none;',
+      '  white-space: nowrap;',
+      '  display: none;',
+      '}',
+      '#walaceGamesSwitcher .wg-ext.visible {',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  gap: 6px;',
+      '}',
+      'iframe.embedded-game-frame.wg-stop-mode {',
+      '  width: 100%;',
+      '  min-height: 760px;',
+      '  height: 82vh;',
+      '  max-height: 980px;',
+      '  border: 0;',
+      '  background: #0b1220;',
+      '}',
+      '@media (max-width: 768px) {',
+      '  iframe.embedded-game-frame.wg-stop-mode {',
+      '    min-height: 680px;',
+      '    height: 80vh;',
+      '  }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  function switchGame(wrap, gameId) {
+    if (!wrap) return;
+    var frame = wrap.querySelector('iframe.embedded-game-frame');
+    var bar = wrap.querySelector('#walaceGamesSwitcher');
+    var titleEl = wrap.querySelector('.embedded-game-title');
+    if (!frame || !bar) return;
+
+    var btns = bar.querySelectorAll('.wg-pill');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-game') === gameId);
+    }
+    var extLink = bar.querySelector('.wg-ext');
+
+    if (gameId === 'stop') {
+      frame.classList.add('wg-stop-mode');
+      frame.removeAttribute('srcdoc');
+      frame.setAttribute('src', STOP_GAME_URL);
+      if (titleEl) titleEl.textContent = '✋ Stop! Batalha de Inglês';
+      if (extLink) extLink.classList.add('visible');
+    } else {
+      frame.classList.remove('wg-stop-mode');
+      if (frame.dataset.origSrcdoc) {
+        frame.removeAttribute('src');
+        frame.setAttribute('srcdoc', frame.dataset.origSrcdoc);
+      } else if (frame.dataset.origSrc) {
+        frame.setAttribute('src', frame.dataset.origSrc);
+      }
+      if (titleEl && wrap.dataset.origTitle) {
+        titleEl.textContent = wrap.dataset.origTitle;
+      }
+      if (extLink) extLink.classList.remove('visible');
+    }
+  }
+
+  function enhanceGameWrap() {
+    var wrap = document.querySelector('#view .embedded-game-wrap');
+    if (!wrap) return;
+    var frame = wrap.querySelector('iframe.embedded-game-frame');
+    if (!frame) return;
+
+    ensureStyles();
+
+    if (!wrap.querySelector('#walaceGamesSwitcher')) {
+      if (frame.hasAttribute('srcdoc')) {
+        frame.dataset.origSrcdoc = frame.getAttribute('srcdoc') || '';
+      }
+      if (frame.hasAttribute('src')) {
+        frame.dataset.origSrc = frame.getAttribute('src') || '';
+      }
+      var titleEl = wrap.querySelector('.embedded-game-title');
+      if (titleEl) {
+        wrap.dataset.origTitle = titleEl.textContent || '🎮 LingoGoat & Snake Pro';
+      }
+
+      var bar = document.createElement('div');
+      bar.id = 'walaceGamesSwitcher';
+      bar.setAttribute('role', 'tablist');
+      bar.setAttribute('aria-label', 'Escolher jogo');
+      bar.innerHTML =
+        '<button type="button" class="wg-pill active" data-game="arcade">🐍 LingoGoat &amp; Snake Pro</button>' +
+        '<button type="button" class="wg-pill" data-game="stop">✋ Stop! Batalha de Inglês</button>' +
+        '<a class="wg-ext" href="' + STOP_GAME_URL + '" target="_blank" rel="noopener">↗ Tela cheia</a>';
+
+      bar.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('.wg-pill') : null;
+        if (!btn) return;
+        switchGame(wrap, btn.getAttribute('data-game'));
+      });
+
+      frame.parentNode.insertBefore(bar, frame);
+    }
+
+    if (pendingOpenStop) {
+      pendingOpenStop = false;
+      switchGame(wrap, 'stop');
+    }
+  }
+
+  function openStopGame() {
+    pendingOpenStop = true;
+    var tab = document.getElementById('tGame');
+    if (tab) tab.click();
+    setTimeout(enhanceGameWrap, 120);
+    setTimeout(enhanceGameWrap, 350);
+  }
+
+  window.WalaceGamesSwitcher = {
+    openStop: openStopGame,
+    enhance: enhanceGameWrap
+  };
+
+  function startObserver() {
+    var view = document.getElementById('view');
+    if (view && typeof MutationObserver !== 'undefined') {
+      var obs = new MutationObserver(function () {
+        enhanceGameWrap();
+      });
+      obs.observe(view, { childList: true, subtree: true });
+    }
+    var tab = document.getElementById('tGame');
+    if (tab) {
+      tab.addEventListener('click', function () {
+        setTimeout(enhanceGameWrap, 80);
+        setTimeout(enhanceGameWrap, 250);
+      });
+    }
+    enhanceGameWrap();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startObserver);
+  } else {
+    startObserver();
+  }
+})();
