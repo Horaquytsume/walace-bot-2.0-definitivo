@@ -324,3 +324,31 @@ header.topbar {
     gap: 14px !important;
   }
 }
+/* === ACESSIBILIDADE WCAG 2.1 AA (Alvos de toque >= 44px, foco visivel e img vazia) === */
+#walace-chat-panel .wc-close,
+#walace-chat-panel .wc-btn,
+#walace-chat-panel .wc-btn-mic,
+#walace-chat-panel .wc-btn-stop {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+a.wlab-btn-ghost {
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+img.mv:not([src]),
+img.mv[src=""] {
+  display: none !important;
+}
+#walace-chat-panel :is(button, input, a):focus-visible,
+#walaceMusicPanel :is(button, input, a):focus-visible,
+#walaceGamesSwitcher :is(button, a):focus-visible {
+  outline: 3px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+}
