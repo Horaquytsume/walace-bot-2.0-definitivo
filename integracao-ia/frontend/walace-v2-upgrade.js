@@ -1577,3 +1577,265 @@
     obs.observe(document.documentElement, { childList: true, subtree: true });
   }
 })();
+/* === WALACE BOT 2.0 - EXPLORADOR DE VOCABULARIO 30K (Compartilhado com Stop!) === */
+(function () {
+  if (window.__walaceVocab30kLoaded) return;
+  window.__walaceVocab30kLoaded = true;
+  
+  var VOCAB_URL = 'assets/vocab-30k.txt';
+  var SAVED_KEY = 'walace_vocab30k_saved_v1';
+  var PAGE_SIZE = 24;
+  var FALLBACK_CHAT_URL = 'https:' + '//walace-bot-2-0-definitivo.walace-baieta2017.workers.dev/api/chat';
+  var BANDS = [
+    { id: 'all', label: 'Todos (30K)', min: 0, max: 30000 },
+    { id: 'A1', label: 'A1 (1-1K)', min: 0, max: 1000 },
+    { id: 'A2', label: 'A2 (1K-2.5K)', min: 1000, max: 2500 },
+    { id: 'B1', label: 'B1 (2.5K-5K)', min: 2500, max: 5000 },
+    { id: 'B2', label: 'B2 (5K-10K)', min: 5000, max: 10000 },
+    { id: 'C1', label: 'C1 (10K-20K)', min: 10000, max: 20000 },
+    { id: 'C2', label: 'C2 (20K-30K)', min: 20000, max: 30000 },
+    { id: 'saved', label: '⭐ Salvas', min: 0, max: 30000 }
+  ];
+
+  var words = null;
+  var loading = false;
+  var activeBand = 'all';
+  var query = '';
+  var page = 0;
+
+  function getSavedSet() {
+    try { return new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || '[]')); }
+    catch (_) { return new Set(); }
+  }
+  function saveSet(set) {
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(Array.from(set))); } catch (_) {}
+  }
+  function getCefr(idx) {
+    if (idx < 1000) return 'A1';
+    if (idx < 2500) return 'A2';
+    if (idx < 5000) return 'B1';
+    if (idx < 10000) return 'B2';
+    if (idx < 20000) return 'C1';
+    return 'C2';
+  }
+  function speakWord(w) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(w);
+      u.lang = 'en-US';
+      u.rate = 0.88;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+  function getChatEndpoint() {
+    try {
+      var ep = window.WalaceAI && window.WalaceAI.getConfig && window.WalaceAI.getConfig().endpoint;
+      if (ep) return ep.replace(/\/api\/fala\/?$/i, '/api/chat');
+    } catch (_) {}
+    return FALLBACK_CHAT_URL;
+  }
+  function askAIForWord(word, outEl) {
+    outEl.textContent = 'Consultando IA...';
+    outEl.style.display = 'block';
+    fetch(getChatEndpoint(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mensagem: 'Traduza a palavra em ingles "' + word + '" para portugues e de 1 frase curta de exemplo em ingles com traducao.',
+        nivel_usuario: 'iniciante'
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var pt = (d && (d.fala_pt || d.resposta)) || 'Sem resposta no momento.';
+        var en = (d && d.frase_en) ? ('\nExemplo: ' + d.frase_en) : '';
+        outEl.textContent = pt + en;
+      })
+      .catch(function () { outEl.textContent = 'Nao foi possivel consultar a IA agora.'; });
+  }
+  function ensureStyles() {
+    if (document.getElementById('walace-vocab30k-style')) return;
+    var s = document.createElement('style');
+    s.id = 'walace-vocab30k-style';
+    s.textContent = [
+      '#walaceVocab30kOpenBtn { min-height:44px; padding:10px 16px; border-radius:12px; border:1px solid rgba(56,189,248,0.45); background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#e0f2fe; font-weight:700; font-size:0.95rem; cursor:pointer; display:inline-flex; align-items:center; gap:8px; margin:6px 4px; }',
+      '#walaceVocab30kModal { position:fixed; inset:0; z-index:9999; background:rgba(2,6,23,0.82); display:none; align-items:center; justify-content:center; padding:12px; }',
+      '#walaceVocab30kModal.open { display:flex; }',
+      '.v30k-box { width:min(96vw,880px); max-height:90vh; background:#0f172a; color:#f8fafc; border:1px solid rgba(56,189,248,0.35); border-radius:18px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,0.6); }',
+      '.v30k-head { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid rgba(148,163,184,0.2); gap:10px; }',
+      '.v30k-head h2 { margin:0; font-size:1.1rem; }',
+      '.v30k-close { min-width:44px; min-height:44px; border-radius:10px; border:1px solid rgba(148,163,184,0.35); background:#1e293b; color:#fff; font-size:1.25rem; cursor:pointer; }',
+      '.v30k-controls { padding:12px 16px; display:flex; flex-direction:column; gap:10px; border-bottom:1px solid rgba(148,163,184,0.18); }',
+      '.v30k-search { width:100%; min-height:44px; padding:10px 14px; border-radius:12px; border:1px solid rgba(56,189,248,0.4); background:#1e293b; color:#fff; font-size:1rem; box-sizing:border-box; }',
+      '.v30k-bands { display:flex; flex-wrap:wrap; gap:6px; }',
+      '.v30k-band { min-height:44px; padding:6px 12px; border-radius:10px; border:1px solid rgba(148,163,184,0.3); background:#1e293b; color:#cbd5e1; font-weight:700; font-size:0.85rem; cursor:pointer; }',
+      '.v30k-band.active { background:#0284c7; border-color:#38bdf8; color:#fff; }',
+      '.v30k-meta { font-size:0.85rem; color:#94a3b8; }',
+      '.v30k-grid { padding:14px 16px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; flex:1; }',
+      '.v30k-card { background:#1e293b; border:1px solid rgba(148,163,184,0.22); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }',
+      '.v30k-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }',
+      '.v30k-word { font-size:1.05rem; font-weight:800; color:#f8fafc; word-break:break-word; }',
+      '.v30k-tag { font-size:0.72rem; font-weight:700; padding:2px 7px; border-radius:999px; background:rgba(56,189,248,0.2); color:#7dd3fc; }',
+      '.v30k-actions { display:flex; gap:6px; }',
+      '.v30k-btn { min-width:44px; min-height:44px; flex:1; border-radius:10px; border:1px solid rgba(148,163,184,0.28); background:#0f172a; color:#e2e8f0; font-size:0.85rem; font-weight:700; cursor:pointer; }',
+      '.v30k-ai-out { display:none; font-size:0.82rem; color:#bae6fd; background:rgba(2,132,199,0.14); padding:8px; border-radius:8px; white-space:pre-line; }',
+      '.v30k-foot { display:flex; align-items:center; justify-content:space-between; padding:10px 16px; border-top:1px solid rgba(148,163,184,0.2); gap:8px; }',
+      '.v30k-pager { min-height:44px; padding:8px 14px; border-radius:10px; border:1px solid rgba(56,189,248,0.4); background:#1e293b; color:#fff; font-weight:700; cursor:pointer; }',
+      '.v30k-pager:disabled { opacity:0.4; cursor:not-allowed; }'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+  function getFiltered() {
+    if (!words) return [];
+    var q = query.trim().toLowerCase();
+    var band = BANDS.find(function (b) { return b.id === activeBand; }) || BANDS[0];
+    var saved = activeBand === 'saved' ? getSavedSet() : null;
+    var out = [];
+    var start = activeBand === 'saved' ? 0 : band.min;
+    var end = activeBand === 'saved' ? words.length : Math.min(band.max, words.length);
+    for (var i = start; i < end; i++) {
+      var w = words[i];
+      if (saved && !saved.has(w)) continue;
+      if (q && w.indexOf(q) === -1) continue;
+      out.push({ w: w, idx: i });
+    }
+    return out;
+  }
+  function renderList() {
+    var grid = document.getElementById('v30kGrid');
+    var meta = document.getElementById('v30kMeta');
+    var prev = document.getElementById('v30kPrev');
+    var next = document.getElementById('v30kNext');
+    var pageInfo = document.getElementById('v30kPageInfo');
+    if (!grid) return;
+    if (!words) { grid.innerHTML = '<p style="color:#94a3b8">Carregando 30.000 palavras...</p>'; return; }
+    var list = getFiltered();
+    var totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (page >= totalPages) page = totalPages - 1;
+    var slice = list.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+    var saved = getSavedSet();
+    if (meta) meta.textContent = list.length.toLocaleString('pt-BR') + ' palavras encontradas (base total: ' + words.length.toLocaleString('pt-BR') + ')';
+    if (pageInfo) pageInfo.textContent = 'Pagina ' + (page + 1) + ' de ' + totalPages;
+    if (prev) prev.disabled = page <= 0;
+    if (next) next.disabled = page >= totalPages - 1;
+    grid.innerHTML = '';
+    if (!slice.length) { grid.innerHTML = '<p style="color:#94a3b8">Nenhuma palavra encontrada para este filtro.</p>'; return; }
+    var frag = document.createDocumentFragment();
+    slice.forEach(function (item) {
+      var card = document.createElement('div');
+      card.className = 'v30k-card';
+      var isSaved = saved.has(item.w);
+      card.innerHTML =
+        '<div class="v30k-top"><span class="v30k-word">' + item.w + '</span><span class="v30k-tag">' + getCefr(item.idx) + ' #' + (item.idx + 1) + '</span></div>' +
+        '<div class="v30k-actions">' +
+          '<button type="button" class="v30k-btn v30k-speak" aria-label="Ouvir pronuncia de ' + item.w + '">🔊 Ouvir</button>' +
+          '<button type="button" class="v30k-btn v30k-ai" aria-label="Traduzir e ver exemplo de ' + item.w + '">🤖 IA</button>' +
+          '<button type="button" class="v30k-btn v30k-fav" aria-label="Salvar ' + item.w + '">' + (isSaved ? '★' : '☆') + '</button>' +
+        '</div>' +
+        '<div class="v30k-ai-out" role="status" aria-live="polite"></div>';
+      card.querySelector('.v30k-speak').addEventListener('click', function () { speakWord(item.w); });
+      var outEl = card.querySelector('.v30k-ai-out');
+      card.querySelector('.v30k-ai').addEventListener('click', function () { askAIForWord(item.w, outEl); });
+      var favBtn = card.querySelector('.v30k-fav');
+      favBtn.addEventListener('click', function () {
+        var s = getSavedSet();
+        if (s.has(item.w)) s.delete(item.w); else s.add(item.w);
+        saveSet(s);
+        favBtn.textContent = s.has(item.w) ? '★' : '☆';
+        if (activeBand === 'saved') renderList();
+      });
+      frag.appendChild(card);
+    });
+    grid.appendChild(frag);
+  }
+  function loadWords() {
+    if (words || loading) return;
+    loading = true;
+    fetch(VOCAB_URL)
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        words = txt.split(/\r?\n/).map(function (w) { return w.trim(); }).filter(Boolean);
+        loading = false;
+        renderList();
+      })
+      .catch(function () {
+        loading = false;
+        var grid = document.getElementById('v30kGrid');
+        if (grid) grid.innerHTML = '<p style="color:#fca5a5">Erro ao carregar vocab-30k.txt.</p>';
+      });
+  }
+  function ensureModal() {
+    if (document.getElementById('walaceVocab30kModal')) return;
+    ensureStyles();
+    var m = document.createElement('div');
+    m.id = 'walaceVocab30kModal';
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.setAttribute('aria-label', 'Vocabulario 30.000 Palavras');
+    m.innerHTML =
+      '<div class="v30k-box">' +
+        '<div class="v30k-head">' +
+          '<h2>📚 Vocabulario 30K (Ingles)</h2>' +
+          '<button type="button" class="v30k-close" id="v30kClose" aria-label="Fechar Vocabulario 30K">×</button>' +
+        '</div>' +
+        '<div class="v30k-controls">' +
+          '<input type="search" id="v30kSearch" class="v30k-search" placeholder="Buscar entre 30.000 palavras em ingles..." aria-label="Buscar entre 30.000 palavras em ingles" />' +
+          '<div class="v30k-bands" id="v30kBands"></div>' +
+          '<div class="v30k-meta" id="v30kMeta" aria-live="polite">Carregando...</div>' +
+        '</div>' +
+        '<div class="v30k-grid" id="v30kGrid"></div>' +
+        '<div class="v30k-foot">' +
+          '<button type="button" class="v30k-pager" id="v30kPrev">◀ Anterior</button>' +
+          '<span id="v30kPageInfo" style="font-size:0.85rem;color:#cbd5e1"></span>' +
+          '<button type="button" class="v30k-pager" id="v30kNext">Proxima ▶</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(m);
+    var bandsWrap = document.getElementById('v30kBands');
+    BANDS.forEach(function (b) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'v30k-band' + (b.id === activeBand ? ' active' : '');
+      btn.textContent = b.label;
+      btn.addEventListener('click', function () {
+        activeBand = b.id;
+        page = 0;
+        var all = bandsWrap.querySelectorAll('.v30k-band');
+        for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+        btn.classList.add('active');
+        renderList();
+      });
+      bandsWrap.appendChild(btn);
+    });
+    document.getElementById('v30kClose').addEventListener('click', function () { m.classList.remove('open'); });
+    m.addEventListener('click', function (ev) { if (ev.target === m) m.classList.remove('open'); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && m.classList.contains('open')) m.classList.remove('open'); });
+    document.getElementById('v30kSearch').addEventListener('input', function (ev) { query = ev.target.value || ''; page = 0; renderList(); });
+    document.getElementById('v30kPrev').addEventListener('click', function () { if (page > 0) { page--; renderList(); } });
+    document.getElementById('v30kNext').addEventListener('click', function () { page++; renderList(); });
+  }
+  function openVocab30k() {
+    ensureModal();
+    document.getElementById('walaceVocab30kModal').classList.add('open');
+    loadWords();
+    renderList();
+  }
+  function mountButton() {
+    if (document.getElementById('walaceVocab30kOpenBtn')) return;
+    ensureStyles();
+    var anchor = document.querySelector('a.wlab-btn-ghost') || document.querySelector('.wlab-actions');
+    if (!anchor || !anchor.parentNode) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'walaceVocab30kOpenBtn';
+    btn.textContent = '📚 Vocabulario 30K';
+    btn.addEventListener('click', openVocab30k);
+    anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+  }
+  window.WalaceVocab30K = { open: openVocab30k };
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mountButton); }
+  else { mountButton(); }
+  setTimeout(mountButton, 800);
+  setTimeout(mountButton, 2000);
+})();
