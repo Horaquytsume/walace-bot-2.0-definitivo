@@ -86,6 +86,7 @@ class GeminiTutorService:
         models_to_try = list(
             dict.fromkeys(
                 [
+                    "gemini-3.5-flash-lite",
                     self.settings.gemini_model,
                     "gemini-2.5-flash",
                     "gemini-2.5-flash-lite",
@@ -132,7 +133,7 @@ class GeminiTutorService:
             recurring_errors,
             adaptive_profile=adaptive_profile,
         )
-      response = self._generate_content_with_fallback(
+        response = self._generate_content_with_fallback(
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
