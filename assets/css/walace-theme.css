@@ -377,3 +377,12 @@ img.mv[src=""] {
     max-height: none !important;
   }
 }
+/* === CONTRASTE WCAG 2.1 AA (>= 4.5:1 -> 5.9:1 com #0369a1) === */
+#walace-quick-mic.wc-btn,
+#walace-quick-wake.wc-btn,
+button.wlab-btn-ghost.active,
+.v30k-band.active {
+  background: #0369a1 !important;
+  color: #ffffff !important;
+  border-color: #38bdf8 !important;
+}
