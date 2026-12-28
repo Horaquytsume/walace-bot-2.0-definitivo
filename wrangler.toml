@@ -1,0 +1,7 @@
+name = "walace-bot-2-0-definitivo"
+main = "integracao-ia/cloudflare-worker/worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+GROQ_MODEL = "llama-3.3-70b-versatile"
