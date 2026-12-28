@@ -1,6 +1,7 @@
 const PROTO = "https:" + "//";
 const GEMINI_HOST = PROTO + "generativelanguage.googleapis.com/v1beta/models/";
 const GROQ_URL = PROTO + "api.groq.com/openai/v1/chat/completions";
+const DISCORD_API = PROTO + "discord.com/api/v10";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -235,8 +236,142 @@ async function handleTutorChat(request, env) {
   });
 }
 
+const DISCORD_COMMANDS = [
+  { name: "falar", description: "Converse com o Walace Bot 2.0 em ingles e portugues", options: [{ name: "texto", description: "Sua mensagem ou duvida", type: 3, required: true }] },
+  { name: "tutor", description: "Receba correcao, dica de pronuncia e alerta de portungles", options: [{ name: "frase", description: "Frase em ingles para avaliar", type: 3, required: true }, { name: "nivel", description: "Seu nivel (A1, A2, B1 ou B2)", type: 3, required: false }] },
+  { name: "palavra", description: "Traducao, pronuncia e exemplo de uma palavra em ingles", options: [{ name: "termo", description: "Palavra em ingles (ou deixe vazio para sortear)", type: 3, required: false }, { name: "nivel", description: "Nivel CEFR (A1, A2, B1, B2, C1, C2)", type: 3, required: false }] },
+  { name: "missao", description: "Receba uma missao pratica de ingles para fazer hoje" },
+  { name: "stop", description: "Sorteia letra e categorias para uma rodada de Stop! em ingles" },
+];
+
+function hexToUint8Array(hex) {
+  const clean = String(hex || "").trim();
+  if (!clean || clean.length % 2 !== 0) return new Uint8Array(0);
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < clean.length; i += 2) out[i / 2] = parseInt(clean.slice(i, i + 2), 16);
+  return out;
+}
+
+async function verifyDiscordSignature(request, rawBody, publicKeyHex) {
+  try {
+    const signature = request.headers.get("X-Signature-Ed25519");
+    const timestamp = request.headers.get("X-Signature-Timestamp");
+    if (!signature || !timestamp || !publicKeyHex) return false;
+    const keyBytes = hexToUint8Array(publicKeyHex);
+    const sigBytes = hexToUint8Array(signature);
+    if (keyBytes.length !== 32 || sigBytes.length !== 64) return false;
+    const cryptoKey = await crypto.subtle.importKey("raw", keyBytes, { name: "Ed25519" }, false, ["verify"]);
+    return await crypto.subtle.verify("Ed25519", cryptoKey, sigBytes, new TextEncoder().encode(timestamp + rawBody));
+  } catch (_) {
+    return false;
+  }
+}
+
+function getDiscordOption(interaction, name) {
+  const opts = interaction && interaction.data && interaction.data.options;
+  if (!Array.isArray(opts)) return "";
+  const found = opts.find((o) => o && o.name === name);
+  return found && found.value != null ? String(found.value).trim() : "";
+}
+
+async function patchDiscordFollowup(appId, token, content) {
+  const url = DISCORD_API + "/webhooks/" + encodeURIComponent(appId) + "/" + encodeURIComponent(token) + "/messages/@original";
+  await fetch(url, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content: String(content || "Sem resposta.").slice(0, 1950) }),
+  });
+}
+
+async function handleDiscordInteraction(request, env, ctx) {
+  const rawBody = await request.text();
+  const isValid = await verifyDiscordSignature(request, rawBody, env.DISCORD_PUBLIC_KEY);
+  if (!isValid) return new Response("Assinatura Discord invalida", { status: 401 });
+  const interaction = JSON.parse(rawBody || "{}");
+  if (interaction.type === 1) return jsonResponse({ type: 1 });
+  if (interaction.type !== 2) return jsonResponse({ type: 4, data: { content: "Tipo de interacao nao suportado." } });
+
+  const cmd = String((interaction.data && interaction.data.name) || "").toLowerCase();
+  if (cmd === "stop") {
+    const letters = "ABCDEFGHIJKLMNOPRSTW";
+    const letter = letters[Math.floor(Math.random() * letters.length)];
+    const content = "✋ **STOP! Batalha de Inglês — Letra: `" + letter + "`**\nRespondam no chat com palavras **em inglês** começando com **" + letter + "**:\n1. 🐾 Animal\n2. 🍎 Food / Drink\n3. 🏠 Object\n4. 🌍 Place / City\n5. ⚡ Verb (Action)\n\n💡 Palavra única = **10 pts** · Repetida = **5 pts**";
+    return jsonResponse({ type: 4, data: { content } });
+  }
+  if (cmd === "missao") {
+    const missions = [
+      "🎯 **Missão A1:** Escreva 3 frases em inglês dizendo seu nome, cidade e um hobby usando `/tutor`.",
+      "🎯 **Missão A2:** Faça um pedido educado de comida e bebida em um restaurante em inglês usando `/tutor`.",
+      "🎯 **Missão B1:** Conte em 3 linhas o que você fez hoje e um plano para amanhã usando `/tutor`.",
+      "🎯 **Missão Vocabulário:** Use `/palavra` para aprender 3 palavras novas e crie uma frase com cada uma!",
+    ];
+    return jsonResponse({ type: 4, data: { content: missions[Math.floor(Math.random() * missions.length)] } });
+  }
+
+  const appId = interaction.application_id;
+  const token = interaction.token;
+  const task = (async () => {
+    try {
+      if (cmd === "tutor") {
+        const frase = getDiscordOption(interaction, "frase");
+        const nivel = getDiscordOption(interaction, "nivel") || "A1";
+        const ai = await callAIWithFallback(env, TUTOR_SYSTEM_PROMPT, "Nivel: " + nivel + "\nAluno: " + frase, []);
+        const p = extractJson(ai.text) || {};
+        const lines = [
+          "🤖 **Walace Tutor (" + (p.detected_cefr || nivel) + ")**",
+          "🇺🇸 **Resposta:** " + (p.reply_en || ai.text),
+          p.reply_pt ? "🇧🇷 **PT:** " + p.reply_pt : "",
+          p.correction ? "✏️ **Correção:** " + p.correction : "",
+          p.phonetic_tip ? "🗣️ **Pronúncia:** " + p.phonetic_tip : "",
+          p.portungles_alert ? "⚠️ **Portunglês:** " + p.portungles_alert : "",
+          p.formal_vs_native && p.formal_vs_native.native ? "💬 **Como nativo:** " + p.formal_vs_native.native : "",
+        ].filter(Boolean);
+        await patchDiscordFollowup(appId, token, lines.join("\n"));
+        return;
+      }
+      if (cmd === "palavra") {
+        const termo = getDiscordOption(interaction, "termo");
+        const nivel = getDiscordOption(interaction, "nivel") || "A2";
+        const prompt = termo
+          ? 'Explique a palavra em ingles "' + termo + '" com traducao em portugues, dica de pronuncia e 1 frase de exemplo.'
+          : 'Escolha uma palavra util em ingles de nivel ' + nivel + ', traduza para portugues, de dica de pronuncia e 1 frase de exemplo.';
+        const ai = await callAIWithFallback(env, CHAT_SYSTEM_PROMPT, prompt, []);
+        const p = extractJson(ai.text) || {};
+        await patchDiscordFollowup(appId, token, "📚 **Vocabulário Walace Bot**\n" + (p.fala_pt || ai.text) + (p.frase_en ? "\n\n🇺🇸 **Exemplo:** *" + p.frase_en + "*" : ""));
+        return;
+      }
+      const texto = getDiscordOption(interaction, "texto") || "Hello!";
+      const ai = await callAIWithFallback(env, CHAT_SYSTEM_PROMPT, "Aluno no Discord: " + texto, []);
+      const p = extractJson(ai.text) || {};
+      await patchDiscordFollowup(appId, token, "🤖 **Walace Bot 2.0**\n" + (p.fala_pt || ai.text) + (p.frase_en ? "\n\n🇺🇸 **Pratique:** *" + p.frase_en + "*" : ""));
+    } catch (e) {
+      await patchDiscordFollowup(appId, token, "⚠️ Não consegui consultar a IA agora: " + String((e && e.message) || e).slice(0, 180));
+    }
+  })();
+
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(task);
+  return jsonResponse({ type: 5 });
+}
+
+async function handleDiscordRegister(request, env) {
+  if (!env.DISCORD_APP_ID || !env.DISCORD_BOT_TOKEN || !env.DISCORD_PUBLIC_KEY) {
+    return jsonResponse({ error: "Configure DISCORD_APP_ID, DISCORD_BOT_TOKEN e DISCORD_PUBLIC_KEY nos Segredos do Worker." }, 400);
+  }
+  if ((request.headers.get("Authorization") || "") !== "Bearer " + env.DISCORD_PUBLIC_KEY) {
+    return jsonResponse({ error: "Autorizacao invalida." }, 401);
+  }
+  const url = DISCORD_API + "/applications/" + encodeURIComponent(env.DISCORD_APP_ID) + "/commands";
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Authorization: "Bot " + env.DISCORD_BOT_TOKEN },
+    body: JSON.stringify(DISCORD_COMMANDS),
+  });
+  const text = await res.text();
+  return jsonResponse({ registered: res.ok, count: DISCORD_COMMANDS.length, discord_response: text.slice(0, 500) }, res.status);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -251,6 +386,7 @@ export default {
           groq_configured: Boolean(env.GROQ_API_KEY),
           gemini_model: env.GEMINI_MODEL || "gemini-3.8-flash",
           groq_model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
+          discord_configured: Boolean(env.DISCORD_PUBLIC_KEY),
         });
       }
       if ((path === "/api/chat" || path === "/chat" || path === "/api/fala") && request.method === "POST") {
@@ -286,6 +422,12 @@ export default {
       }
       if (path === "/api/tts" && request.method === "POST") {
         return jsonResponse({ error: "Usando voz nativa do navegador." }, 503);
+      }
+      if (path === "/discord" && request.method === "POST") {
+        return await handleDiscordInteraction(request, env, ctx);
+      }
+      if (path === "/discord/register" && request.method === "POST") {
+        return await handleDiscordRegister(request, env);
       }
       return jsonResponse({ error: "Rota nao encontrada", path }, 404);
     } catch (err) {
