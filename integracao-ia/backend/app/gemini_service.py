@@ -78,6 +78,41 @@ class GeminiTutorService:
             f"{chr(10).join(hist_lines) if hist_lines else '- Primeira interação'}\n\n"
             f"<fala_aluno>\n{message}\n</fala_aluno>"
         )
+    def _generate_content_with_fallback(
+        self,
+        contents: str,
+        config: types.GenerateContentConfig,
+    ):
+        models_to_try = list(
+            dict.fromkeys(
+                [
+                    self.settings.gemini_model,
+                    "gemini-2.5-flash",
+                    "gemini-2.5-flash-lite",
+                    "gemini-2.0-flash",
+                ]
+            )
+        )
+        last_exc: Exception | None = None
+        for model in models_to_try:
+            try:
+                return self._client.models.generate_content(
+                    model=model,
+                    contents=contents,
+                    config=config,
+                )
+            except Exception as exc:
+                last_exc = exc
+                msg = str(exc)
+                status = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+                if status in (400, 404, 429, 503) or any(
+                    code in msg for code in ("400", "404", "429", "503", "NOT_FOUND")
+                ):
+                    continue
+                raise
+        if last_exc is not None:
+            raise last_exc
+        raise RuntimeError("Nenhum modelo Gemini disponivel.")
 
     def evaluate_and_reply(
         self,
@@ -97,8 +132,7 @@ class GeminiTutorService:
             recurring_errors,
             adaptive_profile=adaptive_profile,
         )
-        response = self._client.models.generate_content(
-            model=self.settings.gemini_model,
+      response = self._generate_content_with_fallback(
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
@@ -169,8 +203,7 @@ class GeminiTutorService:
             f"Gere exatamente 3 mini-desafios personalizados."
         )
         try:
-            response = self._client.models.generate_content(
-                model=self.settings.gemini_model,
+            response = self._generate_content_with_fallback(
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     system_instruction=MISSION_SYSTEM_INSTRUCTION,
