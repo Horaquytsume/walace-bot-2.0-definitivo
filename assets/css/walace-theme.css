@@ -352,3 +352,28 @@ img.mv[src=""] {
   outline: 3px solid #38bdf8 !important;
   outline-offset: 2px !important;
 }
+
+/* === PROTECAO CONTRA OVERLAY ESCURO/BORRADO VAZIO === */
+#entrada:empty,
+#entrada:not(:has(.entrada-card)),
+#entrada[hidden],
+#entrada[aria-hidden="true"],
+#calm:empty,
+#calm[hidden],
+#calm[aria-hidden="true"] {
+  display: none !important;
+  pointer-events: none !important;
+  backdrop-filter: none !important;
+  background: transparent !important;
+}
+@media (max-width: 768px) {
+  #entrada {
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+    padding: 16px 12px !important;
+  }
+  #entrada .entrada-card {
+    margin: auto 0 !important;
+    max-height: none !important;
+  }
+}
