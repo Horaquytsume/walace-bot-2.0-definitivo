@@ -53,9 +53,9 @@ async function fetchWithTimeout(url, options, timeoutMs = 18000) {
 
 async function callGemini(env, systemPrompt, userPrompt, history = []) {
   if (!env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY nao configurada");
-  const primary = (env.GEMINI_MODEL || "gemini-3.8-flash").trim();
+  const primary = (env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
   const models = Array.from(
-    new Set(["gemini-3.8-flash", primary, "gemini-2.5-flash", "gemini-2.5-flash-lite"])
+    new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash", primary, "gemini-2.5-flash"])
   );
 
   const contents = [];
