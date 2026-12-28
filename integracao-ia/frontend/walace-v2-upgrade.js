@@ -1839,3 +1839,215 @@
   setTimeout(mountButton, 800);
   setTimeout(mountButton, 2000);
 })();
+/* === WALACE BOT 2.0 - INTEGRACAO VOCABULARIO 30K NO PLANO DE ESTUDO E LICOES === */
+(function () {
+  if (window.__walaceVocabPlanBridgeLoaded) return;
+  window.__walaceVocabPlanBridgeLoaded = true;
+
+  var VOCAB_URL = 'assets/vocab-30k.txt';
+  var FALLBACK_CHAT_URL = 'https:' + '//walace-bot-2-0-definitivo.walace-baieta2017.workers.dev/api/chat';
+  var planWords = null;
+  var planLoading = false;
+
+  var LEVEL_MAP = {
+    iniciante: { label: 'Iniciante (A1 · 1–1.000)', band: 'A1', min: 0, max: 1000 },
+    basico: { label: 'Básico (A2 · 1.001–2.500)', band: 'A2', min: 1000, max: 2500 },
+    intermediario: { label: 'Intermediário (B1/B2 · 2.501–10.000)', band: 'B1', min: 2500, max: 10000 },
+    avancado: { label: 'Avançado (C1/C2 · 10.001–30.000)', band: 'C1', min: 10000, max: 30000 }
+  };
+
+  function norm(txt) {
+    return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function detectLevelKey(text) {
+    var t = norm(text);
+    if (t.indexOf('avancad') !== -1 || t.indexOf('c1') !== -1 || t.indexOf('c2') !== -1) return 'avancado';
+    if (t.indexOf('intermediar') !== -1 || t.indexOf('b1') !== -1 || t.indexOf('b2') !== -1) return 'intermediario';
+    if (t.indexOf('basic') !== -1 || t.indexOf('a2') !== -1) return 'basico';
+    return 'iniciante';
+  }
+  function speakWord(w) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(w);
+      u.lang = 'en-US';
+      u.rate = 0.88;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+  function getChatEndpoint() {
+    try {
+      var ep = window.WalaceAI && window.WalaceAI.getConfig && window.WalaceAI.getConfig().endpoint;
+      if (ep) return ep.replace(/\/api\/fala\/?$/i, '/api/chat');
+    } catch (_) {}
+    return FALLBACK_CHAT_URL;
+  }
+  function askWordAI(word, levelKey, outEl) {
+    outEl.textContent = 'Consultando IA...';
+    outEl.style.display = 'block';
+    fetch(getChatEndpoint(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mensagem: 'Traduza "' + word + '" para portugues e crie 1 exemplo curto adequado ao nivel ' + levelKey + '.',
+        nivel_usuario: levelKey === 'basico' ? 'iniciante' : levelKey
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var pt = (d && (d.fala_pt || d.resposta)) || 'Sem resposta no momento.';
+        var en = (d && d.frase_en) ? ('\nExemplo: ' + d.frase_en) : '';
+        outEl.textContent = pt + en;
+      })
+      .catch(function () { outEl.textContent = 'Nao foi possivel consultar a IA agora.'; });
+  }
+  function pickWordsFor(levelKey, seedText, count) {
+    if (!planWords || !planWords.length) return [];
+    var cfg = LEVEL_MAP[levelKey] || LEVEL_MAP.iniciante;
+    var start = Math.min(cfg.min, planWords.length - 1);
+    var end = Math.min(cfg.max, planWords.length);
+    var span = Math.max(1, end - start);
+    var hash = 0;
+    var s = String(seedText || levelKey);
+    for (var i = 0; i < s.length; i++) hash = ((hash * 31) + s.charCodeAt(i)) >>> 0;
+    var picked = [];
+    var used = {};
+    var step = Math.max(1, Math.floor(span / (count + 3)));
+    for (var k = 0; k < count * 3 && picked.length < count; k++) {
+      var idx = start + ((hash + k * step) % span);
+      var w = planWords[idx];
+      if (w && w.length >= 3 && !used[w]) {
+        used[w] = true;
+        picked.push({ w: w, rank: idx + 1 });
+      }
+    }
+    return picked;
+  }
+  function openVocabAtBand(bandId) {
+    if (window.WalaceVocab30K && typeof window.WalaceVocab30K.open === 'function') {
+      window.WalaceVocab30K.open();
+      setTimeout(function () {
+        var btns = document.querySelectorAll('#v30kBands .v30k-band');
+        for (var i = 0; i < btns.length; i++) {
+          if ((btns[i].textContent || '').indexOf(bandId) === 0) {
+            btns[i].click();
+            break;
+          }
+        }
+      }, 120);
+    }
+  }
+  function ensurePlanStyles() {
+    if (document.getElementById('walace-vocab-plan-style')) return;
+    var st = document.createElement('style');
+    st.id = 'walace-vocab-plan-style';
+    st.textContent = [
+      '.v30k-plan-box { margin: 14px 0; padding: 14px; border-radius: 14px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.35); color: #f8fafc; }',
+      '.v30k-plan-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }',
+      '.v30k-plan-title { font-size: 0.98rem; font-weight: 800; color: #e0f2fe; margin: 0; }',
+      '.v30k-plan-more { min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid #38bdf8; background: #0369a1; color: #ffffff; font-weight: 700; font-size: 0.85rem; cursor: pointer; }',
+      '.v30k-plan-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }',
+      '.v30k-plan-item { background: #1e293b; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }',
+      '.v30k-plan-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }',
+      '.v30k-plan-w { font-weight: 800; color: #ffffff; font-size: 0.95rem; }',
+      '.v30k-plan-r { font-size: 0.72rem; color: #7dd3fc; font-weight: 700; }',
+      '.v30k-plan-btns { display: flex; gap: 6px; }',
+      '.v30k-plan-btn { min-width: 44px; min-height: 44px; flex: 1; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.3); background: #0f172a; color: #e2e8f0; font-size: 0.82rem; font-weight: 700; cursor: pointer; }',
+      '.v30k-plan-out { display: none; font-size: 0.8rem; color: #bae6fd; background: rgba(3, 105, 161, 0.22); padding: 6px 8px; border-radius: 8px; white-space: pre-line; }'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  function buildVocabBox(levelKey, titleText, seedText, count) {
+    ensurePlanStyles();
+    var cfg = LEVEL_MAP[levelKey] || LEVEL_MAP.iniciante;
+    var box = document.createElement('section');
+    box.className = 'v30k-plan-box';
+    box.setAttribute('data-v30k-box', '1');
+    box.setAttribute('aria-label', titleText);
+    var items = pickWordsFor(levelKey, seedText, count);
+    box.innerHTML =
+      '<div class="v30k-plan-head">' +
+        '<h3 class="v30k-plan-title">📚 ' + titleText + ' — ' + cfg.label + '</h3>' +
+        '<button type="button" class="v30k-plan-more">Explorar nível ' + cfg.band + ' (30K) →</button>' +
+      '</div>' +
+      '<div class="v30k-plan-chips"></div>';
+    box.querySelector('.v30k-plan-more').addEventListener('click', function () { openVocabAtBand(cfg.band); });
+    var grid = box.querySelector('.v30k-plan-chips');
+    items.forEach(function (it) {
+      var card = document.createElement('div');
+      card.className = 'v30k-plan-item';
+      card.innerHTML =
+        '<div class="v30k-plan-row"><span class="v30k-plan-w">' + it.w + '</span><span class="v30k-plan-r">#' + it.rank + '</span></div>' +
+        '<div class="v30k-plan-btns">' +
+          '<button type="button" class="v30k-plan-btn v-spk" aria-label="Ouvir ' + it.w + '">🔊</button>' +
+          '<button type="button" class="v30k-plan-btn v-ai" aria-label="Traduzir ' + it.w + '">🤖 IA</button>' +
+        '</div>' +
+        '<div class="v30k-plan-out" role="status" aria-live="polite"></div>';
+      card.querySelector('.v-spk').addEventListener('click', function () { speakWord(it.w); });
+      var out = card.querySelector('.v30k-plan-out');
+      card.querySelector('.v-ai').addEventListener('click', function () { askWordAI(it.w, levelKey, out); });
+      grid.appendChild(card);
+    });
+    return box;
+  }
+  function injectIntoStudyContent() {
+    if (!planWords) return;
+    var view = document.getElementById('view');
+    if (!view) return;
+    if (view.querySelector('.embedded-game-wrap')) return;
+    var headings = view.querySelectorAll('h2, h3');
+    var injectedAnyTrack = false;
+    for (var i = 0; i < headings.length; i++) {
+      var h = headings[i];
+      if (h.getAttribute('data-v30k-done') === '1') { injectedAnyTrack = true; continue; }
+      var txt = norm(h.textContent);
+      if (txt.indexOf('licoes') !== -1 && (txt.indexOf('iniciante') !== -1 || txt.indexOf('basico') !== -1 || txt.indexOf('intermediario') !== -1 || txt.indexOf('avancado') !== -1)) {
+        var lvl = detectLevelKey(txt);
+        h.setAttribute('data-v30k-done', '1');
+        var box = buildVocabBox(lvl, 'Vocabulário do Plano', lvl + '-' + new Date().toDateString(), 6);
+        h.parentNode.insertBefore(box, h.nextSibling);
+        injectedAnyTrack = true;
+      }
+    }
+    if (!injectedAnyTrack && !view.querySelector('[data-v30k-box="1"]')) {
+      var fullText = (view.textContent || '').trim();
+      if (fullText.length > 40) {
+        var activeTitleEl = view.querySelector('h2, h3, .lesson-title, .ficha-title');
+        var titleStr = activeTitleEl ? activeTitleEl.textContent.trim() : 'Vocabulário 30K desta Etapa';
+        var detectedLvl = detectLevelKey(titleStr + ' ' + fullText.slice(0, 300));
+        var lessonBox = buildVocabBox(detectedLvl, 'Vocabulário 30K desta Lição', titleStr, 8);
+        view.appendChild(lessonBox);
+      }
+    }
+  }
+  function loadPlanVocab() {
+    if (planWords) { injectIntoStudyContent(); return; }
+    if (planLoading) return;
+    planLoading = true;
+    fetch(VOCAB_URL)
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (txt) {
+        planLoading = false;
+        if (!txt) return;
+        planWords = txt.split(/\r?\n/).map(function (w) { return w.trim(); }).filter(Boolean);
+        injectIntoStudyContent();
+      })
+      .catch(function () { planLoading = false; });
+  }
+  function boot() {
+    loadPlanVocab();
+    var view = document.getElementById('view');
+    if (view && typeof MutationObserver !== 'undefined') {
+      var timer = null;
+      var obs = new MutationObserver(function () {
+        clearTimeout(timer);
+        timer = setTimeout(injectIntoStudyContent, 180);
+      });
+      obs.observe(view, { childList: true, subtree: true });
+    }
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); }
+  else { boot(); }
+  setTimeout(boot, 1000);
+})();
