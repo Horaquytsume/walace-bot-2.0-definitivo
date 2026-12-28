@@ -9,7 +9,7 @@ export class VoiceController {
     this.isListening = false;
     this.recognition = null;
     this.currentAudio = null;
-    this.audioCache = new Map();
+    this.audioCache = new Map(); this._lastInterim = ""; this._sentFinal = false;
     this._initRecognition();
   }
 
@@ -25,10 +25,10 @@ export class VoiceController {
     rec.lang = CONFIG.RECOGNITION_LANG;
     rec.interimResults = true;
     rec.continuous = false;
-    rec.maxAlternatives = 1;
+    rec.maxAlternatives = 3;
 
     rec.onstart = () => {
-      this.isListening = true;
+      this.isListening = true; this._lastInterim = ""; this._sentFinal = false;
       this.onStatus("listening");
     };
     rec.onresult = (event) => {
@@ -39,15 +39,15 @@ export class VoiceController {
         if (event.results[i].isFinal) finalText += transcript;
         else interim += transcript;
       }
-      if (interim) this.onInterim(interim.trim());
-      if (finalText) this.onFinal(finalText.trim());
+      if (interim) { this._lastInterim = interim.trim(); this.onInterim(this._lastInterim); }
+      if (finalText) { this._sentFinal = true; this.onFinal(finalText.trim()); }
     };
     rec.onerror = (event) => {
       this.isListening = false;
       this.onStatus("idle");
-      this.onError(event.error || "speech_error");
+      const code = (event && event.error) || "speech_error"; const msg = (code === "not-allowed" || code === "service-not-allowed") ? "Permita o acesso ao microfone no navegador" : code === "no-speech" ? "Não consegui ouvir — fale um pouco mais perto e tente de novo" : code === "audio-capture" ? "Microfone indisponível ou usado por outro app" : code === "network" ? "Falha de rede no reconhecimento de voz" : code; this.onError(msg);
     };
-    rec.onend = () => {
+    rec.onend = () => { if (!this._sentFinal && this._lastInterim) { const fallback = this._lastInterim; this._sentFinal = true; this.onFinal(fallback); } this._lastInterim = "";
       this.isListening = false;
       this.onStatus("idle");
     };
