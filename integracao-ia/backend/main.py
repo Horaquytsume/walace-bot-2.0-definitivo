@@ -279,7 +279,7 @@ async def _synthesize_male_pt_b64(text: str) -> str:
     
 
 async def _post_gemini(api_key: str, payload: dict) -> dict:
-    models_to_try = list(dict.fromkeys(["gemini-3.5-flash-lite", "gemini-3.8-flash", GEMINI_MODEL, "gemini-2.5-flash"]))
+    models_to_try = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"]))
     timeout = httpx.Timeout(25.0, connect=5.0)
     headers = {"x-goog-api-key": api_key}
     last_response = None
@@ -409,7 +409,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type"],
 )
 
@@ -544,7 +544,8 @@ class TtsRequest(BaseModel):
 
 
 @app.post("/api/tts")
-async def tts(request: TtsRequest):
+async def tts(request: TtsRequest, http_request: Request):
+    _check_rate_limit(http_request)
     if request.idioma == "pt":
         allowed = ALLOWED_VOICES_PT
         default_voice = os.getenv("WALACE_VOICE_PT", "pt-BR-AntonioNeural")
@@ -556,14 +557,15 @@ async def tts(request: TtsRequest):
     return {"audio_b64": audio_b64, "mime": "audio/mpeg", "voz": voice}
 
 
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host=os.getenv("HOST", "0.0.0.0"), port=int(os.getenv("PORT", "8000")), log_level="warning")
-
 try:
     from app.main import tutor_router, init_tutor_db
     init_tutor_db()
     app.include_router(tutor_router)
 except Exception as _tutor_err:
     print(f"[warn] tutor_router não carregado: {_tutor_err}")
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host=os.getenv("HOST", "0.0.0.0"), port=int(os.getenv("PORT", "8000")), log_level="warning")
     
