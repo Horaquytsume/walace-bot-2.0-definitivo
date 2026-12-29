@@ -134,18 +134,22 @@
     s.textContent = [
       '*, *::before, *::after { box-sizing: border-box; }',
       'html, body { max-width: 100% !important; overflow-x: clip !important; }',
-      'body { padding-bottom: 112px !important; }',
+      'body { padding-top: 72px !important; padding-bottom: 112px !important; }',
       'header.topbar, nav.tabs, main { width: min(100% - 24px, 1200px) !important; max-width: 1200px !important; margin-left: auto !important; margin-right: auto !important; }',
       '#view, #view > *, .card, .panel, .wlab-card, .wlab-vocab-card, .wlab-plan-vocab { max-width: 100% !important; min-width: 0 !important; }',
       '.wlab-plan-vocab, .wlab-vocab-card { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; overflow-wrap: anywhere; }',
       '#walace-fab-group { bottom: 84px !important; right: 14px !important; z-index: 9991 !important; max-width: calc(100vw - 28px) !important; flex-wrap: wrap !important; justify-content: flex-end !important; }',
       '@media (max-width: 720px) { header.topbar, nav.tabs, main { width: calc(100% - 16px) !important; } #walace-fab-group { bottom: 82px !important; right: 10px !important; } }',
-      'header.topbar { transition: transform 0.24s ease, opacity 0.24s ease, padding 0.24s ease; transform-origin: top center; }',
-      'body.wux-scrolled header.topbar { transform: scale(0.95); opacity: 0.72; }',
-      '#wuxStickyBar { position:fixed; top:0; left:0; right:0; width:100%; z-index:9992; height:56px; padding:0 14px; background:rgba(15,23,42,0.96); backdrop-filter:blur(12px); border-bottom:1px solid rgba(56,189,248,0.35); display:flex; align-items:center; justify-content:space-between; gap:10px; transform:translateY(-110%); transition:transform 0.26s cubic-bezier(.22,1,.36,1); box-shadow:0 6px 20px rgba(2,6,23,0.45); }',
-      'body.wux-scrolled #wuxStickyBar { transform:translateY(0); }',
-      '#wuxStickyTitle { flex:1; min-width:0; font-size:0.96rem; font-weight:800; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; justify-content:center; gap:8px; }',
-      '#wuxStickyBadge { font-size:0.75rem; font-weight:700; padding:4px 10px; border-radius:999px; background:#0369a1; color:#ffffff; flex-shrink:0; }',
+      'header.topbar img.topbar-bg { display: none !important; }',
+      'header.topbar { min-height: 48px !important; padding: 8px 14px !important; background: rgba(15, 23, 42, 0.92) !important; border: 1px solid rgba(56, 189, 248, 0.28) !important; border-radius: 16px !important; margin-bottom: 10px !important; transition: transform 0.24s ease, opacity 0.24s ease, padding 0.24s ease; transform-origin: top center; }',
+      'body.wux-scrolled header.topbar { transform: scale(0.96); opacity: 0.8; }',
+      '#wuxStickyBar { position:fixed; top:0; left:0; right:0; width:100%; z-index:9992; height:64px; padding:0 12px; background:#071226; border-bottom:1.5px solid rgba(56,189,248,0.45); display:flex; align-items:center; justify-content:space-between; gap:8px; overflow:hidden; transition:height 0.24s ease, box-shadow 0.24s ease; box-shadow:0 6px 22px rgba(2,6,23,0.55); }',
+      'body.wux-scrolled #wuxStickyBar { height:54px; box-shadow:0 8px 26px rgba(2,6,23,0.7); }',
+      '#wuxStickyBar .wux-sticky-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:0; pointer-events:none; }',
+      '#wuxStickyBar::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(90deg, rgba(7,18,38,0.72) 0%, rgba(7,18,38,0.12) 22%, rgba(7,18,38,0.12) 78%, rgba(7,18,38,0.78) 100%); }',
+      '#wuxStickyBar > *:not(.wux-sticky-bg) { position:relative; z-index:2; }',
+      '#wuxStickyTitle { flex:1; min-width:0; display:flex; align-items:center; justify-content:flex-end; gap:8px; }',
+      '#wuxStickyBadge { font-size:0.76rem; font-weight:800; padding:5px 11px; border-radius:999px; background:rgba(3,105,161,0.92); color:#ffffff; border:1px solid rgba(125,211,252,0.65); flex-shrink:0; box-shadow:0 2px 10px rgba(2,6,23,0.5); }',
       '.wux-icon-btn { min-width:44px; min-height:44px; width:44px; height:44px; flex-shrink:0; padding:0; border-radius:12px; border:1px solid rgba(56,189,248,0.4); background:#1e293b; color:#f8fafc; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:transform 0.16s ease, background 0.2s ease; }',
       '.wux-icon-btn:hover { background:#0369a1; }',
       '.wux-icon-btn:active { transform:scale(0.92); }',
@@ -201,8 +205,9 @@
     bar.id = 'wuxStickyBar';
     bar.setAttribute('aria-label', 'Barra superior compacta');
     bar.innerHTML =
+      '<img class="wux-sticky-bg" src="assets/img/d19db64a2d043b.webp" alt="" aria-hidden="true">' +
       '<button type="button" class="wux-icon-btn" id="wuxMenuBtn" aria-label="Abrir menu lateral">' + SVG_MENU + '</button>' +
-      '<div id="wuxStickyTitle"><span>🤖 Walace Bot 2.0</span><span id="wuxStickyBadge">' + getCurrentTabLabel() + '</span></div>' +
+      '<div id="wuxStickyTitle"><span id="wuxStickyBadge">' + getCurrentTabLabel() + '</span></div>' +
       '<button type="button" class="wux-icon-btn" id="wuxTopSearchBtn" aria-label="Buscar">' + SVG_SEARCH + '</button>';
     document.body.appendChild(bar);
     document.getElementById('wuxMenuBtn').addEventListener('click', toggleDrawer);
