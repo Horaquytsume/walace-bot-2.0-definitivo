@@ -1,5 +1,5 @@
 from __future__ import annotations
-
+from contextlib import contextmanager
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -11,10 +11,17 @@ class SQLiteMemoryStore:
     def __init__(self, db_path: str | Path) -> None:
         self.db_path = str(db_path)
 
-    def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path, check_same_thread=False)
+    @contextmanager
+    def _connect(self):
+        conn = sqlite3.connect(self.db_path, timeout=10.0, check_same_thread=False)
         conn.row_factory = sqlite3.Row
-        return conn
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA busy_timeout=5000;")
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def init_db(self) -> None:
         with self._connect() as conn:
