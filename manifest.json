@@ -9,5 +9,5 @@
   "background_color": "#0b1220",
   "theme_color": "#0ea5e9",
   "lang": "pt-BR",
-  "categories": ["education", "books"]
+  "categories": ["education", "books"], "icons": [{ "src": "assets/img/b8aca717a4cffb.webp", "sizes": "512x512", "type": "image/webp", "purpose": "any" }]
 }
