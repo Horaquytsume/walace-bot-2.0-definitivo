@@ -20,7 +20,7 @@ if (window.WalaceAI) { window.WalaceAI.configure({ enabled: true, endpoint: "htt
     if (!document.querySelector('script[src="' + src + '"]')) {
       var script = document.createElement("script");
       script.src = src;
-      script.defer = true;
+      script.async = false;
       target.appendChild(script);
     }
   }
@@ -32,7 +32,7 @@ if (window.WalaceAI) { window.WalaceAI.configure({ enabled: true, endpoint: "htt
   }
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("./sw.js").catch(function () {});
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
     });
   }
 })();
