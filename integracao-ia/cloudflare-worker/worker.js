@@ -56,13 +56,13 @@ async function callGemini(env, systemPrompt, userPrompt, history = []) {
   if (!env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY nao configurada");
   const primary = (env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
   const models = Array.from(
-    new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash", primary, "gemini-2.5-flash"])
+    new Set([primary, "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"])
   );
 
   const contents = [];
   if (Array.isArray(history)) {
     for (const item of history.slice(-8)) {
-      const role = item.role === "assistant" || item.role === "model" ? "model" : "user";
+      const role = item.role === "assistant" || item.role === "model" || item.role === "bot" ? "model" : "user";
       const text = String(item.content || item.text || item.mensagem || "").trim();
       if (text) contents.push({ role, parts: [{ text }] });
     }
@@ -71,13 +71,13 @@ async function callGemini(env, systemPrompt, userPrompt, history = []) {
 
   let lastErr = "Erro desconhecido no Gemini";
   for (const model of models) {
-    const url = GEMINI_HOST + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY);
+    const url = GEMINI_HOST + encodeURIComponent(model) + ":generateContent";
     try {
       const res = await fetchWithTimeout(
         url,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents,
@@ -119,7 +119,7 @@ async function callGroq(env, systemPrompt, userPrompt, history = []) {
   const messages = [{ role: "system", content: systemPrompt }];
   if (Array.isArray(history)) {
     for (const item of history.slice(-8)) {
-      const role = item.role === "assistant" || item.role === "model" ? "assistant" : "user";
+      const role = item.role === "assistant" || item.role === "model" || item.role === "bot" ? "assistant" : "user";
       const content = String(item.content || item.text || item.mensagem || "").trim();
       if (content) messages.push({ role, content });
     }
@@ -183,7 +183,7 @@ async function callAIWithFallback(env, systemPrompt, userPrompt, history = []) {
   throw new Error(errors.length ? errors.join(" | ") : "Defina GEMINI_API_KEY e/ou GROQ_API_KEY.");
 }
 
-const CHAT_SYSTEM_PROMPT = "Voce e o Walace Bot 2.0, um tutor de ingles amigavel e direto para brasileiros. Responda SEMPRE em JSON valido com as chaves: fala_pt (explicacao curta em portugues), frase_en (frase em ingles para praticar), pose (happy, thinking, celebrate ou wave), nivel_detectado (iniciante, intermediario ou avancado).";
+const CHAT_SYSTEM_PROMPT = "Voce e o Walace Bot 2.0, um tutor de ingles amigavel e direto para brasileiros. Responda SEMPRE em JSON valido com as chaves: fala_pt (explicacao curta em portugues), frase_en (frase em ingles para praticar), pose (idle, happy, think, oops ou wave), nivel_detectado (iniciante, intermediario ou avancado).";
 
 const TUTOR_SYSTEM_PROMPT = "Voce e o Tutor Fonetico IA do Walace Bot 2.0 para brasileiros. Responda SEMPRE em JSON valido com as chaves: reply_en, reply_pt, correction, phonetic_tip, portungles_alert, formal_vs_native (objeto com formal e native), detected_cefr (A1, A2, B1 ou B2), recommended_rate (numero entre 0.75 e 1.0), new_flashcard (objeto com front, back, tip).";
 
@@ -278,7 +278,7 @@ async function patchDiscordFollowup(appId, token, content) {
   const url = DISCORD_API + "/webhooks/" + encodeURIComponent(appId) + "/" + encodeURIComponent(token) + "/messages/@original";
   await fetch(url, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
     body: JSON.stringify({ content: String(content || "Sem resposta.").slice(0, 1950) }),
   });
 }
@@ -384,7 +384,7 @@ export default {
           provider_configured: Boolean(env.GEMINI_API_KEY || env.GROQ_API_KEY),
           gemini_configured: Boolean(env.GEMINI_API_KEY),
           groq_configured: Boolean(env.GROQ_API_KEY),
-          gemini_model: env.GEMINI_MODEL || "gemini-3.8-flash",
+          gemini_model: env.GEMINI_MODEL || "gemini-3.5-flash-lite",
           groq_model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
           discord_configured: Boolean(env.DISCORD_PUBLIC_KEY),
         });
@@ -431,7 +431,7 @@ export default {
       }
       return jsonResponse({ error: "Rota nao encontrada", path }, 404);
     } catch (err) {
-      return jsonResponse({ error: "Falha temporaria ao consultar a IA.", detail: String((err && err.message) || err).slice(0, 240) }, 502);
+      return jsonResponse({ error: "Falha temporaria ao consultar a IA." }, 502);
     }
   },
 };
