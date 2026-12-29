@@ -189,7 +189,7 @@ const TUTOR_SYSTEM_PROMPT = "Voce e o Tutor Fonetico IA do Walace Bot 2.0 para b
 
 async function handleChat(request, env) {
   const body = await request.json().catch(() => ({}));
-  const mensagem = String(body.mensagem || body.message || body.prompt || "").trim();
+  const mensagem = String(body.mensagem || body.message || body.prompt || (body.acao || body.palavra ? "Acao: " + (body.acao || "falar") + " | Palavra: " + (body.palavra || "") + " | Contexto: " + (body.contexto || "") : "")).trim().slice(0, 800);
   if (!mensagem) return jsonResponse({ error: "Mensagem vazia." }, 400);
   const nivel = String(body.nivel_usuario || body.level || "").trim();
   const contexto = String(body.contexto_licao || "").trim();
@@ -203,7 +203,7 @@ async function handleChat(request, env) {
     fala_pt,
     resposta: fala_pt,
     frase_en: (parsed && (parsed.frase_en || parsed.reply_en)) || "",
-    pose: (parsed && parsed.pose) || "happy",
+    pose: (function (p) { const ok = ["idle", "happy", "think", "oops", "wave"]; const map = { thinking: "think", celebrate: "happy" }; const v = String(p || "happy").toLowerCase().trim(); return ok.indexOf(v) !== -1 ? v : (map[v] || "happy"); })(parsed && parsed.pose), audio_key: "", tem_audio_offline: false,
     nivel_detectado: (parsed && parsed.nivel_detectado) || nivel || "iniciante",
     licao_indice: null,
     licao_titulo: "",
@@ -223,13 +223,13 @@ async function handleTutorChat(request, env) {
   return jsonResponse({
     reply_en: parsed.reply_en || ai.text,
     reply_pt: parsed.reply_pt || "",
-    correction: parsed.correction || "",
-    phonetic_tip: parsed.phonetic_tip || "",
-    portungles_alert: parsed.portungles_alert || "",
+    corrected_sentence: parsed.corrected_sentence || parsed.correction || "", correction: parsed.correction || "", pronunciation_score: Math.max(0, Math.min(100, Number(parsed.pronunciation_score) || 85)),
+    phonetic_feedback_pt: parsed.phonetic_feedback_pt || parsed.phonetic_tip || "", phonetic_tip: parsed.phonetic_tip || "", errors: Array.isArray(parsed.errors) ? parsed.errors : [], student_level: parsed.student_level || parsed.detected_cefr || level || "A1", recurring_errors: [], history_count: history.length + 1,
+    formal_version_en: parsed.formal_version_en || (parsed.formal_vs_native && parsed.formal_vs_native.formal) || "", native_version_en: parsed.native_version_en || (parsed.formal_vs_native && parsed.formal_vs_native.native) || "", portuglish_alert: parsed.portuglish_alert || parsed.portungles_alert || "", portungles_alert: parsed.portungles_alert || "",
     formal_vs_native: parsed.formal_vs_native || { formal: "", native: "" },
-    detected_cefr: parsed.detected_cefr || level || "A1",
-    recommended_rate: Number(parsed.recommended_rate) || 0.9,
-    new_flashcard: parsed.new_flashcard || null,
+    cefr_level: parsed.cefr_level || parsed.detected_cefr || level || "A1", detected_cefr: parsed.detected_cefr || level || "A1", detected_topic: parsed.detected_topic || "",
+    recommended_rate: Math.max(0.75, Math.min(1.0, Number(parsed.recommended_rate) || 0.9)),
+    suggested_flashcard: parsed.suggested_flashcard || (parsed.new_flashcard ? { en: parsed.new_flashcard.en || parsed.new_flashcard.front || "", pt: parsed.new_flashcard.pt || parsed.new_flashcard.back || "", ipa: parsed.new_flashcard.ipa || "", tip_pt: parsed.new_flashcard.tip_pt || parsed.new_flashcard.tip || "" } : null), new_flashcard: parsed.new_flashcard || null,
     provider: ai.provider,
     model: ai.model,
     fallback_used: Boolean(ai.fallback_used),
@@ -354,10 +354,10 @@ async function handleDiscordInteraction(request, env, ctx) {
 }
 
 async function handleDiscordRegister(request, env) {
-  if (!env.DISCORD_APP_ID || !env.DISCORD_BOT_TOKEN || !env.DISCORD_PUBLIC_KEY) {
-    return jsonResponse({ error: "Configure DISCORD_APP_ID, DISCORD_BOT_TOKEN e DISCORD_PUBLIC_KEY nos Segredos do Worker." }, 400);
+  if (!env.DISCORD_APP_ID || !env.DISCORD_BOT_TOKEN || !env.DISCORD_REGISTER_SECRET) {
+    return jsonResponse({ error: "Configure DISCORD_APP_ID, DISCORD_BOT_TOKEN e DISCORD_REGISTER_SECRET nos Segredos do Worker." }, 503);
   }
-  if ((request.headers.get("Authorization") || "") !== "Bearer " + env.DISCORD_PUBLIC_KEY) {
+  if ((request.headers.get("Authorization") || "") !== "Bearer " + env.DISCORD_REGISTER_SECRET) {
     return jsonResponse({ error: "Autorizacao invalida." }, 401);
   }
   const url = DISCORD_API + "/applications/" + encodeURIComponent(env.DISCORD_APP_ID) + "/commands";
