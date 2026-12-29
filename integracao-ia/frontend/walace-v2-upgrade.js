@@ -3,8 +3,8 @@
 
   const NEURO_KEY = "walace_neuro_focus_v1";
   const ENTRADA_SESSION_KEY = "walace_entrada_done_v1";
-  const BANNER_SRC = "assets/img/topbar-walace-2-0.png";
-  const BANNER_FALLBACK_SRC = "assets/img/topbar-walace-2-0.webp";
+  const BANNER_SRC = "assets/img/d19db64a2d043b.webp";
+  const BANNER_FALLBACK_SRC = "assets/img/d19db64a2d043b.webp";
   const MUSIC_TRACKS = [
     { title: "Aprendendo o ABC", src: "assets/catch_the_rhythm_high.mp3" },
     { title: "Os Três Porquinhos", src: "assets/home_built_of_bricks.mp3" }
@@ -59,7 +59,7 @@
       localStorage.setItem(NEURO_KEY, enabled ? "1" : "0");
     } catch (_) {}
     document.body.classList.toggle("walace-neuro-focus", enabled);
-    document.body.dataset.motion = enabled ? "none" : "auto";
+    document.body.dataset.motion = enabled ? "none" : "full";
     if (enabled) {
       if (window.WalaceMusicPlayer && typeof window.WalaceMusicPlayer.pause === "function") {
         window.WalaceMusicPlayer.pause();
@@ -1374,8 +1374,8 @@
       '}',
       '@media (max-width: 768px) {',
       '  iframe.embedded-game-frame.wg-stop-mode {',
-      '    min-height: 680px;',
-      '    height: 80vh;',
+      '    min-height: 480px;',
+      '    height: calc(100dvh - 180px); max-height: 760px;',
       '  }',
       '}'
     ].join('\n');
@@ -1662,7 +1662,7 @@
       '#walaceVocab30kOpenBtn { min-height:44px; padding:10px 16px; border-radius:12px; border:1px solid rgba(56,189,248,0.45); background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#e0f2fe; font-weight:700; font-size:0.95rem; cursor:pointer; display:inline-flex; align-items:center; gap:8px; margin:6px 4px; }',
       '#walaceVocab30kModal { position:fixed; inset:0; z-index:9999; background:rgba(2,6,23,0.82); display:none; align-items:center; justify-content:center; padding:12px; }',
       '#walaceVocab30kModal.open { display:flex; }',
-      '.v30k-box { width:min(96vw,880px); max-height:90vh; background:#0f172a; color:#f8fafc; border:1px solid rgba(56,189,248,0.35); border-radius:18px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,0.6); }',
+      '.v30k-box { width:min(96vw,880px); max-height:90dvh; background:#0f172a; color:#f8fafc; border:1px solid rgba(56,189,248,0.35); border-radius:18px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,0.6); }',
       '.v30k-head { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid rgba(148,163,184,0.2); gap:10px; }',
       '.v30k-head h2 { margin:0; font-size:1.1rem; }',
       '.v30k-close { min-width:44px; min-height:44px; border-radius:10px; border:1px solid rgba(148,163,184,0.35); background:#1e293b; color:#fff; font-size:1.25rem; cursor:pointer; }',
@@ -2036,7 +2036,7 @@
       })
       .catch(function () { planLoading = false; });
   }
-  function boot() {
+  var __planBooted = false; function boot() { if (__planBooted) return; __planBooted = true;
     loadPlanVocab();
     var view = document.getElementById('view');
     if (view && typeof MutationObserver !== 'undefined') {
