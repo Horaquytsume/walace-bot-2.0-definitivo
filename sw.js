@@ -1,10 +1,13 @@
-const CACHE_NAME = "walace-bot-v11-cache-v9";
+const CACHE_NAME = "walace-bot-v11-cache-v10";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./integracao-ia/frontend/walace-ai.js",
   "./integracao-ia/frontend/walace-ai.config.js",
+  "./assets/css/walace-theme.css",
+  "./integracao-ia/frontend/walace-v2-upgrade.js",
+  "./integracao-ia/frontend/walace-ux-gestures.js",
   "./integracao-ia/frontend/walace-chat.js",
   "./integracao-ia/frontend/walace-enhancements.js",
   "./integracao-ia/frontend/walace-3d-lipsync.js"
@@ -30,7 +33,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   const isAsset = url.pathname.indexOf("/assets/img/") !== -1 || url.pathname.indexOf("/assets/audio/") !== -1;
   if (isAsset) {
