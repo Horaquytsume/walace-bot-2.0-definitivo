@@ -386,3 +386,102 @@ button.wlab-btn-ghost.active,
   color: #ffffff !important;
   border-color: #38bdf8 !important;
 }
+/* === HIERARQUIA VISUAL WALACE BOT 2.0 (Tipografia, Elevacao e Prioridade de Acoes) === */
+/* 1. Escala tipografica e agrupamento de secoes */
+#view h2,
+section.card > h2 {
+  font-size: clamp(1.18rem, 2.2vw, 1.48rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+  line-height: 1.25 !important;
+  color: #f8fafc !important;
+  border-left: 4px solid #38bdf8 !important;
+  padding-left: 12px !important;
+  margin: 26px 0 12px !important;
+}
+#view h2:first-child,
+section.card > h2:first-child {
+  margin-top: 6px !important;
+}
+#view h3,
+.v30k-plan-title {
+  font-size: clamp(0.98rem, 1.5vw, 1.08rem) !important;
+  font-weight: 700 !important;
+  color: #bae6fd !important;
+  letter-spacing: 0.005em !important;
+  margin: 14px 0 8px !important;
+}
+#view p,
+.card p {
+  line-height: 1.55 !important;
+  color: #cbd5e1 !important;
+}
+
+/* 2. Camadas de superficie e profundidade (Card principal > Card interativo) */
+#panel.card,
+.v30k-plan-box,
+#walaceMusicPanel {
+  background: rgba(15, 23, 42, 0.9) !important;
+  border: 1px solid rgba(56, 189, 248, 0.24) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 14px 34px rgba(2, 6, 23, 0.45) !important;
+}
+.ficha,
+.v30k-plan-item,
+.v30k-card {
+  background: rgba(30, 41, 59, 0.92) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  border-radius: 14px !important;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+.ficha:hover,
+.v30k-plan-item:hover,
+.v30k-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  box-shadow: 0 12px 26px rgba(2, 6, 23, 0.42) !important;
+}
+
+/* 3. Prioridade visual de acoes (Primario > Secundario > Pills informativos) */
+.wlab-btn,
+.v30k-plan-more {
+  background: linear-gradient(135deg, #0369a1, #1d4ed8) !important;
+  color: #ffffff !important;
+  border: 1.5px solid #38bdf8 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.34) !important;
+  letter-spacing: 0.01em !important;
+}
+a.wlab-btn-ghost,
+#walaceVocab30kOpenBtn {
+  background: rgba(15, 23, 42, 0.84) !important;
+  color: #e0f2fe !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.42) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.28) !important;
+}
+.wlab-pill {
+  background: rgba(15, 23, 42, 0.62) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  color: #cbd5e1 !important;
+  font-size: 0.86rem !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+/* 4. Ritmo de espacamento entre blocos principais */
+#wlab-streak-bar {
+  gap: 10px !important;
+  padding: 16px !important;
+  margin-bottom: 16px !important;
+}
+.tabs {
+  margin-bottom: 14px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ficha:hover,
+  .v30k-plan-item:hover,
+  .v30k-card:hover {
+    transform: none !important;
+  }
+}
