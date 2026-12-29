@@ -2006,7 +2006,8 @@
         var lvl = detectLevelKey(txt);
         h.setAttribute('data-v30k-done', '1');
         var box = buildVocabBox(lvl, 'Vocabulário do Plano', lvl + '-' + new Date().toDateString(), 6);
-        h.parentNode.insertBefore(box, h.nextSibling);
+        var anchor = (h.parentNode && h.parentNode !== view && h.parentNode.parentNode) ? h.parentNode : h; 
+        anchor.parentNode.insertBefore(box, anchor.nextSibling);
         injectedAnyTrack = true;
       }
     }
