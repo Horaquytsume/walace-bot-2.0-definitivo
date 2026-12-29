@@ -1,36 +1,67 @@
-/* === WALACE BOT 2.0 - 10 MELHORIAS DE UX, GESTOS E NAVEGACAO MODERNA === */
+/* === WALACE BOT 2.0 - 10 MELHORIAS DE UX, GESTOS, LARGURAS E NAVEGACAO MODERNA === */
 (function () {
   if (window.__walaceUxGesturesLoaded) return;
   window.__walaceUxGesturesLoaded = true;
 
-  var TAB_IDS = ['tLes', 'tCard', 'tRev', 'tBak', 'tMus', 'tGame'];
+  var TAB_IDS = ['tLessons', 'tCards', 'tReview', 'tBackup', 'tMusic', 'tGame'];
   var TAB_META = {
-    tLes:  { icon: '📚', label: 'Lições',   shortcuts: [
-      { label: '🌱 Ir para Iniciante (A1)', act: function () { scrollToLevel('iniciante'); } },
-      { label: '🚀 Ir para Intermediário (B1)', act: function () { scrollToLevel('intermediario'); } },
-      { label: '📚 Abrir Vocabulário 30K', act: function () { if (window.WalaceVocab30K) window.WalaceVocab30K.open(); } }
-    ]},
-    tCard: { icon: '🗂️', label: 'Fichas',   shortcuts: [
-      { label: '🗂️ Abrir Fichas agora', act: function () { clickId('tCard'); } },
-      { label: '📚 Vocabulário 30K', act: function () { if (window.WalaceVocab30K) window.WalaceVocab30K.open(); } }
-    ]},
-    tRev:  { icon: '🧠', label: 'Revisão',  shortcuts: [
-      { label: '🧠 Iniciar Revisão', act: function () { clickId('tRev'); } },
-      { label: '🎯 Abrir Tutor Fonético', act: function () { openTutor(); } }
-    ]},
-    tBak:  { icon: '💾', label: 'Backup',   shortcuts: [
-      { label: '💾 Abrir Backup e Dados', act: function () { clickId('tBak'); } }
-    ]},
-    tMus:  { icon: '🎵', label: 'Músicas',  shortcuts: [
-      { label: '🎵 Abrir/Fechar Player', act: function () { clickId('tMus'); } },
-      { label: '⏯️ Tocar / Pausar', act: function () { clickId('walaceMusicPlay'); } },
-      { label: '⏭️ Próxima Música', act: function () { clickId('walaceMusicNext'); } }
-    ]},
-    tGame: { icon: '🎮', label: 'Jogos',    shortcuts: [
-      { label: '🐍 Jogar LingoGoat & Snake Pro', act: function () { clickId('tGame'); } },
-      { label: '✋ Jogar Stop! Batalha de Inglês', act: function () { if (window.WalaceGamesSwitcher) window.WalaceGamesSwitcher.openStop(); else clickId('tGame'); } }
-    ]}
+    tLessons: {
+      icon: '📚',
+      label: 'Lições',
+      shortcuts: [
+        { label: '🌱 Ir para Iniciante (A1)', act: function () { scrollToLevel('iniciante'); } },
+        { label: '📘 Ir para Básico (A2)', act: function () { scrollToLevel('basico'); } },
+        { label: '🚀 Ir para Intermediário (B1)', act: function () { scrollToLevel('intermediario'); } },
+        { label: '📚 Abrir Vocabulário 30K', act: function () { if (window.WalaceVocab30K) window.WalaceVocab30K.open(); } }
+      ]
+    },
+    tCards: {
+      icon: '🗂️',
+      label: 'Fichas',
+      shortcuts: [
+        { label: '🗂️ Abrir Fichas agora', act: function () { clickId('tCards'); } },
+        { label: '📚 Vocabulário 30K', act: function () { if (window.WalaceVocab30K) window.WalaceVocab30K.open(); } }
+      ]
+    },
+    tReview: {
+      icon: '🧠',
+      label: 'Revisão',
+      shortcuts: [
+        { label: '🧠 Iniciar Revisão', act: function () { clickId('tReview'); } },
+        { label: '🎯 Abrir Tutor Fonético', act: function () { openTutor(); } }
+      ]
+    },
+    tBackup: {
+      icon: '💾',
+      label: 'Backup',
+      shortcuts: [
+        { label: '💾 Abrir Backup e Dados', act: function () { clickId('tBackup'); } }
+      ]
+    },
+    tMusic: {
+      icon: '🎵',
+      label: 'Músicas',
+      shortcuts: [
+        { label: '🎵 Abrir/Fechar Player', act: function () { clickId('tMusic'); } },
+        { label: '⏯️ Tocar / Pausar', act: function () { clickId('walaceMusicPlay'); } },
+        { label: '⏭️ Próxima Música', act: function () { clickId('walaceMusicNext'); } }
+      ]
+    },
+    tGame: {
+      icon: '🎮',
+      label: 'Jogos',
+      shortcuts: [
+        { label: '🐍 Jogar LingoGoat & Snake Pro', act: function () { clickId('tGame'); } },
+        { label: '✋ Jogar Stop! Batalha de Inglês', act: function () { if (window.WalaceGamesSwitcher) window.WalaceGamesSwitcher.openStop(); else clickId('tGame'); } }
+      ]
+    }
   };
+
+  var SVG_MENU = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+  var SVG_SEARCH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>';
+  var SVG_CLOSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+  var SVG_PLUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+  var SVG_BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
 
   function clickId(id) {
     var el = document.getElementById(id);
@@ -38,14 +69,14 @@
   }
 
   function openTutor() {
-    var link = document.querySelector('a.wlab-btn-ghost[href*="tutor"]');
+    var link = document.querySelector('a.wlab-btn-ghost[href*="tutor"], a[href*="tutor"]');
     if (link) window.open(link.href, '_blank', 'noopener');
   }
 
   function scrollToLevel(key) {
-    clickId('tLes');
+    clickId('tLessons');
     setTimeout(function () {
-      var hs = document.querySelectorAll('#view h2, #view h3');
+      var hs = document.querySelectorAll('#view h2, #view h3, #view .lvl-title, #view summary');
       for (var i = 0; i < hs.length; i++) {
         var t = (hs[i].textContent || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         if (t.indexOf(key) !== -1) {
@@ -53,13 +84,13 @@
           break;
         }
       }
-    }, 150);
+    }, 180);
   }
 
   function getCurrentTabIndex() {
     for (var i = 0; i < TAB_IDS.length; i++) {
       var el = document.getElementById(TAB_IDS[i]);
-      if (el && (el.classList.contains('active') || el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-pressed') === 'true')) {
+      if (el && (el.classList.contains('active') || el.classList.contains('on') || el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-pressed') === 'true')) {
         return i;
       }
     }
@@ -67,7 +98,7 @@
   }
 
   function getCurrentTabLabel() {
-    var id = TAB_IDS[getCurrentTabIndex()] || 'tLes';
+    var id = TAB_IDS[getCurrentTabIndex()] || 'tLessons';
     return (TAB_META[id] && TAB_META[id].label) || 'Lições';
   }
 
@@ -86,55 +117,75 @@
     t.__tm = setTimeout(function () { t.classList.remove('show'); }, 1800);
   }
 
+  function adjustFabGroup() {
+    var fab = document.getElementById('walace-fab-group');
+    if (fab) {
+      fab.style.setProperty('bottom', '84px', 'important');
+      fab.style.setProperty('right', '14px', 'important');
+      fab.style.setProperty('z-index', '9991', 'important');
+      fab.style.setProperty('max-width', 'calc(100vw - 28px)', 'important');
+    }
+  }
+
   function ensureStyles() {
     if (document.getElementById('walace-ux-gestures-style')) return;
     var s = document.createElement('style');
     s.id = 'walace-ux-gestures-style';
     s.textContent = [
-      'header.topbar { transition: transform 0.25s ease, opacity 0.25s ease, max-height 0.25s ease; }',
-      'body.wux-scrolled header.topbar { transform: scale(0.96); opacity: 0.92; }',
-      '#wuxStickyBar { position:fixed; top:0; left:0; right:0; z-index:9990; height:54px; padding:0 12px; background:rgba(15,23,42,0.94); backdrop-filter:blur(12px); border-bottom:1px solid rgba(56,189,248,0.3); display:flex; align-items:center; justify-content:space-between; gap:10px; transform:translateY(-110%); transition:transform 0.26s cubic-bezier(.22,1,.36,1); box-shadow:0 6px 20px rgba(2,6,23,0.45); }',
+      '*, *::before, *::after { box-sizing: border-box; }',
+      'html, body { max-width: 100% !important; overflow-x: clip !important; }',
+      'body { padding-bottom: 112px !important; }',
+      'header.topbar, nav.tabs, main { width: min(100% - 24px, 1200px) !important; max-width: 1200px !important; margin-left: auto !important; margin-right: auto !important; }',
+      '#view, #view > *, .card, .panel, .wlab-card, .wlab-vocab-card, .wlab-plan-vocab { max-width: 100% !important; min-width: 0 !important; }',
+      '.wlab-plan-vocab, .wlab-vocab-card { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; overflow-wrap: anywhere; }',
+      '#walace-fab-group { bottom: 84px !important; right: 14px !important; z-index: 9991 !important; max-width: calc(100vw - 28px) !important; flex-wrap: wrap !important; justify-content: flex-end !important; }',
+      '@media (max-width: 720px) { header.topbar, nav.tabs, main { width: calc(100% - 16px) !important; } #walace-fab-group { bottom: 82px !important; right: 10px !important; } }',
+      'header.topbar { transition: transform 0.24s ease, opacity 0.24s ease, padding 0.24s ease; transform-origin: top center; }',
+      'body.wux-scrolled header.topbar { transform: scale(0.95); opacity: 0.72; }',
+      '#wuxStickyBar { position:fixed; top:0; left:0; right:0; width:100%; z-index:9992; height:56px; padding:0 14px; background:rgba(15,23,42,0.96); backdrop-filter:blur(12px); border-bottom:1px solid rgba(56,189,248,0.35); display:flex; align-items:center; justify-content:space-between; gap:10px; transform:translateY(-110%); transition:transform 0.26s cubic-bezier(.22,1,.36,1); box-shadow:0 6px 20px rgba(2,6,23,0.45); }',
       'body.wux-scrolled #wuxStickyBar { transform:translateY(0); }',
-      '#wuxStickyTitle { font-size:0.96rem; font-weight:800; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:8px; }',
-      '#wuxStickyBadge { font-size:0.75rem; font-weight:700; padding:3px 9px; border-radius:999px; background:#0369a1; color:#fff; }',
-      '.wux-icon-btn { min-width:44px; min-height:44px; border-radius:12px; border:1px solid rgba(56,189,248,0.35); background:rgba(30,41,59,0.9); color:#f8fafc; font-size:1.15rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:transform 0.16s ease, background 0.2s ease; }',
+      '#wuxStickyTitle { flex:1; min-width:0; font-size:0.96rem; font-weight:800; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; justify-content:center; gap:8px; }',
+      '#wuxStickyBadge { font-size:0.75rem; font-weight:700; padding:4px 10px; border-radius:999px; background:#0369a1; color:#ffffff; flex-shrink:0; }',
+      '.wux-icon-btn { min-width:44px; min-height:44px; width:44px; height:44px; flex-shrink:0; padding:0; border-radius:12px; border:1px solid rgba(56,189,248,0.4); background:#1e293b; color:#f8fafc; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:transform 0.16s ease, background 0.2s ease; }',
+      '.wux-icon-btn:hover { background:#0369a1; }',
       '.wux-icon-btn:active { transform:scale(0.92); }',
-      '@keyframes wuxPop { 0%{transform:scale(1)} 40%{transform:scale(1.18) rotate(-4deg)} 70%{transform:scale(0.95) rotate(2deg)} 100%{transform:scale(1)} }',
-      '.tabs button img, .tabs button svg { transition:transform 0.22s cubic-bezier(.34,1.56,.64,1); }',
-      '.tabs button:hover img, .tabs button:focus-visible img { transform:scale(1.08) translateY(-2px); }',
-      '.wux-anim-pop { animation:wuxPop 0.36s cubic-bezier(.34,1.56,.64,1); }',
-      'body { padding-bottom: 92px !important; }',
-      '#walace-fab-group { bottom: 78px !important; }',
-      '#wuxPillDock { position:fixed; left:50%; bottom:12px; transform:translateX(-50%); z-index:9992; width:min(94vw,430px); background:rgba(15,23,42,0.95); backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.42); border-radius:999px; padding:6px 8px; box-shadow:0 12px 32px rgba(2,6,23,0.62); transition:border-radius 0.28s ease, padding 0.28s ease, width 0.28s ease; }',
-      '#wuxPillDock.expanded { border-radius:22px; padding:12px; width:min(95vw,460px); }',
-      '.wux-pill-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; }',
-      '.wux-pill-btn { min-width:44px; min-height:44px; flex:1; border-radius:999px; border:0; background:transparent; color:#e2e8f0; font-size:0.8rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; transition:background 0.2s ease, transform 0.16s ease; }',
-      '.wux-pill-btn:hover { background:rgba(56,189,248,0.16); }',
-      '.wux-pill-btn.active { background:#0369a1; color:#fff; }',
-      '.wux-pill-expand { display:none; flex-direction:column; gap:10px; margin-top:10px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.22); }',
+      '.wux-icon-btn:focus-visible, .wux-pill-btn:focus-visible, .wux-qitem:focus-visible, .wux-drawer-item:focus-visible, .wux-sheet-btn:focus-visible { outline:3px solid #38bdf8; outline-offset:2px; }',
+      '@keyframes wuxPop { 0%{transform:scale(1)} 38%{transform:scale(1.14) rotate(-3deg)} 70%{transform:scale(0.95) rotate(2deg)} 100%{transform:scale(1)} }',
+      'nav.tabs button, nav.tabs button img, nav.tabs button svg { transition:transform 0.22s cubic-bezier(.34,1.56,.64,1); }',
+      'nav.tabs button:hover img, nav.tabs button:focus-visible img { transform:scale(1.08) translateY(-2px); }',
+      '.wux-anim-pop, .wux-anim-pop img { animation:wuxPop 0.38s cubic-bezier(.34,1.56,.64,1); }',
+      '#wuxPillDock { position:fixed; left:50%; bottom:12px; transform:translateX(-50%); z-index:9993; width:min(calc(100vw - 20px), 420px); background:rgba(15,23,42,0.97); backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.48); border-radius:28px; padding:6px 8px; box-shadow:0 12px 32px rgba(2,6,23,0.62); transition:border-radius 0.26s ease, padding 0.26s ease, width 0.26s ease; overflow:visible; }',
+      '#wuxPillDock.expanded { z-index:9996; border-radius:20px; padding:12px 14px; width:min(calc(100vw - 20px), 460px); }',
+      '.wux-pill-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; }',
+      '.wux-pill-btn { min-width:44px; min-height:44px; flex:1 1 auto; padding:0 10px; border-radius:22px; border:0; background:transparent; color:#f1f5f9; font-size:0.84rem; font-weight:700; white-space:nowrap; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:background 0.2s ease, transform 0.16s ease; }',
+      '#wuxPillExpand { flex:0 0 44px; width:44px; padding:0; background:#0369a1; color:#ffffff; }',
+      '.wux-pill-btn:hover { background:rgba(56,189,248,0.2); }',
+      '#wuxPillExpand:hover { background:#0284c7; }',
+      '.wux-pill-expand { display:none; flex-direction:column; gap:10px; margin-top:10px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.25); width:100%; }',
       '#wuxPillDock.expanded .wux-pill-expand { display:flex; }',
-      '#wuxBottomSearch { width:100%; min-height:44px; padding:10px 14px; border-radius:12px; border:1px solid rgba(56,189,248,0.45); background:#1e293b; color:#f8fafc; font-size:0.95rem; box-sizing:border-box; }',
-      '.wux-quick-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }',
-      '.wux-qitem { min-height:44px; padding:8px 6px; border-radius:12px; border:1px solid rgba(148,163,184,0.28); background:#1e293b; color:#f8fafc; font-size:0.8rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; }',
+      '#wuxBottomSearch { width:100%; min-height:44px; padding:10px 14px; border-radius:12px; border:1px solid rgba(56,189,248,0.5); background:#1e293b; color:#f8fafc; font-size:0.95rem; }',
+      '#wuxBottomSearch::placeholder { color:#94a3b8; }',
+      '.wux-quick-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; width:100%; }',
+      '.wux-qitem { min-height:44px; padding:8px 6px; border-radius:12px; border:1px solid rgba(148,163,184,0.3); background:#1e293b; color:#f8fafc; font-size:0.8rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }',
       '.wux-qitem:hover { border-color:#38bdf8; background:#0369a1; }',
-      '#wuxDrawerBackdrop { position:fixed; inset:0; z-index:9994; background:rgba(2,6,23,0.72); opacity:0; pointer-events:none; transition:opacity 0.24s ease; }',
+      '#wuxDrawerBackdrop { position:fixed; inset:0; z-index:9997; background:rgba(2,6,23,0.72); opacity:0; pointer-events:none; transition:opacity 0.24s ease; }',
       '#wuxDrawerBackdrop.open { opacity:1; pointer-events:auto; }',
-      '#wuxDrawer { position:fixed; top:0; left:0; bottom:0; width:min(82vw,310px); z-index:9995; background:#0f172a; border-right:1px solid rgba(56,189,248,0.35); padding:16px; display:flex; flex-direction:column; gap:10px; transform:translateX(-105%); transition:transform 0.26s cubic-bezier(.22,1,.36,1); overflow-y:auto; box-shadow:14px 0 36px rgba(0,0,0,0.6); }',
+      '#wuxDrawer { position:fixed; top:0; left:0; bottom:0; width:min(84vw, 310px); z-index:9998; background:#0f172a; border-right:1px solid rgba(56,189,248,0.4); padding:18px 16px; display:flex; flex-direction:column; gap:10px; transform:translateX(-105%); transition:transform 0.26s cubic-bezier(.22,1,.36,1); overflow-y:auto; box-shadow:14px 0 36px rgba(0,0,0,0.6); }',
       '#wuxDrawer.open { transform:translateX(0); }',
-      '.wux-drawer-head { display:flex; align-items:center; justify-content:space-between; padding-bottom:10px; border-bottom:1px solid rgba(148,163,184,0.2); }',
-      '.wux-drawer-head strong { color:#f8fafc; font-size:1.05rem; }',
-      '.wux-drawer-item { min-height:44px; padding:10px 14px; border-radius:12px; border:1px solid rgba(148,163,184,0.22); background:#1e293b; color:#f8fafc; font-weight:700; font-size:0.92rem; text-align:left; cursor:pointer; display:flex; align-items:center; gap:10px; }',
+      '.wux-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 0 12px 2px; border-bottom:1px solid rgba(148,163,184,0.22); }',
+      '.wux-drawer-head strong { color:#f8fafc; font-size:1.05rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }',
+      '.wux-drawer-item { width:100%; min-height:44px; padding:10px 14px; border-radius:12px; border:1px solid rgba(148,163,184,0.24); background:#1e293b; color:#f8fafc; font-weight:700; font-size:0.92rem; text-align:left; cursor:pointer; display:flex; align-items:center; gap:10px; }',
       '.wux-drawer-item:hover { border-color:#38bdf8; background:#0369a1; }',
-      '#wuxSheet { position:fixed; left:50%; bottom:84px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; z-index:9996; width:min(92vw,340px); background:#0f172a; border:1.5px solid #38bdf8; border-radius:16px; padding:12px; box-shadow:0 18px 40px rgba(0,0,0,0.65); transition:opacity 0.2s ease, transform 0.2s ease; display:flex; flex-direction:column; gap:8px; }',
+      '#wuxSheet { position:fixed; left:50%; bottom:84px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; z-index:9998; width:min(calc(100vw - 24px), 350px); background:#0f172a; border:1.5px solid #38bdf8; border-radius:16px; padding:14px; box-shadow:0 18px 40px rgba(0,0,0,0.65); transition:opacity 0.2s ease, transform 0.2s ease; display:flex; flex-direction:column; gap:8px; }',
       '#wuxSheet.open { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0); }',
-      '.wux-sheet-title { font-size:0.85rem; font-weight:800; color:#7dd3fc; display:flex; justify-content:space-between; align-items:center; }',
-      '.wux-sheet-btn { min-height:44px; padding:10px 12px; border-radius:10px; border:1px solid rgba(148,163,184,0.28); background:#1e293b; color:#f8fafc; font-weight:700; text-align:left; cursor:pointer; }',
+      '.wux-sheet-title { font-size:0.88rem; font-weight:800; color:#7dd3fc; display:flex; justify-content:space-between; align-items:center; gap:8px; }',
+      '.wux-sheet-btn { width:100%; min-height:44px; padding:10px 12px; border-radius:10px; border:1px solid rgba(148,163,184,0.28); background:#1e293b; color:#f8fafc; font-weight:700; text-align:left; cursor:pointer; }',
       '.wux-sheet-btn:hover { background:#0369a1; border-color:#38bdf8; }',
-      '#wuxBackHint { position:fixed; left:8px; top:50%; transform:translateY(-50%) translateX(-60px); z-index:9997; width:44px; height:44px; border-radius:999px; background:#0369a1; color:#fff; border:2px solid #38bdf8; display:flex; align-items:center; justify-content:center; font-size:1.2rem; font-weight:800; pointer-events:none; transition:transform 0.15s ease; box-shadow:0 6px 18px rgba(0,0,0,0.45); }',
+      '#wuxBackHint { position:fixed; left:8px; top:50%; transform:translateY(-50%) translateX(-64px); z-index:9999; width:44px; height:44px; border-radius:999px; background:#0369a1; color:#ffffff; border:2px solid #38bdf8; display:flex; align-items:center; justify-content:center; pointer-events:none; transition:transform 0.15s ease; box-shadow:0 6px 18px rgba(0,0,0,0.45); }',
       '#wuxBackHint.show { transform:translateY(-50%) translateX(4px); }',
-      '#wuxToast { position:fixed; top:64px; left:50%; transform:translateX(-50%) translateY(-10px); opacity:0; pointer-events:none; z-index:9998; background:#0369a1; color:#fff; padding:8px 16px; border-radius:999px; font-size:0.85rem; font-weight:700; box-shadow:0 8px 20px rgba(0,0,0,0.45); transition:opacity 0.2s ease, transform 0.2s ease; }',
+      '#wuxToast { position:fixed; top:66px; left:50%; transform:translateX(-50%) translateY(-10px); opacity:0; pointer-events:none; z-index:9999; background:#0369a1; color:#ffffff; padding:8px 16px; border-radius:999px; font-size:0.85rem; font-weight:700; box-shadow:0 8px 20px rgba(0,0,0,0.45); transition:opacity 0.2s ease, transform 0.2s ease; max-width:calc(100vw - 32px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }',
       '#wuxToast.show { opacity:1; transform:translateX(-50%) translateY(0); }',
-      '@media (prefers-reduced-motion: reduce) { #wuxStickyBar, #wuxDrawer, #wuxPillDock, #wuxSheet, header.topbar, .tabs button img { transition:none !important; animation:none !important; } }'
+      '@media (prefers-reduced-motion: reduce) { #wuxStickyBar, #wuxDrawer, #wuxPillDock, #wuxSheet, header.topbar, nav.tabs button, nav.tabs button img { transition:none !important; animation:none !important; } }'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -150,18 +201,13 @@
     bar.id = 'wuxStickyBar';
     bar.setAttribute('aria-label', 'Barra superior compacta');
     bar.innerHTML =
-      '<button type="button" class="wux-icon-btn" id="wuxMenuBtn" aria-label="Abrir menu lateral">☰</button>' +
+      '<button type="button" class="wux-icon-btn" id="wuxMenuBtn" aria-label="Abrir menu lateral">' + SVG_MENU + '</button>' +
       '<div id="wuxStickyTitle"><span>🤖 Walace Bot 2.0</span><span id="wuxStickyBadge">' + getCurrentTabLabel() + '</span></div>' +
-      '<button type="button" class="wux-icon-btn" id="wuxTopSearchBtn" aria-label="Buscar">🔎</button>';
+      '<button type="button" class="wux-icon-btn" id="wuxTopSearchBtn" aria-label="Buscar">' + SVG_SEARCH + '</button>';
     document.body.appendChild(bar);
     document.getElementById('wuxMenuBtn').addEventListener('click', toggleDrawer);
     document.getElementById('wuxTopSearchBtn').addEventListener('click', function () {
-      var dock = document.getElementById('wuxPillDock');
-      if (dock) {
-        dock.classList.add('expanded');
-        var inp = document.getElementById('wuxBottomSearch');
-        if (inp) setTimeout(function () { inp.focus(); }, 100);
-      }
+      setPillExpanded(true, true);
     });
   }
 
@@ -175,15 +221,15 @@
     dr.setAttribute('aria-modal', 'true');
     dr.setAttribute('aria-label', 'Menu lateral Walace Bot');
     dr.innerHTML =
-      '<div class="wux-drawer-head"><strong>🤖 Walace Bot 2.0</strong><button type="button" class="wux-icon-btn" id="wuxDrawerClose" aria-label="Fechar menu lateral">×</button></div>' +
-      '<button type="button" class="wux-drawer-item" data-act="tLes">📚 Lições & Plano de Estudo</button>' +
-      '<button type="button" class="wux-drawer-item" data-act="tCard">🗂️ Fichas de Estudo</button>' +
-      '<button type="button" class="wux-drawer-item" data-act="tRev">🧠 Revisão Inteligente</button>' +
-      '<button type="button" class="wux-drawer-item" data-act="tMus">🎵 Player de Músicas</button>' +
+      '<div class="wux-drawer-head"><strong>🤖 Walace Bot 2.0</strong><button type="button" class="wux-icon-btn" id="wuxDrawerClose" aria-label="Fechar menu lateral">' + SVG_CLOSE + '</button></div>' +
+      '<button type="button" class="wux-drawer-item" data-act="tLessons">📚 Lições & Plano de Estudo</button>' +
+      '<button type="button" class="wux-drawer-item" data-act="tCards">🗂️ Fichas de Estudo</button>' +
+      '<button type="button" class="wux-drawer-item" data-act="tReview">🧠 Revisão Inteligente</button>' +
+      '<button type="button" class="wux-drawer-item" data-act="tMusic">🎵 Player de Músicas</button>' +
       '<button type="button" class="wux-drawer-item" data-act="tGame">🎮 Jogos (Snake + Stop!)</button>' +
       '<button type="button" class="wux-drawer-item" data-act="vocab30k">📖 Vocabulário 30K</button>' +
       '<button type="button" class="wux-drawer-item" data-act="tutor">🎯 Tutor Fonético IA</button>' +
-      '<button type="button" class="wux-drawer-item" data-act="tBak">💾 Backup e Progresso</button>';
+      '<button type="button" class="wux-drawer-item" data-act="tBackup">💾 Backup e Progresso</button>';
     document.body.appendChild(bg);
     document.body.appendChild(dr);
 
@@ -196,7 +242,7 @@
       closeDrawer();
       if (act === 'vocab30k') { if (window.WalaceVocab30K) window.WalaceVocab30K.open(); }
       else if (act === 'tutor') { openTutor(); }
-      else { clickId(act); updateStickyLabel(); }
+      else { clickId(act); setTimeout(updateStickyLabel, 80); }
     });
   }
 
@@ -235,7 +281,20 @@
           inp.value = q;
           inp.dispatchEvent(new Event('input', { bubbles: true }));
         }
-      }, 150);
+      }, 160);
+    }
+  }
+
+  function setPillExpanded(open, focusSearch) {
+    var dock = document.getElementById('wuxPillDock');
+    var expandBtn = document.getElementById('wuxPillExpand');
+    if (!dock || !expandBtn) return;
+    dock.classList.toggle('expanded', !!open);
+    expandBtn.innerHTML = open ? SVG_CLOSE : SVG_PLUS;
+    expandBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && focusSearch) {
+      var inp = document.getElementById('wuxBottomSearch');
+      if (inp) setTimeout(function () { inp.focus(); }, 100);
     }
   }
 
@@ -246,45 +305,40 @@
     dock.setAttribute('aria-label', 'Barra flutuante rápida');
     dock.innerHTML =
       '<div class="wux-pill-bar">' +
-        '<button type="button" class="wux-pill-btn" id="wuxPillMenu" aria-label="Menu lateral">☰ Menu</button>' +
-        '<button type="button" class="wux-pill-btn" id="wuxPillSearchToggle" aria-label="Busca e atalhos">🔎 Buscar</button>' +
-        '<button type="button" class="wux-pill-btn" id="wuxPillVocab" aria-label="Vocabulário 30K">📚 30K</button>' +
-        '<button type="button" class="wux-pill-btn" id="wuxPillExpand" aria-label="Expandir menu rápido" aria-expanded="false">＋</button>' +
+        '<button type="button" class="wux-pill-btn" id="wuxPillMenu" aria-label="Menu lateral">' + SVG_MENU + '<span>Menu</span></button>' +
+        '<button type="button" class="wux-pill-btn" id="wuxPillSearchToggle" aria-label="Busca e atalhos">' + SVG_SEARCH + '<span>Buscar</span></button>' +
+        '<button type="button" class="wux-pill-btn" id="wuxPillVocab" aria-label="Vocabulário 30K">📚 <span>30K</span></button>' +
+        '<button type="button" class="wux-pill-btn" id="wuxPillExpand" aria-label="Expandir menu rápido" aria-expanded="false">' + SVG_PLUS + '</button>' +
       '</div>' +
       '<div class="wux-pill-expand">' +
         '<input type="search" id="wuxBottomSearch" placeholder="🔎 Buscar lição ou palavra nos 30K (Enter)..." aria-label="Buscar lição ou palavra nos 30K" />' +
         '<div class="wux-quick-grid">' +
-          '<button type="button" class="wux-qitem" data-go="tLes">📚 Lições</button>' +
-          '<button type="button" class="wux-qitem" data-go="tCard">🗂️ Fichas</button>' +
-          '<button type="button" class="wux-qitem" data-go="tRev">🧠 Revisão</button>' +
-          '<button type="button" class="wux-qitem" data-go="tMus">🎵 Músicas</button>' +
+          '<button type="button" class="wux-qitem" data-go="tLessons">📚 Lições</button>' +
+          '<button type="button" class="wux-qitem" data-go="tCards">🗂️ Fichas</button>' +
+          '<button type="button" class="wux-qitem" data-go="tReview">🧠 Revisão</button>' +
+          '<button type="button" class="wux-qitem" data-go="tMusic">🎵 Músicas</button>' +
           '<button type="button" class="wux-qitem" data-go="tGame">🎮 Jogos</button>' +
           '<button type="button" class="wux-qitem" data-go="stop">✋ Stop!</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(dock);
 
-    var expandBtn = document.getElementById('wuxPillExpand');
-    function toggleExpand(focusSearch) {
-      var isOpen = dock.classList.toggle('expanded');
-      expandBtn.textContent = isOpen ? '✕' : '＋';
-      expandBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      if (isOpen && focusSearch) {
-        var inp = document.getElementById('wuxBottomSearch');
-        if (inp) setTimeout(function () { inp.focus(); }, 100);
-      }
-    }
-
     document.getElementById('wuxPillMenu').addEventListener('click', toggleDrawer);
-    document.getElementById('wuxPillSearchToggle').addEventListener('click', function () { toggleExpand(true); });
-    document.getElementById('wuxPillVocab').addEventListener('click', function () { if (window.WalaceVocab30K) window.WalaceVocab30K.open(); });
-    expandBtn.addEventListener('click', function () { toggleExpand(false); });
+    document.getElementById('wuxPillSearchToggle').addEventListener('click', function () {
+      var isOpen = dock.classList.contains('expanded');
+      setPillExpanded(!isOpen, !isOpen);
+    });
+    document.getElementById('wuxPillVocab').addEventListener('click', function () {
+      if (window.WalaceVocab30K) window.WalaceVocab30K.open();
+    });
+    document.getElementById('wuxPillExpand').addEventListener('click', function () {
+      setPillExpanded(!dock.classList.contains('expanded'), false);
+    });
 
     var searchInp = document.getElementById('wuxBottomSearch');
     searchInp.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter') {
-        dock.classList.remove('expanded');
-        expandBtn.textContent = '＋';
+        setPillExpanded(false, false);
         runBottomSearch(searchInp.value);
       }
     });
@@ -293,14 +347,13 @@
       var q = ev.target && ev.target.closest ? ev.target.closest('.wux-qitem') : null;
       if (!q) return;
       var go = q.getAttribute('data-go');
-      dock.classList.remove('expanded');
-      expandBtn.textContent = '＋';
+      setPillExpanded(false, false);
       if (go === 'stop') {
         if (window.WalaceGamesSwitcher) window.WalaceGamesSwitcher.openStop(); else clickId('tGame');
       } else {
         clickId(go);
       }
-      updateStickyLabel();
+      setTimeout(updateStickyLabel, 80);
     });
   }
 
@@ -317,7 +370,7 @@
     }
     sheet.innerHTML =
       '<div class="wux-sheet-title"><span>' + meta.icon + ' Atalhos — ' + meta.label + '</span>' +
-      '<button type="button" class="wux-icon-btn" id="wuxSheetClose" aria-label="Fechar atalhos">×</button></div>';
+      '<button type="button" class="wux-icon-btn" id="wuxSheetClose" aria-label="Fechar atalhos">' + SVG_CLOSE + '</button></div>';
     meta.shortcuts.forEach(function (sc) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -361,7 +414,7 @@
         pressTimer = setTimeout(function () {
           longPressed = true;
           openShortcutSheet(id);
-        }, 480);
+        }, 450);
       }
       function cancelHold() { clearTimeout(pressTimer); }
 
@@ -383,6 +436,8 @@
     if (sheet && sheet.classList.contains('open')) { sheet.classList.remove('open'); return true; }
     var dr = document.getElementById('wuxDrawer');
     if (dr && dr.classList.contains('open')) { closeDrawer(); return true; }
+    var dock = document.getElementById('wuxPillDock');
+    if (dock && dock.classList.contains('expanded')) { setPillExpanded(false, false); return true; }
     var v30 = document.getElementById('walaceVocab30kModal');
     if (v30 && v30.classList.contains('open')) { v30.classList.remove('open'); return true; }
     var chat = document.getElementById('walace-chat-panel');
@@ -395,17 +450,20 @@
     var cur = getCurrentTabIndex();
     if (cur > 0) {
       clickId(TAB_IDS[cur - 1]);
-      updateStickyLabel();
-      showToast('◀ ' + getCurrentTabLabel());
+      setTimeout(function () {
+        updateStickyLabel();
+        showToast('◀ ' + getCurrentTabLabel());
+      }, 60);
       return true;
     }
     return false;
   }
 
   function bindSwipeGestures() {
+    if (document.getElementById('wuxBackHint')) return;
     var hint = document.createElement('div');
     hint.id = 'wuxBackHint';
-    hint.textContent = '‹';
+    hint.innerHTML = SVG_BACK;
     document.body.appendChild(hint);
 
     var sx = 0, sy = 0, active = false, fromEdge = false;
@@ -418,7 +476,7 @@
       }
       sx = ev.touches[0].clientX;
       sy = ev.touches[0].clientY;
-      fromEdge = sx < 42;
+      fromEdge = sx < 44;
       active = true;
     }, { passive: true });
 
@@ -426,7 +484,7 @@
       if (!active || !ev.touches || ev.touches.length !== 1) return;
       var dx = ev.touches[0].clientX - sx;
       var dy = Math.abs(ev.touches[0].clientY - sy);
-      if (dx > 50 && dy < 45 && (fromEdge || dx > 95)) {
+      if (dx > 48 && dy < 45 && (fromEdge || dx > 90)) {
         hint.classList.add('show');
       } else {
         hint.classList.remove('show');
@@ -439,17 +497,19 @@
       active = false;
       var dx = ev.changedTouches[0].clientX - sx;
       var dy = Math.abs(ev.changedTouches[0].clientY - sy);
-      if (dy > 60 || Math.abs(dx) < 75) return;
+      if (dy > 60 || Math.abs(dx) < 70) return;
 
       if (dx > 0) {
-        if (fromEdge || document.querySelector('#walaceVocab30kModal.open, #wuxDrawer.open, #wuxSheet.open')) {
+        if (fromEdge || document.querySelector('#walaceVocab30kModal.open, #wuxDrawer.open, #wuxSheet.open, #wuxPillDock.expanded')) {
           performSmartBack();
         } else {
           var prevIdx = Math.max(0, getCurrentTabIndex() - 1);
           if (prevIdx !== getCurrentTabIndex()) {
             clickId(TAB_IDS[prevIdx]);
-            updateStickyLabel();
-            showToast('◀ ' + getCurrentTabLabel());
+            setTimeout(function () {
+              updateStickyLabel();
+              showToast('◀ ' + getCurrentTabLabel());
+            }, 60);
           } else {
             performSmartBack();
           }
@@ -458,8 +518,10 @@
         var nextIdx = Math.min(TAB_IDS.length - 1, getCurrentTabIndex() + 1);
         if (nextIdx !== getCurrentTabIndex()) {
           clickId(TAB_IDS[nextIdx]);
-          updateStickyLabel();
-          showToast(getCurrentTabLabel() + ' ▶');
+          setTimeout(function () {
+            updateStickyLabel();
+            showToast(getCurrentTabLabel() + ' ▶');
+          }, 60);
         }
       }
     }, { passive: true });
@@ -472,7 +534,7 @@
       ticking = true;
       requestAnimationFrame(function () {
         var y = window.scrollY || document.documentElement.scrollTop || 0;
-        document.body.classList.toggle('wux-scrolled', y > 110);
+        document.body.classList.toggle('wux-scrolled', y > 100);
         ticking = false;
       });
     }, { passive: true });
@@ -483,8 +545,7 @@
       closeDrawer();
       var sh = document.getElementById('wuxSheet');
       if (sh) sh.classList.remove('open');
-      var dk = document.getElementById('wuxPillDock');
-      if (dk) dk.classList.remove('expanded');
+      setPillExpanded(false, false);
     }
   });
 
@@ -497,6 +558,9 @@
     bindSwipeGestures();
     bindScrollCollapse();
     updateStickyLabel();
+    adjustFabGroup();
+    setTimeout(adjustFabGroup, 800);
+    setTimeout(adjustFabGroup, 2000);
   }
 
   if (document.readyState === 'loading') {
