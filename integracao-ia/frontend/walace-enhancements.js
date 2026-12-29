@@ -792,7 +792,7 @@
       btn.textContent = "Iniciar";
       btn.addEventListener("click", function () {
         document.getElementById("wlab-backdrop").classList.remove("open");
-        var fabChat = document.querySelector("#walace-fab-chat, #walace-fab-open");
+        var fabChat = document.querySelector("#walace-chat-toggle, #walace-fab-chat, #walace-fab-open");
         if (fabChat) fabChat.click();
         setTimeout(function () {
           var inp = document.querySelector("#walace-chat-input, #walace-chat-panel input, #walace-chat-panel textarea");
