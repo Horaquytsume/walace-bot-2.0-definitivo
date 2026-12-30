@@ -1,4 +1,4 @@
-const CACHE_NAME = "walace-bot-v11-cache-v21";
+const CACHE_NAME = "walace-bot-v11-cache-v22";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -28,7 +28,7 @@ const PRECACHE_URLS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS).catch((err) => console.warn("SW precache:", err)))
   );
   self.skipWaiting();
 });
