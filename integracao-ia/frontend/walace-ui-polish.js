@@ -123,7 +123,7 @@
     st.id = "walaceUiPolishStyles";
     st.textContent = [
       "img { image-rendering: auto !important; }",
-      "html { scroll-padding-bottom: 196px !important; }",
+      "html { scroll-padding-bottom: 142px !important; }",
       "#entrada .entrada-card { padding: 18px !important; background: linear-gradient(180deg, #0b1630 0%, #0f172a 100%) !important; border: 2px solid #38bdf8 !important; }",
       "#entrada #wupEntradaBanner { width: 100% !important; margin: 0 0 14px 0 !important; border-radius: 14px !important; overflow: hidden !important; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important; border: 2px solid #7dd3fc !important; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.28) !important; line-height: 0 !important; }",
       "#entrada #wupEntradaBanner img { display: block !important; width: 100% !important; height: auto !important; aspect-ratio: 4 / 1 !important; object-fit: contain !important; background: #e0f2fe !important; }",
@@ -135,12 +135,12 @@
       "#entrada .wup-ent-ico { width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; border-radius: 11px !important; overflow: hidden !important; flex-shrink: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }",
       "#entrada .wup-ent-ico-img { background: linear-gradient(145deg, #0b2545, #1d4ed8) !important; border: 2px solid #f59e0b !important; box-shadow: 0 3px 8px rgba(2, 6, 23, 0.45) !important; }",
       "#entrada .wup-ent-ico-img img { width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; }",
-      "#entrada #entradaVoiceBtn { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 9px !important; min-height: 50px !important; padding: 8px 20px !important; border-radius: 999px !important; background: linear-gradient(180deg, #38bdf8 0%, #0284c7 55%, #0369a1 100%) !important; border: 1.5px solid #bae6fd !important; box-shadow: 0 4px 0 #075985, 0 8px 18px rgba(2, 132, 199, 0.45), inset 0 1px 2px rgba(255,255,255,0.45) !important; color: #ffffff !important; font-weight: 800 !important; }",
+      "#entrada #entradaVoiceBtn { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 9px !important; min-height: 50px !important; padding: 8px 20px !important; border-radius: 999px !important; background: linear-gradient(180deg, #0369a1 0%, #075985 60%, #0c4a6e 100%) !important; border: 1.5px solid #bae6fd !important; box-shadow: 0 4px 0 #075985, 0 8px 18px rgba(2, 132, 199, 0.45), inset 0 1px 2px rgba(255,255,255,0.45) !important; color: #ffffff !important; font-weight: 800 !important; }",
       "#entrada #entradaVoiceBtn:active { transform: translateY(2px) !important; box-shadow: 0 2px 0 #075985 !important; }",
-      "#entrada .entrada-actions button#entradaSkip, #entrada button#entPular { min-width: 116px !important; min-height: 50px !important; padding: 10px 22px !important; border-radius: 15px !important; background: linear-gradient(180deg, #f87171 0%, #ef4444 45%, #dc2626 100%) !important; border: 2px solid #fca5a5 !important; color: #ffffff !important; font-weight: 900 !important; font-size: 0.98rem !important; letter-spacing: 0.01em !important; text-shadow: 0 1px 2px rgba(127, 29, 29, 0.75) !important; box-shadow: 0 5px 0 #991b1b, 0 10px 20px rgba(220, 38, 38, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.4) !important; transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease !important; }",
+      "#entrada .entrada-actions button#entradaSkip, #entrada button#entPular { min-width: 116px !important; min-height: 50px !important; padding: 10px 22px !important; border-radius: 15px !important; background: linear-gradient(180deg, #dc2626 0%, #b91c1c 55%, #991b1b 100%) !important; border: 2px solid #fca5a5 !important; color: #ffffff !important; font-weight: 900 !important; font-size: 0.98rem !important; letter-spacing: 0.01em !important; text-shadow: 0 1px 2px rgba(127, 29, 29, 0.75) !important; box-shadow: 0 5px 0 #991b1b, 0 10px 20px rgba(220, 38, 38, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.4) !important; transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease !important; }",
       "#entrada .entrada-actions button#entradaSkip:hover, #entrada button#entPular:hover { filter: brightness(1.07) !important; }",
       "#entrada .entrada-actions button#entradaSkip:active, #entrada button#entPular:active { transform: translateY(3px) !important; box-shadow: 0 2px 0 #991b1b, 0 4px 10px rgba(220, 38, 38, 0.4) !important; }",
-      "#entrada .entrada-actions button#entradaNext, #entrada .entrada-actions button#entradaClose, #entrada button#entradaStartLesson { min-width: 126px !important; min-height: 50px !important; padding: 10px 22px !important; border-radius: 15px !important; background: linear-gradient(180deg, #4ade80 0%, #22c55e 45%, #16a34a 100%) !important; border: 2px solid #86efac !important; color: #ffffff !important; font-weight: 900 !important; font-size: 0.98rem !important; letter-spacing: 0.01em !important; text-shadow: 0 1px 2px rgba(20, 83, 45, 0.75) !important; box-shadow: 0 5px 0 #15803d, 0 10px 20px rgba(22, 163, 74, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.4) !important; transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease !important; }",
+      "#entrada .entrada-actions button#entradaNext, #entrada .entrada-actions button#entradaClose, #entrada button#entradaStartLesson { min-width: 126px !important; min-height: 50px !important; padding: 10px 22px !important; border-radius: 15px !important; background: linear-gradient(180deg, #15803d 0%, #166534 55%, #14532d 100%) !important; border: 2px solid #86efac !important; color: #ffffff !important; font-weight: 900 !important; font-size: 0.98rem !important; letter-spacing: 0.01em !important; text-shadow: 0 1px 2px rgba(20, 83, 45, 0.75) !important; box-shadow: 0 5px 0 #15803d, 0 10px 20px rgba(22, 163, 74, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.4) !important; transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease !important; }",
       "#entrada .entrada-actions button#entradaNext:hover, #entrada .entrada-actions button#entradaClose:hover, #entrada button#entradaStartLesson:hover { filter: brightness(1.07) !important; }",
       "#entrada .entrada-actions button#entradaNext:active, #entrada .entrada-actions button#entradaClose:active, #entrada button#entradaStartLesson:active { transform: translateY(3px) !important; box-shadow: 0 2px 0 #15803d, 0 4px 10px rgba(22, 163, 74, 0.4) !important; }",
       "#wuxStickyBar { background: linear-gradient(90deg, #071226 0%, #0b2545 50%, #071226 100%) !important; padding: 0 10px !important; gap: 8px !important; }",
@@ -188,9 +188,9 @@
       ".menu button.lesson-art-card:hover, .menu .lesson-card:hover { transform: translateY(-3px) scale(1.015); box-shadow: 0 12px 26px rgba(2, 6, 23, 0.28) !important; }",
       ".menu button img, .menu .lesson-card img, .menu button.lesson-art-card img.lesson-art { display: block !important; width: 100% !important; height: auto !important; aspect-ratio: auto !important; max-height: none !important; object-fit: contain !important; border-radius: 12px !important; }",
       ".menu button .em, .menu button .emoji { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 52px !important; height: 52px !important; border-radius: 14px !important; background: linear-gradient(145deg, #0b2545, #1d4ed8) !important; border: 2px solid #f59e0b !important; box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35) !important; font-size: 28px !important; margin: 0 auto 6px !important; }",
-      "body { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)) !important; }",
-      "main { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)) !important; }",
-      "#view { padding-bottom: 40px !important; }",
+      "body { padding-bottom: 0 !important; }",
+      "main { padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important; }",
+      "#view { padding-bottom: 20px !important; }",
       ".foot-meta { margin-bottom: 24px !important; }",
       "@media (max-width: 480px) {",
       "  #entrada .entrada-options { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }",
@@ -200,10 +200,15 @@
       "  header.topbar > .row { gap: 6px !important; }",
       "  header.topbar .star-pill { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }",
       "  header.topbar .star-pill .wup-star-svg { width: 36px !important; height: 36px !important; }",
-      "  header.topbar button.calm-btn#bCalm, header.topbar button.icon-btn#bSet { width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; }",
+      "  header.topbar button.calm-btn#bCalm, header.topbar button.icon-btn#bSet { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }",
       "  .quick-bar .action-art-button#qAudio { max-width: 144px !important; }",
       "  .quick-bar .action-art-button#qAudio .action-art { max-width: 140px !important; max-height: 54px !important; }",
-      "}"
+      "}",
+      "#panel .acts { flex-wrap: wrap !important; gap: 8px !important; }",
+      "#wlab-toast { bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important; }",
+      "@media (min-width: 900px) { main { width: min(96vw, 1360px) !important; max-width: 1360px !important; margin: 0 auto !important; grid-template-columns: 330px minmax(0, 1fr) !important; column-gap: 24px !important; } main > header.topbar, main > #panel, main > nav.tabs, main > #wlab-streak-bar, main > #lbar, main > #barw, main > #lessonCompanion, main > .foot-meta { grid-column: 1 / -1 !important; width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box !important; } }",
+      "@media (max-width: 360px) { .wlab-mem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }",
+      "@media (min-width: 361px) and (max-width: 480px) { .wlab-mem-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }"
     ].join("\n");
     document.head.appendChild(st);
   }
