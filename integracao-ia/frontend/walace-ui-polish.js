@@ -295,27 +295,40 @@
     var w = String(rawWord || "").toLowerCase().trim();
     if (/\b(sleep|sleeping|slept|bed|night|dream|rest|nap|tired|pillow|wake|asleep|slumber)\b/.test(w)) return "assets/img/icon-word-sleep.png";
     if (/\b(clean|clear|cleaning|wash|tidy|pure|fresh|bath|soap|sweep|wipe|polish|neat|bright|shower)\b/.test(w)) return "assets/img/icon-word-clean.png";
-    if (/\b(eat|drink|food|water|coffee|tea|apple|bread|cook|meal|hungry|lunch|dinner|breakfast|fruit|milk|juice|snack|kitchen)\b/.test(w)) return "assets/img/icon-word-food.png";
-    if (/\b(study|read|book|learn|school|class|work|write|think|know|idea|understand|teach|test|exam|word|english|lesson|page|paper|note|pen)\b/.test(w)) return "assets/img/icon-word-study.png";
-    if (/\b(go|walk|run|travel|trip|move|come|leave|arrive|road|way|map|car|bus|plane|world|place|city|street|journey|visit|drive|fly)\b/.test(w)) return "assets/img/icon-word-travel.png";
+    if (/\b(eat|drink|food|water|coffee|tea|apple|bread|cook|meal|hungry|lunch|dinner|breakfast|fruit|milk|juice|snack)\b/.test(w)) return "assets/img/icon-word-food.png";
+    if (/\b(happy|smile|love|like|friend|fun|joy|glad|laugh|heart|family|nice|sweet|cute|enjoy|feel|feeling)\b/.test(w)) return "assets/img/icon-word-happy.png";
+    if (/\b(home|house|room|door|live|apartment|garden|roof|wall|window|floor|kitchen|chair|table|stay|building)\b/.test(w)) return "assets/img/icon-word-home.png";
+    if (/\b(buy|pay|money|shop|store|price|sell|bank|cost|cash|card|dollar|rich|cheap|expensive|market|bill|coin)\b/.test(w)) return "assets/img/icon-word-money.png";
+    if (/\b(phone|computer|app|internet|email|code|message|screen|video|online|website|laptop|digital|click|type|tech|software)\b/.test(w)) return "assets/img/icon-word-tech.png";
+    if (/\b(gym|strong|health|doctor|exercise|sport|body|fit|jump|swim|muscle|energy|power|train|healthy|medicine|run|running)\b/.test(w)) return "assets/img/icon-word-health.png";
+    if (/\b(sun|rain|weather|cold|hot|wind|sky|cloud|storm|snow|warm|cool|summer|winter|spring|autumn|season|outside|nature)\b/.test(w)) return "assets/img/icon-word-weather.png";
+    if (/\b(help|give|thank|please|welcome|hand|care|share|gift|present|support|kind|sorry|excuse|offer|bring|send)\b/.test(w)) return "assets/img/icon-word-help.png";
+    if (/\b(think|question|why|what|how|who|where|when|problem|solve|plan|remember|forget|wonder|decide|choose|guess|maybe|know|understand|idea)\b/.test(w)) return "assets/img/icon-word-think.png";
+    if (/\b(study|read|book|learn|school|class|work|write|teach|test|exam|word|english|lesson|page|paper|note|pen)\b/.test(w)) return "assets/img/icon-word-study.png";
+    if (/\b(go|walk|travel|trip|move|come|leave|arrive|road|way|map|car|bus|plane|world|place|city|street|journey|visit|drive|fly)\b/.test(w)) return "assets/img/icon-word-travel.png";
     if (/\b(listen|hear|speak|talk|say|voice|sound|music|song|call|ask|answer|tell|chat|sing|loud|quiet)\b/.test(w)) return "assets/img/icon-3d-ouvir.png";
-    if (/\b(calm|focus|peace|relax|breathe|mind|slow|gentle|wait|meditat|still|zen|breathe)\b/.test(w)) return "assets/img/icon-3d-foco.png";
+    if (/\b(calm|focus|peace|relax|breathe|mind|slow|gentle|wait|meditat|still|zen)\b/.test(w)) return "assets/img/icon-3d-foco.png";
     if (/\b(time|day|hour|minute|clock|week|month|year|today|tomorrow|yesterday|now|soon|late|early|always|never|morning)\b/.test(w)) return "assets/img/icon-3d-meta.png";
-    if (/\b(win|best|good|great|star|award|prize|top|success|champion|first|trophy|gold|great)\b/.test(w)) return "assets/img/icon-3d-medalhas.png";
-    if (/\b(fire|hot|warm|energy|strong|power|fast|rush|active|burn|heat|sun|summer)\b/.test(w)) return "assets/img/icon-3d-ofensiva.png";
-    if (/\b(see|look|watch|picture|photo|image|color|view|light|sky|nature|tree|mountain|river|eye)\b/.test(w)) return "assets/img/icon-3d-imagens.png";
-    if (/\b(try|practice|aim|goal|play|game|exercise|sport|hit|start|do|make|build|create|train)\b/.test(w)) return "assets/img/icon-3d-praticar.png";
+    if (/\b(win|best|good|great|star|award|prize|top|success|champion|first|trophy|gold)\b/.test(w)) return "assets/img/icon-3d-medalhas.png";
+    if (/\b(fire|fast|rush|active|burn|heat)\b/.test(w)) return "assets/img/icon-3d-ofensiva.png";
+    if (/\b(see|look|watch|picture|photo|image|color|view|light|tree|mountain|river|eye)\b/.test(w)) return "assets/img/icon-3d-imagens.png";
+    if (/\b(try|practice|aim|goal|play|game|hit|start|do|make|build|create)\b/.test(w)) return "assets/img/icon-3d-praticar.png";
     var pool = [
       "assets/img/icon-word-study.png",
       "assets/img/icon-word-travel.png",
       "assets/img/icon-word-food.png",
       "assets/img/icon-word-clean.png",
       "assets/img/icon-word-sleep.png",
+      "assets/img/icon-word-happy.png",
+      "assets/img/icon-word-home.png",
+      "assets/img/icon-word-money.png",
+      "assets/img/icon-word-tech.png",
+      "assets/img/icon-word-health.png",
+      "assets/img/icon-word-weather.png",
+      "assets/img/icon-word-help.png",
+      "assets/img/icon-word-think.png",
       "assets/img/icon-3d-ouvir.png",
-      "assets/img/icon-3d-foco.png",
-      "assets/img/icon-3d-trilha.png",
-      "assets/img/icon-3d-lab.png",
-      "assets/img/icon-3d-praticar.png"
+      "assets/img/icon-3d-foco.png"
     ];
     var h = 0;
     for (var i = 0; i < w.length; i++) h = (h * 31 + w.charCodeAt(i)) >>> 0;
@@ -331,7 +344,7 @@
     var qOops = document.getElementById("qOops");
     if (qOops && !qOops.querySelector(".wup-q-ico")) {
       var oTxt = (qOops.textContent || "Ver reação de erro").replace(/^[\s\uD83E\uDD14\u26A0\uFE0F]+/, "").trim() || "Ver reação de erro";
-      qOops.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-bot-agitado.png" alt="" decoding="async"><span>' + oTxt + "</span>";
+      qOops.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-word-think.png" alt="" decoding="async"><span>' + oTxt + "</span>";
     }
     var qAudio = document.getElementById("qAudio");
     if (qAudio && !qAudio.querySelector(".wup-q-ico")) {
