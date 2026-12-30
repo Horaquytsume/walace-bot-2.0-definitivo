@@ -218,7 +218,8 @@ async function handleTutorChat(request, env) {
   const message = String(body.message || body.mensagem || "").trim();
   if (!message) return jsonResponse({ error: "Mensagem vazia." }, 400);
   const level = String(body.level || body.nivel || "A1").trim();
-  const ai = await callAIWithFallback(env, TUTOR_SYSTEM_PROMPT, "Nivel: " + level + "\nAluno: " + message, []);
+  const history = Array.isArray(body.history) ? body.history : Array.isArray(body.historico) ? body.historico : [];
+  const ai = await callAIWithFallback(env, TUTOR_SYSTEM_PROMPT, "Nivel: " + level + "\nAluno: " + message, history);
   const parsed = extractJson(ai.text) || {};
   return jsonResponse({
     reply_en: parsed.reply_en || ai.text,
@@ -278,7 +279,7 @@ async function patchDiscordFollowup(appId, token, content) {
   const url = DISCORD_API + "/webhooks/" + encodeURIComponent(appId) + "/" + encodeURIComponent(token) + "/messages/@original";
   await fetch(url, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ content: String(content || "Sem resposta.").slice(0, 1950) }),
   });
 }
@@ -431,6 +432,7 @@ export default {
       }
       return jsonResponse({ error: "Rota nao encontrada", path }, 404);
     } catch (err) {
+      console.error("Worker error:", err);
       return jsonResponse({ error: "Falha temporaria ao consultar a IA." }, 502);
     }
   },
