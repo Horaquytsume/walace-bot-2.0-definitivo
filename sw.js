@@ -1,4 +1,4 @@
-const CACHE_NAME = "walace-bot-v11-cache-v20";
+const CACHE_NAME = "walace-bot-v11-cache-v21";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -8,12 +8,12 @@ const PRECACHE_URLS = [
   "./assets/css/walace-theme.css",
   "./integracao-ia/frontend/walace-v2-upgrade.js",
   "./integracao-ia/frontend/walace-ux-gestures.js",
-  "./integracao-ia/frontend/walace-chat.js?v=20",
+  "./integracao-ia/frontend/walace-chat.js?v=21",
   "./integracao-ia/frontend/walace-enhancements.js",
-  "./integracao-ia/frontend/walace-3d-lipsync.js",
+  "./integracao-ia/frontend/walace-3d-lipsync.js?v=21",
   "./integracao-ia/frontend/walace-videos.js",
   "./assets/img/nav-videos.jpg",
-  "./integracao-ia/frontend/walace-materiais.js",
+  "./integracao-ia/frontend/walace-materiais.js?v=21",
   "./assets/img/nav-girias.jpg",
   "./assets/img/banner-musica.jpg",
   "./assets/img/banner-videos.jpg",
@@ -23,7 +23,7 @@ const PRECACHE_URLS = [
   "./assets/img/icon-bot-calmo.png",
   "./assets/img/icon-bot-agitado.png",
   "./assets/img/icon-bot-cansado.png",
-  "./integracao-ia/frontend/walace-ui-polish.js?v=20"
+  "./integracao-ia/frontend/walace-ui-polish.js?v=21"
 ];
 
 self.addEventListener("install", (event) => {
