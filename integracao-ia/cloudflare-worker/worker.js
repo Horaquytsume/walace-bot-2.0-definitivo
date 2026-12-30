@@ -371,6 +371,113 @@ async function handleDiscordRegister(request, env) {
   return jsonResponse({ registered: res.ok, count: DISCORD_COMMANDS.length, discord_response: text.slice(0, 500) }, res.status);
 }
 
+function base64ToUint8Array(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function pcm16ToWav(pcmBytes, sampleRate = 24000, numChannels = 1) {
+  const header = new ArrayBuffer(44);
+  const view = new DataView(header);
+  const writeStr = (off, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+  };
+  const byteRate = sampleRate * numChannels * 2;
+  const blockAlign = numChannels * 2;
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + pcmBytes.length, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, byteRate, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, pcmBytes.length, true);
+  const out = new Uint8Array(44 + pcmBytes.length);
+  out.set(new Uint8Array(header), 0);
+  out.set(pcmBytes, 44);
+  return out;
+}
+
+async function handleTts(request, env) {
+  const apiKey = (env.GEMINI_API_KEY || "").trim();
+  if (!apiKey) {
+    return jsonResponse({ error: "GEMINI_API_KEY nao configurada." }, 503);
+  }
+  const body = await request.json().catch(() => ({}));
+  const rawText = String(body.text || "").trim();
+  if (!rawText) {
+    return jsonResponse({ error: "Texto vazio." }, 400);
+  }
+  const text = rawText.slice(0, 600);
+  const lang = String(body.lang || "en-US").trim();
+  const allowedVoices = new Set(["Charon", "Fenrir", "Orus", "Puck", "Iapetus", "Sadaltager", "Rasalgethi", "Enceladus"]);
+  const voiceName = allowedVoices.has(String(body.voice || "")) ? String(body.voice) : "Charon";
+  const isPt = /^pt/i.test(lang);
+  const promptText = isPt
+    ? "Leia em voz masculina natural e clara em portugues do Brasil, sem adicionar comentarios: " + text
+    : "Read clearly in a natural male English voice without adding commentary: " + text;
+
+  const models = [
+    (env.GEMINI_TTS_MODEL || "").trim() || "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-flash-preview-tts",
+  ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+
+  for (const model of models) {
+    try {
+      const url = GEMINI_HOST + encodeURIComponent(model) + ":generateContent";
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName },
+              },
+            },
+          },
+        }),
+      });
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+      const audioPart = parts.find((p) => p && p.inlineData && p.inlineData.data);
+      if (!audioPart) continue;
+      const mime = String(audioPart.inlineData.mimeType || "audio/L16;codec=pcm;rate=24000");
+      const rawBytes = base64ToUint8Array(audioPart.inlineData.data);
+      const isWav = /audio\/wav/i.test(mime);
+      const rateMatch = mime.match(/rate=(\d+)/i);
+      const sampleRate = rateMatch ? Number(rateMatch[1]) || 24000 : 24000;
+      const wavBytes = isWav ? rawBytes : pcm16ToWav(rawBytes, sampleRate, 1);
+      return new Response(wavBytes, {
+        status: 200,
+        headers: {
+          "Content-Type": "audio/wav",
+          "Cache-Control": "public, max-age=86400",
+          "X-TTS-Voice": voiceName,
+          "X-TTS-Model": model,
+          ...CORS_HEADERS,
+        },
+      });
+    } catch (err) {
+      console.error("TTS model error:", model, err);
+    }
+  }
+  return jsonResponse({ error: "Falha ao sintetizar voz neural masculina." }, 503);
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -422,7 +529,7 @@ export default {
         return jsonResponse({ status: "cleared" });
       }
       if (path === "/api/tts" && request.method === "POST") {
-        return jsonResponse({ error: "Usando voz nativa do navegador." }, 503);
+        return await handleTts(request, env);
       }
       if (path === "/discord" && request.method === "POST") {
         return await handleDiscordInteraction(request, env, ctx);
