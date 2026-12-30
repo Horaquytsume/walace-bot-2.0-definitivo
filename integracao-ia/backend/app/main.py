@@ -1,6 +1,15 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, FastAPI, HTTPException
+import hmac
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    Header,
+    HTTPException,
+    Path as FastAPIPath,
+)
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
@@ -10,7 +19,22 @@ from .schemas import ChatRequest, ChatResponse, DailyMissionResponse
 
 memory_store = SQLiteMemoryStore(settings.sqlite_path)
 tutor_service = GeminiTutorService(settings)
-tutor_router = APIRouter(prefix="/api/tutor", tags=["tutor"])
+def require_memory_auth(x_memory_token: str | None = Header(default=None, alias="X-Memory-Token")) -> None:
+    """Keep every endpoint that reads or mutates tutor memory behind a server secret."""
+    expected = settings.memory_api_key
+    if len(expected) < 32:
+        raise HTTPException(status_code=503, detail="Memória indisponível: autenticação não configurada.")
+    if not x_memory_token or not hmac.compare_digest(
+        x_memory_token.encode("utf-8"), expected.encode("utf-8")
+    ):
+        raise HTTPException(status_code=401, detail="Autenticação necessária.")
+
+
+tutor_router = APIRouter(
+    prefix="/api/tutor",
+    tags=["tutor"],
+    dependencies=[Depends(require_memory_auth)],
+)
 
 
 def init_tutor_db() -> None:
@@ -77,26 +101,35 @@ def tutor_chat(payload: ChatRequest) -> ChatResponse:
 
 
 @tutor_router.get("/mission/{student_id}", response_model=DailyMissionResponse)
-def get_tutor_mission(student_id: str) -> DailyMissionResponse:
+def get_tutor_mission(
+    student_id: str = FastAPIPath(..., min_length=3, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+) -> DailyMissionResponse:
     init_tutor_db()
     profile = memory_store.get_adaptive_profile(student_id)
     return tutor_service.generate_daily_mission(profile)
 
 
 @tutor_router.get("/flashcards/{student_id}")
-def get_tutor_flashcards(student_id: str, limit: int = 30) -> list[dict]:
+def get_tutor_flashcards(
+    student_id: str = FastAPIPath(..., min_length=3, max_length=64, pattern=r"^[A-Za-z0-9_-]+$"),
+    limit: int = 30,
+) -> list[dict]:
     init_tutor_db()
     return memory_store.get_custom_flashcards(student_id, limit=limit)
 
 
 @tutor_router.get("/memory/{student_id}")
-def get_tutor_memory(student_id: str) -> dict:
+def get_tutor_memory(
+    student_id: str = FastAPIPath(..., min_length=3, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+) -> dict:
     init_tutor_db()
     return memory_store.get_context(student_id, limit=settings.max_history_turns)
 
 
 @tutor_router.delete("/memory/{student_id}")
-def delete_tutor_memory(student_id: str) -> dict[str, str]:
+def delete_tutor_memory(
+    student_id: str = FastAPIPath(..., min_length=3, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+) -> dict[str, str]:
     init_tutor_db()
     memory_store.reset_student(student_id)
     return {"status": "cleared"}
@@ -108,6 +141,6 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-Memory-Token"],
 )
 app.include_router(tutor_router)
