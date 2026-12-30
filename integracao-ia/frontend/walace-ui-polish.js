@@ -402,7 +402,7 @@
           btn.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span>' + cleanBtn + "</span>";
         }
       }
-    }
+    } var activeWordEl = document.querySelector("#view .card .w"); if (activeWordEl && activeWordEl.textContent) prefetchCloudTts(activeWordEl.textContent, "en-US");
   }
 
   function keepDynamicTextsWithIcons() {
@@ -563,7 +563,7 @@
     }
   }
 
-  function installNaturalVoiceEngine() {
+  var lastVoiceNavAt = 0; function syncSpeechWithLesson(spokenText) { try { var raw = String(spokenText || "").toLowerCase().trim(); if (!raw) return; var now = Date.now(); var nextBtn = document.getElementById("bN") || document.getElementById("bNextPending"); var isNextCmd = /\b(vamos\s+para\s+a\s+pr[oó]xima|pr[oó]xima\s+(palavra|li[cç][aã]o|ficha|etapa)|pr[oó]ximo\s+(card|passo|exerc[ií]cio)|vamos\s+avan[cç]ar|passar\s+para\s+a\s+pr[oó]xima|next\s+(word|card|lesson|step))\b/i.test(raw); if (isNextCmd && nextBtn && nextBtn.offsetParent !== null && now - lastVoiceNavAt > 2200) { lastVoiceNavAt = now; setTimeout(function () { try { nextBtn.click(); } catch (_) {} }, 250); return; } var curWordEl = document.querySelector("#view .card .w"); var curWord = curWordEl ? String(curWordEl.textContent || "").toLowerCase().trim() : ""; var phrases = ["good morning", "good night", "good afternoon", "good evening", "thank you", "excuse me", "how are you", "nice to meet you", "see you", "goodbye", "hello", "please", "sorry", "welcome"]; for (var i = 0; i < phrases.length; i++) { var ph = phrases[i]; if (raw.indexOf(ph) !== -1 && curWord && curWord.indexOf(ph) === -1 && nextBtn && nextBtn.id === "bN" && now - lastVoiceNavAt > 2200) { lastVoiceNavAt = now; (function seekPhrase(target, tries) { if (tries <= 0) return; var btn = document.getElementById("bN"); if (!btn || btn.offsetParent === null) return; btn.click(); setTimeout(function () { var wEl = document.querySelector("#view .card .w"); var wTxt = wEl ? String(wEl.textContent || "").toLowerCase().trim() : ""; if (wTxt && wTxt.indexOf(target) === -1) seekPhrase(target, tries - 1); }, 220); })(ph, 6); return; } } } catch (_) {} } function prefetchCloudTts(text, lang) { try { var txt = cleanSpeechText(text); if (!txt || txt.length > 180 || typeof window.fetch !== "function") return; var l = String(lang || "en-US"); var cacheKey = l.slice(0, 2).toLowerCase() + "|" + txt; if (cloudTtsCache.has(cacheKey)) return; fetch(CLOUD_TTS_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: txt, lang: l, voice: "Enceladus" }) }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (blob) { if (blob && blob.size && !cloudTtsCache.has(cacheKey)) { cloudTtsCache.set(cacheKey, URL.createObjectURL(blob)); } }).catch(function () {}); } catch (_) {} } function installNaturalVoiceEngine() {
     var ss = window.speechSynthesis;
     if (!ss || typeof ss.speak !== "function" || ss.__wupNaturalVoiceInstalled) return;
     ss.__wupNaturalVoiceInstalled = true;
@@ -588,7 +588,7 @@
             var cleaned = cleanSpeechText(utter.text);
             if (cleaned) utter.text = cleaned;
           }
-          var txt = String(utter.text || "").trim();
+          var txt = String(utter.text || "").trim(); syncSpeechWithLesson(txt);
           var looksPt = /[áàâãéêíóôõúç]/i.test(txt) || /\b(você|voce|olá|ola|vamos|muito|bem|obrigado|obrigada|estudar|lição|licao|falar|agora|aqui)\b/i.test(txt);
           var lang = String(utter.lang || (looksPt ? "pt-BR" : "en-US"));
 
@@ -633,7 +633,7 @@
             }, 600);
             var timer = setTimeout(function () {
               if (ctrl) { try { ctrl.abort(); } catch (_) {} }
-            }, 10000);
+            }, 4500);
             fetch(CLOUD_TTS_URL, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
