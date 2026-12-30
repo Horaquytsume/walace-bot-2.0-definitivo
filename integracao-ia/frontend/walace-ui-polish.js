@@ -10,7 +10,6 @@
     Calmo: "assets/img/icon-bot-calmo.png",
     Agitado: "assets/img/icon-bot-agitado.png",
     Cansado: "assets/img/icon-bot-cansado.png",
-    Ouvir: "assets/img/icon-vocab-walace-3d.png"
   };
 
   function makeStar3dSvg() {
@@ -34,7 +33,7 @@
     );
   }
 
-  function make3dIcon(kind) {
+  function mic:(kind) {
     if (kind === "vocabulario") {
       return (
         '<span class="wup-ico wup-ico-mascot" aria-hidden="true">' +
@@ -91,7 +90,7 @@
         '<rect x="9" y="3.5" width="6" height="10" rx="3" fill="url(#gMc)" stroke="#ffffff" stroke-width="1.2"/>' +
         '<path d="M6.5 11.5a5.5 5.5 0 0 0 11 0" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>' +
         '<line x1="12" y1="17" x2="12" y2="20.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>' +
-        '<line x1="9" y1="20.5" x2="15" y2="20.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>'
+        '<line x1="9" y1="20.5" x2="15" y2="20.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>', tutor: '<defs><linearGradient id="gTt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1e40af"/></linearGradient></defs>' + '<path d="M5 13a7 7 0 0 1 14 0v4a2 2 0 0 1-2 2h-1.2v-5.5H19" fill="none" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>' + '<rect x="4.5" y="13" width="3.2" height="5.8" rx="1.4" fill="url(#gTt)" stroke="#ffffff" stroke-width="1"/>' + '<rect x="16.3" y="13" width="3.2" height="5.8" rx="1.4" fill="url(#gTt)" stroke="#ffffff" stroke-width="1"/>' + '<path d="M10.2 11.2a2.6 2.6 0 0 1 3.6 0" fill="none" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/>', lab: '<defs><linearGradient id="gLb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>' + '<path d="M9.5 3.5h5M10.5 3.5v5.2L5.6 18a2 2 0 0 0 1.8 2.9h9.2a2 2 0 0 0 1.8-2.9l-4.9-9.3V3.5" fill="url(#gLb)" stroke="#fde047" stroke-width="1.5" stroke-linejoin="round"/>' + '<circle cx="10.2" cy="15.8" r="1.2" fill="#fef08a"/>' + '<circle cx="14.1" cy="14.2" r="1" fill="#ffffff"/>', foco: '<defs><linearGradient id="gFc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs>' + '<path d="M12 4.2c2.2 2.8 3 5.8 3 8.2a3 3 0 0 1-6 0c0-2.4.8-5.4 3-8.2z" fill="url(#gFc)" stroke="#fef08a" stroke-width="1.3"/>' + '<path d="M4.5 13.5c2.2-1 4.8-.6 6.7 1.3-1.6 2.6-4.5 3.2-6.7 1.8v-3.1zm15 0c-2.2-1-4.8-.6-6.7 1.3 1.6 2.6 4.5 3.2 6.7 1.8v-3.1z" fill="#34d399" stroke="#fef08a" stroke-width="1.1"/>' + '<line x1="6" y1="19.5" x2="18" y2="19.5" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>', ouvir: '<defs><linearGradient id="gOv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>' + '<path d="M4.5 10.5h3.2L12.5 6v12l-4.8-4.5H4.5z" fill="url(#gOv)" stroke="#fde047" stroke-width="1.3" stroke-linejoin="round"/>' + '<path d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="#fef08a" stroke-width="1.7" stroke-linecap="round"/>'
     };
     return (
       '<span class="wup-ico" aria-hidden="true">' +
@@ -111,7 +110,7 @@
         "</span>"
       );
     }
-    if (/min/i.test(val)) return make3dIcon("meta").replace("wup-ico", "wup-ico wup-ent-ico");
+    if (/ouvir/i.test(val)) return make3dIcon("ouvir").replace("wup-ico", "wup-ico wup-ent-ico"); if (/min/i.test(val)) return make3dIcon("meta").replace("wup-ico", "wup-ico wup-ent-ico");
     if (/imagen/i.test(val)) return make3dIcon("imagens").replace("wup-ico", "wup-ico wup-ent-ico");
     if (/pratic/i.test(val)) return make3dIcon("praticar").replace("wup-ico", "wup-ico wup-ent-ico");
     return make3dIcon("aprendiz").replace("wup-ico", "wup-ico wup-ent-ico");
@@ -297,8 +296,8 @@
       var bt = b.textContent || "";
       if (/resumo da aula/i.test(bt)) applyIconToEl(b, "resumo", /^[\s\uD83D\uDCCB\uD83D\uDCDD]+/);
       else if (/vocabul/i.test(bt)) applyIconToEl(b, "vocabulario", /^[\s\uD83D\uDCDA\uD83D\uDCD6]+/);
-      else if (/tutor/i.test(bt)) applyIconToEl(b, "praticar", /^[\s\uD83C\uDFAF]+/);
-      else if (/lab de ingl/i.test(bt)) applyIconToEl(b, "aprendiz", /^[\s\u2728\u2B50]+/);
+      else if (/tutor/i.test(bt)) applyIconToEl(b, "tutor", /^[\s\uD83C\uDFAF\uD83C\uDFA7]+/);
+      else if (/lab de ingl/i.test(bt)) applyIconToEl(b, "lab", /^[\s\u2728\u2B50\uD83E\uDDEA]+/); else if (/modo foco/i.test(bt)) applyIconToEl(b, "foco", /^[\s\uD83E\uDDD8\uFE0F\u200D\u2642\u2640]+/);
     }
 
     if (!document.getElementById("wupVocabBtn") && !bar.querySelector("#walaceVocab30kOpenBtn")) {
@@ -400,7 +399,7 @@
     if (v.localService === false) score += 90;
     if (/google/i.test(name)) score += 65;
     if (/enhanced|premium|microsoft/i.test(name)) score += 50;
-    if (/antonio|francisca|thalita|luciana|daniel|andrew|brian|guy|aria|jenny|samantha|ava/i.test(name)) score += 18;
+    var isMaleVoice = /antonio|daniel|felipe|fabio|ricardo|humberto|julio|donato|nicolau|valerio|andrew|brian|guy|christopher|davis|eric|alex|matthew|steffan|roger|tony|ryan|mark|male|masculin|ptd|pte/i.test(name); var isFemaleVoice = /maria|francisca|luciana|thalita|brenda|elza|giovanna|leila|leticia|manuela|yara|aria|jenny|samantha|zira|michelle|ana|ava|emma|sara|female|feminin|ptb/i.test(name); if (isMaleVoice) score += 220; if (isFemaleVoice) score -= 240;
     if (/espeak|compact|festival|pico|rhvoice|mbrola|eloquence/i.test(name)) score -= 120;
     if (/samsung/i.test(name) && v.localService !== false) score -= 45;
     return score;
@@ -450,7 +449,7 @@
             }
           }
           var p = Number(utter.pitch);
-          if (!isFinite(p) || p < 0.94 || p > 1.06) utter.pitch = 1.0;
+          var chosenName = String((utter.voice && utter.voice.name) || ""); var chosenIsMale = /antonio|daniel|felipe|fabio|ricardo|andrew|brian|guy|christopher|davis|eric|alex|matthew|steffan|male|masculin|ptd|pte/i.test(chosenName); utter.pitch = chosenIsMale ? 0.96 : 0.90;
           var r = Number(utter.rate);
           if (!isFinite(r) || (r >= 0.76 && r <= 0.91)) utter.rate = 0.98;
           else if (r > 0 && r < 0.76) utter.rate = 0.78;
