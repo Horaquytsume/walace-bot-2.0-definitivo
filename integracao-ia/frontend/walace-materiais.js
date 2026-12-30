@@ -238,7 +238,7 @@
 
       /* Banners ilustrados 3D nos painéis de Música, Vídeos e Materiais */
       ".wm-hero-banner { width: 100%; border-radius: 14px; overflow: hidden; margin-bottom: 12px; border: 1px solid rgba(56,189,248,0.35); background: #020617; }",
-      ".wm-hero-banner img { display: block; width: 100%; height: auto; max-height: 210px; object-fit: cover; }",
+      ".wm-hero-banner img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 340px; object-fit: cover; object-position: center 20%; }",
 
       /* Modal de Gírias e Novos Materiais */
       "#walaceMateriaisBackdrop { position: fixed; inset: 0; z-index: 10025; background: rgba(2,6,23,0.84); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }",
