@@ -4,45 +4,72 @@
   if (window.__walaceUiPolishLoaded) return;
   window.__walaceUiPolishLoaded = true;
 
+  var WELCOME_BANNER_SRC = "assets/img/banner-bem-vindo.jpg";
+  var VOCAB_MASCOT_ICON_SRC = "assets/img/icon-vocab-walace-3d.png";
+
+  function makeStar3dSvg() {
+    return (
+      '<svg class="wup-star-svg" viewBox="0 0 48 48" width="42" height="42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      "<defs>" +
+      '<linearGradient id="wupGoldStar" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#fef9c3"/>' +
+      '<stop offset="38%" stop-color="#facc15"/>' +
+      '<stop offset="78%" stop-color="#f59e0b"/>' +
+      '<stop offset="100%" stop-color="#b45309"/>' +
+      "</linearGradient>" +
+      '<radialGradient id="wupGoldSheen" cx="35%" cy="28%" r="55%">' +
+      '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>' +
+      '<stop offset="100%" stop-color="#facc15" stop-opacity="0"/>' +
+      "</radialGradient>" +
+      "</defs>" +
+      '<path d="M24 3.5l6.1 12.4 13.7 2-9.9 9.6 2.3 13.6L24 34.7 11.8 41.1l2.3-13.6-9.9-9.6 13.7-2L24 3.5z" fill="url(#wupGoldStar)" stroke="#fef08a" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<path d="M24 5.5l5.4 11 12.1 1.8-8.8 8.5 2.1 12-10.8-5.7-10.8 5.7 2.1-12-8.8-8.5 12.1-1.8L24 5.5z" fill="url(#wupGoldSheen)"/>' +
+      "</svg>"
+    );
+  }
+
   function make3dIcon(kind) {
+    if (kind === "vocabulario") {
+      return (
+        '<span class="wup-ico wup-ico-mascot" aria-hidden="true">' +
+        '<img src="' +
+        VOCAB_MASCOT_ICON_SRC +
+        '" alt="" loading="lazy" decoding="async">' +
+        "</span>"
+      );
+    }
     var defs = {
       ofensiva:
-        '<defs><linearGradient id="gOf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs>' +
-        '<path d="M12 2.5C13.5 6 17.5 8 17.5 13a5.5 5.5 0 1 1-11 0c0-2.7 1.4-4.7 2.8-6.4.2 1.7 1.2 2.6 2.1 2.9-.4-2.5-.2-5 .6-7z" fill="url(#gOf)" stroke="#fef08a" stroke-width="1"/>' +
-        '<path d="M12 11.2c1.4 1.3 2.3 2.5 2.3 4.1a2.3 2.3 0 1 1-4.6 0c0-1.6.9-2.8 2.3-4.1z" fill="#fef9c3"/>',
+        '<defs><linearGradient id="gOf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs>' +
+        '<path d="M12 2.2C13.7 5.8 17.8 8 17.8 13.1a5.8 5.8 0 1 1-11.6 0c0-2.8 1.5-4.9 3-6.6.2 1.8 1.2 2.7 2.2 3-.4-2.6-.2-5.1.6-7.3z" fill="url(#gOf)" stroke="#fef9c3" stroke-width="1.1"/>' +
+        '<path d="M12 11.2c1.5 1.3 2.4 2.6 2.4 4.2a2.4 2.4 0 1 1-4.8 0c0-1.6.9-2.9 2.4-4.2z" fill="#fef9c3"/>',
       meta:
-        '<defs><linearGradient id="gMt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>' +
-        '<circle cx="12" cy="13" r="7.5" fill="url(#gMt)" stroke="#fde047" stroke-width="1.6"/>' +
-        '<rect x="9.5" y="2.5" width="5" height="2.2" rx="1" fill="#fde047"/>' +
-        '<path d="M12 9v4.2l2.8 1.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+        '<defs><linearGradient id="gMt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs>' +
+        '<circle cx="12" cy="13.2" r="7.5" fill="url(#gMt)" stroke="#fde047" stroke-width="1.7"/>' +
+        '<rect x="9.3" y="2.3" width="5.4" height="2.4" rx="1.1" fill="#fde047"/>' +
+        '<path d="M12 9v4.3l3 1.9" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
       licao:
         '<defs><linearGradient id="gLc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1e40af"/></linearGradient></defs>' +
-        '<path d="M3.5 6.5C3.5 5.4 4.4 4.5 5.5 4.5H11c1 0 1 .7 1 1.5v12.5c0-.6-.6-1.2-1.5-1.2H5.5a2 2 0 0 1-2-2V6.5z" fill="url(#gLc)" stroke="#fde047" stroke-width="1.2"/>' +
-        '<path d="M20.5 6.5c0-1.1-.9-2-2-2H13c-1 0-1 .7-1 1.5v12.5c0-.6.6-1.2 1.5-1.2h5a2 2 0 0 0 2-2V6.5z" fill="#38bdf8" stroke="#fde047" stroke-width="1.2"/>' +
-        '<line x1="6" y1="8.5" x2="9.5" y2="8.5" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>' +
-        '<line x1="14.5" y1="8.5" x2="18" y2="8.5" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>',
+        '<path d="M3.4 6.5C3.4 5.4 4.3 4.5 5.4 4.5H11c1 0 1 .7 1 1.5v12.6c0-.6-.6-1.2-1.5-1.2H5.4a2 2 0 0 1-2-2V6.5z" fill="url(#gLc)" stroke="#fde047" stroke-width="1.3"/>' +
+        '<path d="M20.6 6.5c0-1.1-.9-2-2-2H13c-1 0-1 .7-1 1.5v12.6c0-.6.6-1.2 1.5-1.2h5.1a2 2 0 0 0 2-2V6.5z" fill="#38bdf8" stroke="#fde047" stroke-width="1.3"/>' +
+        '<line x1="6" y1="8.6" x2="9.6" y2="8.6" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<line x1="14.4" y1="8.6" x2="18" y2="8.6" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>',
       medalha:
-        '<defs><linearGradient id="gMd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>' +
-        '<path d="M8 2.5h3.2l1 5.5H9.2L8 2.5zm8 0h-3.2l-1 5.5h3l1.2-5.5z" fill="#2563eb"/>' +
-        '<circle cx="12" cy="14.5" r="6" fill="url(#gMd)" stroke="#fef9c3" stroke-width="1.4"/>' +
-        '<polygon points="12,10.5 13.2,13 16,13.4 14,15.3 14.5,18 12,16.7 9.5,18 10,15.3 8,13.4 10.8,13" fill="#ffffff"/>',
+        '<defs><linearGradient id="gMd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>' +
+        '<path d="M7.8 2.4h3.4l1 5.6H9L7.8 2.4zm8.4 0h-3.4l-1 5.6h3.2l1.2-5.6z" fill="#38bdf8"/>' +
+        '<circle cx="12" cy="14.6" r="6.2" fill="url(#gMd)" stroke="#fef9c3" stroke-width="1.5"/>' +
+        '<polygon points="12,10.4 13.3,13 16.1,13.4 14,15.4 14.5,18.2 12,16.8 9.5,18.2 10,15.4 7.9,13.4 10.7,13" fill="#ffffff"/>',
       aprendiz:
-        '<defs><linearGradient id="gAp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>' +
-        '<polygon points="12,2.5 14.9,8.4 21.4,9.3 16.7,13.9 17.8,20.4 12,17.3 6.2,20.4 7.3,13.9 2.6,9.3 9.1,8.4" fill="url(#gAp)" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>' +
-        '<circle cx="12" cy="12" r="2.2" fill="#fffbeb"/>',
+        '<defs><linearGradient id="gAp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="55%" stop-color="#facc15"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>' +
+        '<polygon points="12,2.4 15,8.4 21.6,9.4 16.8,14 17.9,20.6 12,17.5 6.1,20.6 7.2,14 2.4,9.4 9,8.4" fill="url(#gAp)" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/>' +
+        '<circle cx="12" cy="12.1" r="2.2" fill="#fffbeb"/>',
       resumo:
         '<defs><linearGradient id="gRs" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs>' +
-        '<rect x="5" y="4" width="14" height="17" rx="2.5" fill="url(#gRs)" stroke="#fde047" stroke-width="1.4"/>' +
-        '<rect x="8.5" y="2.2" width="7" height="3.2" rx="1.2" fill="#fde047"/>' +
+        '<rect x="4.8" y="4" width="14.4" height="17" rx="2.6" fill="url(#gRs)" stroke="#fde047" stroke-width="1.5"/>' +
+        '<rect x="8.4" y="2.1" width="7.2" height="3.3" rx="1.2" fill="#fde047"/>' +
         '<line x1="8" y1="10" x2="16" y2="10" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>' +
-        '<line x1="8" y1="13.5" x2="16" y2="13.5" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>' +
-        '<line x1="8" y1="17" x2="13" y2="17" stroke="#fde047" stroke-width="1.7" stroke-linecap="round"/>',
-      vocabulario:
-        '<defs><linearGradient id="gVb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs>' +
-        '<rect x="4" y="3.5" width="13.5" height="17" rx="2.5" fill="url(#gVb)" stroke="#fde047" stroke-width="1.4"/>' +
-        '<text x="10.7" y="13.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="8.5" font-weight="900">AZ</text>' +
-        '<circle cx="17.5" cy="17" r="3.2" fill="#0ea5e9" stroke="#fef08a" stroke-width="1.3"/>' +
-        '<line x1="19.8" y1="19.3" x2="21.8" y2="21.3" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>'
+        '<line x1="8" y1="13.6" x2="16" y2="13.6" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>' +
+        '<line x1="8" y1="17.1" x2="13.2" y2="17.1" stroke="#fde047" stroke-width="1.7" stroke-linecap="round"/>'
     };
     return (
       '<span class="wup-ico" aria-hidden="true">' +
@@ -57,38 +84,102 @@
     var st = document.createElement("style");
     st.id = "walaceUiPolishStyles";
     st.textContent = [
-      /* 1. Cabeçalho em ordem + imagem com proporção original sem perda de qualidade */
-      "header.topbar { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 10px 14px !important; border-radius: 18px !important; overflow: hidden !important; position: relative !important; min-height: 76px !important; max-height: none !important; }",
-      "header.topbar img.topbar-bg { width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center !important; image-rendering: -webkit-optimize-contrast; }",
-      "#wuxStickyBar img, .wux-banner-img { width: 100% !important; height: auto !important; aspect-ratio: 1568 / 312 !important; object-fit: contain !important; max-height: 112px !important; image-rendering: auto !important; }",
-      "header.topbar .brand { position: relative !important; z-index: 2 !important; display: flex !important; align-items: center !important; gap: 10px !important; }",
-      "header.topbar .row { position: relative !important; z-index: 2 !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 8px !important; margin-left: auto !important; }",
-
-      /* 2. Zero integrado diretamente dentro da estrela (tira o zero solto!) */
-      "header.topbar .star-pill { position: relative !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 48px !important; height: 48px !important; min-width: 48px !important; min-height: 48px !important; padding: 0 !important; border-radius: 14px !important; background: linear-gradient(135deg, #0b2545, #1e3a8a) !important; border: 2px solid #f59e0b !important; box-shadow: 0 4px 14px rgba(245,158,11,0.45) !important; overflow: visible !important; }",
-      "header.topbar .star-pill .star-symbol { position: absolute !important; inset: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; font-size: 36px !important; line-height: 1 !important; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45)); margin: 0 !important; }",
-      "header.topbar .star-pill b#stars { position: relative !important; z-index: 3 !important; font-size: 13px !important; font-weight: 900 !important; color: #0f172a !important; text-shadow: 0 1px 0 rgba(255,255,255,0.85) !important; line-height: 1 !important; margin: 2px 0 0 0 !important; padding: 0 !important; background: transparent !important; }",
-
-      /* 3. Barra de status (#wlab-streak-bar) organizada com ícones 3D padronizados */
-      "#wlab-streak-bar { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; padding: 10px 12px !important; border-radius: 18px !important; }",
+      "img { image-rendering: auto !important; }",
+      "html { scroll-padding-bottom: 196px !important; }",
+      "#wuxStickyBar { background: linear-gradient(90deg, #071226 0%, #0b2545 50%, #071226 100%) !important; padding: 0 10px !important; gap: 8px !important; }",
+      "#wuxStickyBar .wux-sticky-bg { display: none !important; }",
+      "#wuxStickyBar::after { display: none !important; }",
+      "#wuxStickyTitle { flex: 1 1 auto !important; min-width: 0 !important; justify-content: center !important; overflow: hidden !important; }",
+      "#wuxStickyBadge { max-width: 100% !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }",
+      "header.topbar { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; position: relative !important; top: auto !important; width: 100% !important; max-width: 1200px !important; min-height: 64px !important; height: auto !important; max-height: none !important; aspect-ratio: auto !important; padding: 10px 14px !important; margin: 4px auto 10px auto !important; border-radius: 16px !important; background: linear-gradient(135deg, #0b1f44 0%, #163b72 58%, #0f2952 100%) !important; border: 1.5px solid rgba(56, 189, 248, 0.42) !important; box-shadow: 0 8px 22px rgba(2, 6, 23, 0.35) !important; overflow: visible !important; }",
+      "header.topbar img.topbar-bg { display: none !important; }",
+      "header.topbar::before { display: none !important; }",
+      "header.topbar > .brand { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; clip: auto !important; clip-path: none !important; overflow: visible !important; white-space: normal !important; display: flex !important; align-items: center !important; gap: 10px !important; flex: 1 1 auto !important; min-width: 0 !important; z-index: 2 !important; }",
+      "header.topbar > .brand > div { min-width: 0 !important; flex: 1 1 auto !important; }",
+      "header.topbar .brand h1 { margin: 0 !important; padding: 0 !important; font-size: clamp(1rem, 4.1vw, 1.38rem) !important; font-weight: 800 !important; line-height: 1.2 !important; color: #ffffff !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; text-shadow: 0 1px 6px rgba(0,0,0,0.45) !important; }",
+      "header.topbar .brand .brand-sub { display: block !important; font-size: clamp(0.72rem, 2.8vw, 0.86rem) !important; color: #bae6fd !important; line-height: 1.2 !important; margin-top: 2px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }",
+      "header.topbar > .row { position: relative !important; inset: auto !important; display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-end !important; gap: 8px !important; flex-shrink: 0 !important; margin-left: auto !important; z-index: 2 !important; pointer-events: auto !important; }",
+      "header.topbar button.calm-btn#bCalm, header.topbar button.icon-btn#bSet { position: relative !important; left: auto !important; top: auto !important; width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; padding: 0 !important; border-radius: 12px !important; border: 1.5px solid rgba(125, 211, 252, 0.45) !important; background: rgba(15, 23, 42, 0.72) !important; color: #f8fafc !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 18px !important; line-height: 1 !important; cursor: pointer !important; pointer-events: auto !important; box-shadow: 0 3px 10px rgba(2, 6, 23, 0.35) !important; transition: transform 0.16s ease, background 0.2s ease !important; }",
+      "header.topbar button.calm-btn#bCalm::after { content: '\uD83E\uDDD8'; font-size: 19px; line-height: 1; }",
+      "header.topbar button.icon-btn#bSet::after { content: '\u2699\uFE0F'; font-size: 19px; line-height: 1; }",
+      "header.topbar button.calm-btn#bCalm:hover, header.topbar button.icon-btn#bSet:hover { background: #0369a1 !important; transform: translateY(-1px); }",
+      "#wupWelcomeBanner { grid-column: 1 / -1 !important; width: 100% !important; max-width: 1200px !important; margin: 0 auto 12px auto !important; border-radius: 18px !important; overflow: hidden !important; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important; border: 2px solid #7dd3fc !important; box-shadow: 0 10px 26px rgba(14, 116, 144, 0.18) !important; line-height: 0 !important; }",
+      "#wupWelcomeBanner img { display: block !important; width: 100% !important; height: auto !important; aspect-ratio: 4 / 1 !important; object-fit: contain !important; object-position: center !important; background: #e0f2fe !important; }",
+      "header.topbar .star-pill { position: relative !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 48px !important; height: 48px !important; min-width: 48px !important; min-height: 48px !important; padding: 0 !important; border-radius: 14px !important; background: linear-gradient(145deg, #0b2545, #1e3a8a) !important; border: 2px solid #f59e0b !important; box-shadow: inset 0 1px 2px rgba(255,255,255,0.35), 0 4px 14px rgba(245, 158, 11, 0.42) !important; overflow: visible !important; flex-shrink: 0 !important; pointer-events: auto !important; }",
+      "header.topbar .star-pill .star-symbol { position: absolute !important; inset: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; margin: 0 !important; padding: 0 !important; pointer-events: none !important; z-index: 1 !important; }",
+      "header.topbar .star-pill .wup-star-svg { width: 40px !important; height: 40px !important; display: block !important; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)); }",
+      "header.topbar .star-pill b#stars { position: absolute !important; inset: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; z-index: 3 !important; font-size: 13px !important; font-weight: 900 !important; letter-spacing: -0.02em !important; color: #0f172a !important; text-shadow: 0 1px 0 rgba(255,255,255,0.92), 0 0 6px rgba(254, 240, 138, 0.95) !important; line-height: 1 !important; margin: 2px 0 0 0 !important; padding: 0 !important; background: transparent !important; pointer-events: none !important; }",
+      "#wlab-streak-bar { grid-column: 1 / -1 !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; padding: 10px 12px !important; border-radius: 18px !important; }",
       "#wlab-streak-bar .wlab-stat-group { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px !important; }",
-      "#wlab-streak-bar .wlab-pill, #wlab-streak-bar .wlab-btn, #wlab-streak-bar .wlab-btn-ghost { display: inline-flex !important; align-items: center !important; gap: 7px !important; min-height: 40px !important; padding: 5px 11px 5px 6px !important; border-radius: 13px !important; font-weight: 700 !important; font-size: 13px !important; line-height: 1.2 !important; }",
-      ".wup-ico { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 28px !important; height: 28px !important; min-width: 28px !important; border-radius: 9px !important; background: linear-gradient(135deg, #0f172a, #1e3a8a) !important; border: 1.5px solid #f59e0b !important; box-shadow: inset 0 1px 2px rgba(255,255,255,0.35), 0 2px 6px rgba(0,0,0,0.35) !important; flex-shrink: 0 !important; }",
+      "#wlab-streak-bar .wlab-pill, #wlab-streak-bar .wlab-btn, #wlab-streak-bar .wlab-btn-ghost { display: inline-flex !important; align-items: center !important; gap: 8px !important; min-height: 44px !important; padding: 5px 12px 5px 6px !important; border-radius: 13px !important; font-weight: 700 !important; font-size: 13px !important; line-height: 1.2 !important; }",
+      ".wup-ico { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 32px !important; height: 32px !important; min-width: 32px !important; min-height: 32px !important; border-radius: 10px !important; background: linear-gradient(145deg, #0b2545 0%, #1d4ed8 100%) !important; border: 2px solid #f59e0b !important; box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.38), 0 3px 8px rgba(2, 6, 23, 0.42) !important; flex-shrink: 0 !important; overflow: hidden !important; }",
       ".wup-ico svg { display: block !important; width: 20px !important; height: 20px !important; }",
-
-      /* 4. Padronização visual dos cards de lições (sem distorção e com moldura uniforme) */
-      ".menu button, .menu .lesson-card { border-radius: 16px !important; overflow: hidden !important; }",
-      ".menu button img, .menu .lesson-card img { width: 100% !important; height: auto !important; aspect-ratio: 16 / 10 !important; object-fit: cover !important; border-radius: 12px !important; image-rendering: auto !important; }",
-      ".menu button .em, .menu button .emoji { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 52px !important; height: 52px !important; border-radius: 14px !important; background: linear-gradient(135deg, #0b2545, #1d4ed8) !important; border: 2px solid #f59e0b !important; box-shadow: 0 4px 12px rgba(2,6,23,0.35) !important; font-size: 28px !important; margin: 0 auto 6px !important; }"
+      ".wup-ico.wup-ico-mascot { padding: 0 !important; background: linear-gradient(145deg, #0b2545 0%, #1d4ed8 100%) !important; }",
+      ".wup-ico.wup-ico-mascot img { display: block !important; width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 8px !important; }",
+      ".wup-vocab-head-wrap { display: inline-flex !important; align-items: center !important; gap: 9px !important; }",
+      ".wup-vocab-card-head { display: flex !important; align-items: center !important; gap: 9px !important; width: 100% !important; }",
+      ".wup-vocab-card-meta { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; }",
+      ".wup-vocab-ico { width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; border-radius: 10px !important; border: 2px solid #f59e0b !important; background: linear-gradient(145deg, #0b2545, #1d4ed8) !important; box-shadow: inset 0 1px 2px rgba(255,255,255,0.35), 0 3px 8px rgba(2,6,23,0.4) !important; overflow: hidden !important; flex-shrink: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }",
+      ".wup-vocab-ico img { width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; }",
+      ".quick-bar { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: center !important; gap: 10px !important; }",
+      ".quick-bar .action-art-button#qAudio { width: auto !important; max-width: 162px !important; min-height: 44px !important; padding: 2px !important; border-radius: 16px !important; overflow: visible !important; transition: transform 0.18s ease, filter 0.2s ease !important; }",
+      ".quick-bar .action-art-button#qAudio .action-art { display: block !important; width: 100% !important; max-width: 158px !important; height: auto !important; max-height: 62px !important; aspect-ratio: 780 / 315 !important; object-fit: contain !important; filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.58)) drop-shadow(0 3px 8px rgba(15, 23, 42, 0.35)) !important; }",
+      ".quick-bar .action-art-button#qAudio:hover:not([disabled]) { transform: translateY(-1px) scale(1.03) !important; filter: brightness(1.07) drop-shadow(0 0 14px rgba(250, 204, 21, 0.65)) !important; }",
+      ".menu button, .menu .lesson-card, .menu button.lesson-art-card { border-radius: 16px !important; overflow: hidden !important; transition: transform 0.2s ease, box-shadow 0.2s ease !important; }",
+      ".menu button.lesson-art-card:hover, .menu .lesson-card:hover { transform: translateY(-3px) scale(1.015); box-shadow: 0 12px 26px rgba(2, 6, 23, 0.28) !important; }",
+      ".menu button img, .menu .lesson-card img, .menu button.lesson-art-card img.lesson-art { display: block !important; width: 100% !important; height: auto !important; aspect-ratio: auto !important; max-height: none !important; object-fit: contain !important; border-radius: 12px !important; }",
+      ".menu button .em, .menu button .emoji { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 52px !important; height: 52px !important; border-radius: 14px !important; background: linear-gradient(145deg, #0b2545, #1d4ed8) !important; border: 2px solid #f59e0b !important; box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35) !important; font-size: 28px !important; margin: 0 auto 6px !important; }",
+      "body { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)) !important; }",
+      "main { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)) !important; }",
+      "#view { padding-bottom: 40px !important; }",
+      ".foot-meta { margin-bottom: 24px !important; }",
+      "@media (max-width: 480px) {",
+      "  header.topbar { padding: 8px 10px !important; gap: 6px !important; }",
+      "  header.topbar > .row { gap: 6px !important; }",
+      "  header.topbar .star-pill { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }",
+      "  header.topbar .star-pill .wup-star-svg { width: 36px !important; height: 36px !important; }",
+      "  header.topbar button.calm-btn#bCalm, header.topbar button.icon-btn#bSet { width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; }",
+      "  .quick-bar .action-art-button#qAudio { max-width: 144px !important; }",
+      "  .quick-bar .action-art-button#qAudio .action-art { max-width: 140px !important; max-height: 54px !important; }",
+      "}"
     ].join("\n");
     document.head.appendChild(st);
+  }
+
+  function ensureWelcomeBanner() {
+    if (document.getElementById("wupWelcomeBanner")) return;
+    var main = document.querySelector("main");
+    var topbar = document.querySelector("header.topbar");
+    if (!main || !topbar) return;
+    var sec = document.createElement("section");
+    sec.id = "wupWelcomeBanner";
+    sec.setAttribute("aria-label", "Bem-vindo ao Walace Bot");
+    sec.innerHTML =
+      '<img src="' +
+      WELCOME_BANNER_SRC +
+      '" alt="Bem-vindo ao Walace Bot — Seu Professor de Inglês 3D" decoding="async" fetchpriority="high">';
+    topbar.insertAdjacentElement("afterend", sec);
+  }
+
+  function upgradeStarCounter() {
+    var pill = document.querySelector("header.topbar .star-pill");
+    if (!pill) return;
+    var sym = pill.querySelector(".star-symbol");
+    if (sym && !sym.querySelector(".wup-star-svg")) {
+      sym.innerHTML = makeStar3dSvg();
+    }
   }
 
   function applyIconToEl(el, kind, emojiRegex) {
     if (!el) return;
     var existing = el.querySelector(".wup-ico");
     var txtNode = el.querySelector(".wup-txt");
-    if (existing && txtNode) return;
+    if (existing && txtNode) {
+      if (kind === "vocabulario" && !existing.classList.contains("wup-ico-mascot")) {
+        existing.outerHTML = make3dIcon("vocabulario");
+      }
+      return;
+    }
     var raw = (el.textContent || "").replace(emojiRegex, "").trim();
     el.innerHTML = make3dIcon(kind) + '<span class="wup-txt">' + raw + "</span>";
   }
@@ -98,33 +189,32 @@
     if (!bar) return;
 
     var p1 = document.getElementById("wlab-streak-days");
-    if (p1) applyIconToEl(p1, "ofensiva", /^[\s🔥]+/);
+    if (p1) applyIconToEl(p1, "ofensiva", /^[\s\uD83D\uDD25]+/);
 
     var p2 = document.getElementById("wlab-min-goal");
-    if (p2) applyIconToEl(p2, "meta", /^[\s⏱️⏰]+/);
+    if (p2) applyIconToEl(p2, "meta", /^[\s\u23F1\uFE0F\u23F0]+/);
 
     var p5 = document.getElementById("wlab-xp-pill");
-    if (p5) applyIconToEl(p5, "aprendiz", /^[\s⭐✨]+/);
+    if (p5) applyIconToEl(p5, "aprendiz", /^[\s\u2B50\u2728]+/);
 
     var pills = bar.querySelectorAll(".wlab-pill");
     for (var i = 0; i < pills.length; i++) {
       var el = pills[i];
       if (el.id === "wlab-streak-days" || el.id === "wlab-min-goal" || el.id === "wlab-xp-pill") continue;
       var t = el.textContent || "";
-      if (/trilha|liç/i.test(t)) applyIconToEl(el, "licao", /^[\s📚📖]+/);
-      else if (/medalh/i.test(t)) applyIconToEl(el, "medalha", /^[\s🏅🏆]+/);
+      if (/trilha|liç/i.test(t)) applyIconToEl(el, "licao", /^[\s\uD83D\uDCDA\uD83D\uDCD6]+/);
+      else if (/medalh/i.test(t)) applyIconToEl(el, "medalha", /^[\s\uD83C\uDFC5\uD83C\uDFC6]+/);
     }
 
     var btns = bar.querySelectorAll("button, a");
     for (var j = 0; j < btns.length; j++) {
       var b = btns[j];
       var bt = b.textContent || "";
-      if (/resumo da aula/i.test(bt)) applyIconToEl(b, "resumo", /^[\s📋📝]+/);
-      else if (/vocabul/i.test(bt)) applyIconToEl(b, "vocabulario", /^[\s📚📖]+/);
+      if (/resumo da aula/i.test(bt)) applyIconToEl(b, "resumo", /^[\s\uD83D\uDCCB\uD83D\uDCDD]+/);
+      else if (/vocabul/i.test(bt)) applyIconToEl(b, "vocabulario", /^[\s\uD83D\uDCDA\uD83D\uDCD6]+/);
     }
 
-    // Garante botão de Vocabulário 30K organizado na barra com ícone 3D
-    if (!document.getElementById("wupVocabBtn")) {
+    if (!document.getElementById("wupVocabBtn") && !bar.querySelector("#walaceVocab30kOpenBtn")) {
       var groups = bar.querySelectorAll(".wlab-stat-group");
       var targetGroup = groups.length > 1 ? groups[1] : bar;
       var vBtn = document.createElement("button");
@@ -144,11 +234,47 @@
     }
   }
 
+  function upgradeVocabCards() {
+    var titles = document.querySelectorAll(".v30k-plan-title");
+    for (var t = 0; t < titles.length; t++) {
+      var titleEl = titles[t];
+      if (titleEl.querySelector(".wup-ico-mascot")) continue;
+      var clean = (titleEl.textContent || "").replace(/^[\s\uD83D\uDCDA\uD83D\uDCD6]+/, "").trim();
+      titleEl.innerHTML =
+        '<span class="wup-vocab-head-wrap">' +
+        make3dIcon("vocabulario") +
+        "<span>" +
+        clean +
+        "</span></span>";
+    }
+
+    var cards = document.querySelectorAll(".v30k-plan-item, .v30k-card");
+    for (var c = 0; c < cards.length; c++) {
+      var card = cards[c];
+      if (card.querySelector(".wup-vocab-ico")) continue;
+      var row = card.querySelector(".v30k-plan-row, .v30k-top") || card.firstElementChild;
+      if (!row) continue;
+      var ico = document.createElement("span");
+      ico.className = "wup-vocab-ico";
+      ico.setAttribute("aria-hidden", "true");
+      ico.innerHTML =
+        '<img src="' +
+        VOCAB_MASCOT_ICON_SRC +
+        '" alt="" loading="lazy" decoding="async">';
+      var head = document.createElement("div");
+      head.className = "wup-vocab-card-head";
+      row.parentNode.insertBefore(head, row);
+      head.appendChild(ico);
+      row.classList.add("wup-vocab-card-meta");
+      head.appendChild(row);
+    }
+  }
+
   function keepDynamicTextsWithIcons() {
     var ids = [
-      { id: "wlab-streak-days", kind: "ofensiva", re: /^[\s🔥]+/ },
-      { id: "wlab-min-goal", kind: "meta", re: /^[\s⏱️⏰]+/ },
-      { id: "wlab-xp-pill", kind: "aprendiz", re: /^[\s⭐✨]+/ }
+      { id: "wlab-streak-days", kind: "ofensiva", re: /^[\s\uD83D\uDD25]+/ },
+      { id: "wlab-min-goal", kind: "meta", re: /^[\s\u23F1\uFE0F\u23F0]+/ },
+      { id: "wlab-xp-pill", kind: "aprendiz", re: /^[\s\u2B50\u2728]+/ }
     ];
     for (var i = 0; i < ids.length; i++) {
       var item = ids[i];
@@ -161,21 +287,34 @@
 
   function boot() {
     injectStyles();
+    ensureWelcomeBanner();
+    upgradeStarCounter();
     upgradeStreakBar();
+    upgradeVocabCards();
     keepDynamicTextsWithIcons();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
   window.addEventListener("load", function () {
-    setTimeout(boot, 350);
-    setTimeout(boot, 1400);
+    setTimeout(boot, 300);
+    setTimeout(boot, 1200);
+    setTimeout(boot, 2500);
   });
 
   if (window.MutationObserver) {
+    var rafPending = false;
     var obs = new MutationObserver(function () {
-      upgradeStreakBar();
-      keepDynamicTextsWithIcons();
+      if (rafPending) return;
+      rafPending = true;
+      setTimeout(function () {
+        rafPending = false;
+        ensureWelcomeBanner();
+        upgradeStarCounter();
+        upgradeStreakBar();
+        upgradeVocabCards();
+        keepDynamicTextsWithIcons();
+      }, 120);
     });
     obs.observe(document.documentElement, { childList: true, subtree: true });
   }
