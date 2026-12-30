@@ -526,3 +526,41 @@ a.wlab-btn-ghost,
 @media (max-width: 360px) { .v30k-plan-chips { grid-template-columns: minmax(0, 1fr) !important; } }
 .v30k-plan-btns { flex-wrap: wrap !important; }
 .v30k-plan-w { overflow-wrap: anywhere !important; }
+/* v27: Nitidez de fontes no desktop e cards de vocabulario padronizados */
+html, body {
+  -webkit-font-smoothing: subpixel-antialiased;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: optimizeLegibility;
+}
+.v30k-plan-item,
+.v30k-card,
+.wlab-pill,
+.wlab-btn,
+.wlab-btn-ghost {
+  will-change: auto !important;
+  backface-visibility: visible !important;
+}
+.v30k-plan-item,
+.v30k-card {
+  padding: 14px 16px !important;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98)) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.34) !important;
+  box-shadow: 0 6px 16px rgba(2, 6, 23, 0.28) !important;
+}
+.v30k-plan-item:hover,
+.v30k-card:hover {
+  transform: translateY(-2px) !important;
+  border-color: rgba(125, 211, 252, 0.78) !important;
+  box-shadow: 0 10px 22px rgba(2, 132, 199, 0.24) !important;
+}
+@media (min-width: 900px) {
+  body, button, input, select, textarea, p, span, h1, h2, h3, h4 {
+    -webkit-font-smoothing: subpixel-antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .menu button.lesson-art-card:hover,
+  .menu .lesson-card:hover,
+  .quick-bar .action-art-button#qAudio:hover:not([disabled]) {
+    transform: translateY(-2px) !important;
+  }
+}
