@@ -1,4 +1,4 @@
-const CACHE_NAME = "walace-bot-v11-cache-v27";
+const CACHE_NAME = "walace-bot-v11-cache-v28";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -23,7 +23,7 @@ const PRECACHE_URLS = [
   "./assets/img/icon-bot-calmo.png",
   "./assets/img/icon-bot-agitado.png",
   "./assets/img/icon-bot-cansado.png",
-  "./integracao-ia/frontend/walace-ui-polish.js?v=26"
+  "./integracao-ia/frontend/walace-ui-polish.js?v=28"
 ];
 
 self.addEventListener("install", (event) => {
