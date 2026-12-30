@@ -9,14 +9,14 @@ if (window.WalaceAI) { window.WalaceAI.configure({ enabled: true, endpoint: "htt
     target.appendChild(themeLink);
   }
   var scripts = [
-    "integracao-ia/frontend/walace-chat.js?v=20",
+    "integracao-ia/frontend/walace-chat.js?v=21",
     "integracao-ia/frontend/walace-enhancements.js",
-    "integracao-ia/frontend/walace-3d-lipsync.js",
+    "integracao-ia/frontend/walace-3d-lipsync.js?v=21",
     "integracao-ia/frontend/walace-v2-upgrade.js",
     "integracao-ia/frontend/walace-ux-gestures.js",
     "integracao-ia/frontend/walace-videos.js",
-    "integracao-ia/frontend/walace-materiais.js",
-    "integracao-ia/frontend/walace-ui-polish.js?v=20"
+    "integracao-ia/frontend/walace-materiais.js?v=21",
+    "integracao-ia/frontend/walace-ui-polish.js?v=21"
   ];
   for (var i = 0; i < scripts.length; i++) {
     var src = scripts[i];
@@ -35,7 +35,8 @@ if (window.WalaceAI) { window.WalaceAI.configure({ enabled: true, endpoint: "htt
   }
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function (reg) { document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") reg.update().catch(function () {}); }); }).catch(function () {});
     });
+    var reloaded = false; navigator.serviceWorker.addEventListener("controllerchange", function () { if (!reloaded) { reloaded = true; window.location.reload(); } });
   }
 })();
