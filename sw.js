@@ -1,4 +1,4 @@
-const CACHE_NAME = "walace-bot-v11-cache-v11";
+const CACHE_NAME = "walace-bot-v11-cache-v12";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
