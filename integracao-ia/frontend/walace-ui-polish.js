@@ -6,6 +6,12 @@
 
   var WELCOME_BANNER_SRC = "assets/img/banner-bem-vindo.jpg";
   var VOCAB_MASCOT_ICON_SRC = "assets/img/icon-vocab-walace-3d.png";
+  var ENTRADA_BOT_ICONS = {
+    Calmo: "assets/img/icon-bot-calmo.png",
+    Agitado: "assets/img/icon-bot-agitado.png",
+    Cansado: "assets/img/icon-bot-cansado.png",
+    Ouvir: "assets/img/icon-vocab-walace-3d.png"
+  };
 
   function makeStar3dSvg() {
     return (
@@ -69,7 +75,23 @@
         '<rect x="8.4" y="2.1" width="7.2" height="3.3" rx="1.2" fill="#fde047"/>' +
         '<line x1="8" y1="10" x2="16" y2="10" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>' +
         '<line x1="8" y1="13.6" x2="16" y2="13.6" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>' +
-        '<line x1="8" y1="17.1" x2="13.2" y2="17.1" stroke="#fde047" stroke-width="1.7" stroke-linecap="round"/>'
+        '<line x1="8" y1="17.1" x2="13.2" y2="17.1" stroke="#fde047" stroke-width="1.7" stroke-linecap="round"/>',
+      imagens:
+        '<defs><linearGradient id="gIm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>' +
+        '<rect x="3.5" y="4.5" width="17" height="15" rx="2.8" fill="url(#gIm)" stroke="#fde047" stroke-width="1.5"/>' +
+        '<circle cx="8.8" cy="9.5" r="2" fill="#fef08a"/>' +
+        '<path d="M5.5 17.5l4.2-4.6 3.1 3.1 2.4-2.5 3.3 4H5.5z" fill="#e0f2fe"/>',
+      praticar:
+        '<defs><linearGradient id="gPr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>' +
+        '<circle cx="12" cy="12" r="8" fill="#1d4ed8" stroke="#fde047" stroke-width="1.6"/>' +
+        '<circle cx="12" cy="12" r="4.6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.3"/>' +
+        '<circle cx="12" cy="12" r="2" fill="url(#gPr)"/>',
+      mic:
+        '<defs><linearGradient id="gMc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>' +
+        '<rect x="9" y="3.5" width="6" height="10" rx="3" fill="url(#gMc)" stroke="#ffffff" stroke-width="1.2"/>' +
+        '<path d="M6.5 11.5a5.5 5.5 0 0 0 11 0" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<line x1="12" y1="17" x2="12" y2="20.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<line x1="9" y1="20.5" x2="15" y2="20.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>'
     };
     return (
       '<span class="wup-ico" aria-hidden="true">' +
@@ -79,6 +101,22 @@
     );
   }
 
+  function makeEntradaOptionIcon(val) {
+    if (ENTRADA_BOT_ICONS[val]) {
+      return (
+        '<span class="wup-ent-ico wup-ent-ico-img" aria-hidden="true">' +
+        '<img src="' +
+        ENTRADA_BOT_ICONS[val] +
+        '" alt="" decoding="async">' +
+        "</span>"
+      );
+    }
+    if (/min/i.test(val)) return make3dIcon("meta").replace("wup-ico", "wup-ico wup-ent-ico");
+    if (/imagen/i.test(val)) return make3dIcon("imagens").replace("wup-ico", "wup-ico wup-ent-ico");
+    if (/pratic/i.test(val)) return make3dIcon("praticar").replace("wup-ico", "wup-ico wup-ent-ico");
+    return make3dIcon("aprendiz").replace("wup-ico", "wup-ico wup-ent-ico");
+  }
+
   function injectStyles() {
     if (document.getElementById("walaceUiPolishStyles")) return;
     var st = document.createElement("style");
@@ -86,6 +124,25 @@
     st.textContent = [
       "img { image-rendering: auto !important; }",
       "html { scroll-padding-bottom: 196px !important; }",
+      "#entrada .entrada-card { padding: 18px !important; background: linear-gradient(180deg, #0b1630 0%, #0f172a 100%) !important; border: 2px solid #38bdf8 !important; }",
+      "#entrada #wupEntradaBanner { width: 100% !important; margin: 0 0 14px 0 !important; border-radius: 14px !important; overflow: hidden !important; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important; border: 2px solid #7dd3fc !important; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.28) !important; line-height: 0 !important; }",
+      "#entrada #wupEntradaBanner img { display: block !important; width: 100% !important; height: auto !important; aspect-ratio: 4 / 1 !important; object-fit: contain !important; background: #e0f2fe !important; }",
+      "#entrada #entradaTitle.wup-sr-only { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; }",
+      "#entrada .entrada-options { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; margin: 14px 0 16px !important; }",
+      "#entrada button.entrada-choice { display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 10px !important; min-height: 60px !important; padding: 8px 12px !important; border-radius: 15px !important; background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 65%, #1e40af 100%) !important; border: 1.5px solid #60a5fa !important; box-shadow: 0 4px 0 #1e3a8a, 0 8px 16px rgba(2, 6, 23, 0.42), inset 0 1px 1px rgba(255,255,255,0.32) !important; color: #ffffff !important; font-weight: 800 !important; font-size: 0.96rem !important; text-align: left !important; transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease !important; }",
+      "#entrada button.entrada-choice.is-selected, #entrada button.entrada-choice[aria-pressed='true'] { border-color: #fde047 !important; box-shadow: 0 4px 0 #1e3a8a, 0 0 14px rgba(250, 204, 21, 0.52), inset 0 1px 2px rgba(255,255,255,0.4) !important; }",
+      "#entrada button.entrada-choice:active { transform: translateY(2px) !important; box-shadow: 0 2px 0 #1e3a8a, 0 4px 10px rgba(2, 6, 23, 0.35) !important; }",
+      "#entrada .wup-ent-ico { width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; border-radius: 11px !important; overflow: hidden !important; flex-shrink: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }",
+      "#entrada .wup-ent-ico-img { background: linear-gradient(145deg, #0b2545, #1d4ed8) !important; border: 2px solid #f59e0b !important; box-shadow: 0 3px 8px rgba(2, 6, 23, 0.45) !important; }",
+      "#entrada .wup-ent-ico-img img { width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; }",
+      "#entrada #entradaVoiceBtn { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 9px !important; min-height: 50px !important; padding: 8px 20px !important; border-radius: 999px !important; background: linear-gradient(180deg, #38bdf8 0%, #0284c7 55%, #0369a1 100%) !important; border: 1.5px solid #bae6fd !important; box-shadow: 0 4px 0 #075985, 0 8px 18px rgba(2, 132, 199, 0.45), inset 0 1px 2px rgba(255,255,255,0.45) !important; color: #ffffff !important; font-weight: 800 !important; }",
+      "#entrada #entradaVoiceBtn:active { transform: translateY(2px) !important; box-shadow: 0 2px 0 #075985 !important; }",
+      "#entrada .entrada-actions button#entradaSkip, #entrada button#entPular { min-width: 116px !important; min-height: 50px !important; padding: 10px 22px !important; border-radius: 15px !important; background: linear-gradient(180deg, #f87171 0%, #ef4444 45%, #dc2626 100%) !important; border: 2px solid #fca5a5 !important; color: #ffffff !important; font-weight: 900 !important; font-size: 0.98rem !important; letter-spacing: 0.01em !important; text-shadow: 0 1px 2px rgba(127, 29, 29, 0.75) !important; box-shadow: 0 5px 0 #991b1b, 0 10px 20px rgba(220, 38, 38, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.4) !important; transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease !important; }",
+      "#entrada .entrada-actions button#entradaSkip:hover, #entrada button#entPular:hover { filter: brightness(1.07) !important; }",
+      "#entrada .entrada-actions button#entradaSkip:active, #entrada button#entPular:active { transform: translateY(3px) !important; box-shadow: 0 2px 0 #991b1b, 0 4px 10px rgba(220, 38, 38, 0.4) !important; }",
+      "#entrada .entrada-actions button#entradaNext, #entrada .entrada-actions button#entradaClose, #entrada button#entradaStartLesson { min-width: 126px !important; min-height: 50px !important; padding: 10px 22px !important; border-radius: 15px !important; background: linear-gradient(180deg, #4ade80 0%, #22c55e 45%, #16a34a 100%) !important; border: 2px solid #86efac !important; color: #ffffff !important; font-weight: 900 !important; font-size: 0.98rem !important; letter-spacing: 0.01em !important; text-shadow: 0 1px 2px rgba(20, 83, 45, 0.75) !important; box-shadow: 0 5px 0 #15803d, 0 10px 20px rgba(22, 163, 74, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.4) !important; transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease !important; }",
+      "#entrada .entrada-actions button#entradaNext:hover, #entrada .entrada-actions button#entradaClose:hover, #entrada button#entradaStartLesson:hover { filter: brightness(1.07) !important; }",
+      "#entrada .entrada-actions button#entradaNext:active, #entrada .entrada-actions button#entradaClose:active, #entrada button#entradaStartLesson:active { transform: translateY(3px) !important; box-shadow: 0 2px 0 #15803d, 0 4px 10px rgba(22, 163, 74, 0.4) !important; }",
       "#wuxStickyBar { background: linear-gradient(90deg, #071226 0%, #0b2545 50%, #071226 100%) !important; padding: 0 10px !important; gap: 8px !important; }",
       "#wuxStickyBar .wux-sticky-bg { display: none !important; }",
       "#wuxStickyBar::after { display: none !important; }",
@@ -103,8 +160,6 @@
       "header.topbar button.calm-btn#bCalm::after { content: '\uD83E\uDDD8'; font-size: 19px; line-height: 1; }",
       "header.topbar button.icon-btn#bSet::after { content: '\u2699\uFE0F'; font-size: 19px; line-height: 1; }",
       "header.topbar button.calm-btn#bCalm:hover, header.topbar button.icon-btn#bSet:hover { background: #0369a1 !important; transform: translateY(-1px); }",
-      "#wupWelcomeBanner { grid-column: 1 / -1 !important; width: 100% !important; max-width: 1200px !important; margin: 0 auto 12px auto !important; border-radius: 18px !important; overflow: hidden !important; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important; border: 2px solid #7dd3fc !important; box-shadow: 0 10px 26px rgba(14, 116, 144, 0.18) !important; line-height: 0 !important; }",
-      "#wupWelcomeBanner img { display: block !important; width: 100% !important; height: auto !important; aspect-ratio: 4 / 1 !important; object-fit: contain !important; object-position: center !important; background: #e0f2fe !important; }",
       "header.topbar .star-pill { position: relative !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 48px !important; height: 48px !important; min-width: 48px !important; min-height: 48px !important; padding: 0 !important; border-radius: 14px !important; background: linear-gradient(145deg, #0b2545, #1e3a8a) !important; border: 2px solid #f59e0b !important; box-shadow: inset 0 1px 2px rgba(255,255,255,0.35), 0 4px 14px rgba(245, 158, 11, 0.42) !important; overflow: visible !important; flex-shrink: 0 !important; pointer-events: auto !important; }",
       "header.topbar .star-pill .star-symbol { position: absolute !important; inset: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; margin: 0 !important; padding: 0 !important; pointer-events: none !important; z-index: 1 !important; }",
       "header.topbar .star-pill .wup-star-svg { width: 40px !important; height: 40px !important; display: block !important; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)); }",
@@ -134,6 +189,9 @@
       "#view { padding-bottom: 40px !important; }",
       ".foot-meta { margin-bottom: 24px !important; }",
       "@media (max-width: 480px) {",
+      "  #entrada .entrada-options { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }",
+      "  #entrada button.entrada-choice { padding: 7px 9px !important; gap: 8px !important; font-size: 0.9rem !important; }",
+      "  #entrada .wup-ent-ico { width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important; }",
       "  header.topbar { padding: 8px 10px !important; gap: 6px !important; }",
       "  header.topbar > .row { gap: 6px !important; }",
       "  header.topbar .star-pill { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }",
@@ -146,19 +204,37 @@
     document.head.appendChild(st);
   }
 
-  function ensureWelcomeBanner() {
-    if (document.getElementById("wupWelcomeBanner")) return;
-    var main = document.querySelector("main");
-    var topbar = document.querySelector("header.topbar");
-    if (!main || !topbar) return;
-    var sec = document.createElement("section");
-    sec.id = "wupWelcomeBanner";
-    sec.setAttribute("aria-label", "Bem-vindo ao Walace Bot");
-    sec.innerHTML =
-      '<img src="' +
-      WELCOME_BANNER_SRC +
-      '" alt="Bem-vindo ao Walace Bot — Seu Professor de Inglês 3D" decoding="async" fetchpriority="high">';
-    topbar.insertAdjacentElement("afterend", sec);
+  function upgradeEntradaModal() {
+    var modal = document.getElementById("entrada");
+    if (!modal) return;
+    var card = modal.querySelector(".entrada-card");
+    if (!card) return;
+
+    if (!card.querySelector("#wupEntradaBanner")) {
+      var banner = document.createElement("div");
+      banner.id = "wupEntradaBanner";
+      banner.innerHTML =
+        '<img src="' +
+        WELCOME_BANNER_SRC +
+        '" alt="Bem-vindo ao Walace Bot — Seu Professor de Inglês 3D" decoding="async" fetchpriority="high">';
+      card.insertBefore(banner, card.firstChild);
+    }
+    var title = card.querySelector("#entradaTitle");
+    if (title) title.classList.add("wup-sr-only");
+
+    var choices = card.querySelectorAll("button.entrada-choice[data-val]");
+    for (var i = 0; i < choices.length; i++) {
+      var btn = choices[i];
+      if (btn.querySelector(".wup-ent-ico")) continue;
+      var val = btn.getAttribute("data-val") || (btn.textContent || "").trim();
+      btn.innerHTML = makeEntradaOptionIcon(val) + '<span class="wup-ent-lbl">' + val + "</span>";
+    }
+
+    var voiceBtn = card.querySelector("#entradaVoiceBtn");
+    if (voiceBtn && !voiceBtn.querySelector(".wup-ico")) {
+      var vTxt = (voiceBtn.textContent || "").replace(/^[\s\uD83C\uDFA4]+/, "").trim() || "Falar e Ir";
+      voiceBtn.innerHTML = make3dIcon("mic") + "<span>" + vTxt + "</span>";
+    }
   }
 
   function upgradeStarCounter() {
@@ -287,7 +363,7 @@
 
   function boot() {
     injectStyles();
-    ensureWelcomeBanner();
+    upgradeEntradaModal();
     upgradeStarCounter();
     upgradeStreakBar();
     upgradeVocabCards();
@@ -297,9 +373,9 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
   window.addEventListener("load", function () {
-    setTimeout(boot, 300);
-    setTimeout(boot, 1200);
-    setTimeout(boot, 2500);
+    setTimeout(boot, 150);
+    setTimeout(boot, 800);
+    setTimeout(boot, 2000);
   });
 
   if (window.MutationObserver) {
@@ -309,12 +385,12 @@
       rafPending = true;
       setTimeout(function () {
         rafPending = false;
-        ensureWelcomeBanner();
+        upgradeEntradaModal();
         upgradeStarCounter();
         upgradeStreakBar();
         upgradeVocabCards();
         keepDynamicTextsWithIcons();
-      }, 120);
+      }, 60);
     });
     obs.observe(document.documentElement, { childList: true, subtree: true });
   }
