@@ -404,31 +404,56 @@
   }
 
   var CLOUD_TTS_URL = "https:" + "//walace-bot-2-0-definitivo.walace-baieta2017.workers.dev/api/tts";
+  var SILENT_WAV_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
   var cloudTtsCache = new Map();
-  var activeCloudAudio = null;
+  var sharedCloudAudio = null;
   var activeCloudAbort = null;
   var cloudTtsSeq = 0;
+  function getSharedAudio() {
+    if (!sharedCloudAudio && typeof window.Audio === "function") {
+      sharedCloudAudio = new Audio();
+      sharedCloudAudio.setAttribute("playsinline", "true");
+    }
+    return sharedCloudAudio;
+  }
 
+  function unlockSharedAudio() {
+    var a = getSharedAudio();
+    if (!a || a.__wupUnlocked) return;
+    try {
+      a.src = SILENT_WAV_URI;
+      a.volume = 0.01;
+      var p = a.play();
+      if (p && typeof p.then === "function") {
+        p.then(function () {
+          try { a.pause(); a.currentTime = 0; a.volume = 1; } catch (_) {}
+          a.__wupUnlocked = true;
+        }).catch(function () {});
+      }
+    } catch (_) {}
+  }
+
+  
   function stopCloudAudio() {
     cloudTtsSeq++;
     if (activeCloudAbort) {
       try { activeCloudAbort.abort(); } catch (_) {}
       activeCloudAbort = null;
     }
-    if (activeCloudAudio) {
+    if (sharedCloudAudio) {
       try {
-        activeCloudAudio.pause();
-        activeCloudAudio.currentTime = 0;
+        sharedCloudAudio.onplay = null; sharedCloudAudio.onended = null; sharedCloudAudio.onerror = null; sharedCloudAudio.pause();
+        sharedCloudAudio.currentTime = 0;
       } catch (_) {}
-      activeCloudAudio = null;
+      // sharedCloudAudio = null;
     }
   }
 
   function playCloudBlobUrl(blobUrl, utter, mySeq, startedRef, fallbackFn) {
     if (mySeq !== cloudTtsSeq) return;
     try {
-      var audio = new Audio(blobUrl);
-      activeCloudAudio = audio;
+      var audio = getSharedAudio(); if (!audio) { fallbackFn(); return; } audio.src = blobUrl;
+      sharedCloudAudio = audio;
       var r = Number(utter.rate);
       if (isFinite(r) && r >= 0.6 && r <= 1.4) audio.playbackRate = Math.max(0.75, Math.min(1.15, r));
       audio.volume = typeof utter.volume === "number" ? Math.max(0, Math.min(1, utter.volume)) : 1;
@@ -440,17 +465,17 @@
         }
       };
       audio.onended = function () {
-        if (activeCloudAudio === audio) activeCloudAudio = null;
+         
         if (typeof utter.onend === "function") { try { utter.onend({}); } catch (_) {} }
       };
       audio.onerror = function () {
-        if (activeCloudAudio === audio) activeCloudAudio = null;
+         
         if (mySeq === cloudTtsSeq) fallbackFn();
       };
       var p = audio.play();
       if (p && typeof p.catch === "function") {
         p.catch(function () {
-          if (activeCloudAudio === audio) activeCloudAudio = null;
+           
           if (mySeq === cloudTtsSeq) fallbackFn();
         });
       }
@@ -463,6 +488,9 @@
     var ss = window.speechSynthesis;
     if (!ss || typeof ss.speak !== "function" || ss.__wupNaturalVoiceInstalled) return;
     ss.__wupNaturalVoiceInstalled = true;
+    ["pointerdown", "touchstart", "click"].forEach(function (ev) {
+      document.addEventListener(ev, unlockSharedAudio, { passive: true });
+    });
     var nativeSpeak = ss.speak.bind(ss);
     var nativeCancel = typeof ss.cancel === "function" ? ss.cancel.bind(ss) : function () {};
     function warmVoices() { try { ss.getVoices(); } catch (_) {} }
@@ -507,7 +535,8 @@
           };
 
           if (txt && txt.length <= 500 && typeof window.fetch === "function" && typeof window.Audio === "function") {
-            stopCloudAudio();
+       unlockSharedAudio();
+     stopCloudAudio();
             var mySeq = cloudTtsSeq;
             var startedRef = { done: false };
             var cacheKey = lang.slice(0, 2).toLowerCase() + "|" + txt;
@@ -525,11 +554,11 @@
             }, 600);
             var timer = setTimeout(function () {
               if (ctrl) { try { ctrl.abort(); } catch (_) {} }
-            }, 4200);
+            }, 10000);
             fetch(CLOUD_TTS_URL, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ text: txt, lang: lang, voice: "Charon" }),
+              body: JSON.stringify({ text: txt, lang: lang, voice: "Enceladus" }),
               signal: ctrl ? ctrl.signal : undefined,
             })
               .then(function (res) {
