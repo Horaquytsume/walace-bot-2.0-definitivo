@@ -148,10 +148,12 @@
       ".wup-vocab-card-meta { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; }",
       ".wup-vocab-ico { width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; border-radius: 10px !important; border: 2px solid #f59e0b !important; background: linear-gradient(145deg, #0b2545, #1d4ed8) !important; box-shadow: inset 0 1px 2px rgba(255,255,255,0.35), 0 3px 8px rgba(2,6,23,0.4) !important; overflow: hidden !important; flex-shrink: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }",
       ".wup-vocab-ico img { width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; }",
-      ".quick-bar { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: center !important; gap: 10px !important; }",
-      ".quick-bar .action-art-button#qAudio { width: auto !important; max-width: 162px !important; min-height: 44px !important; padding: 2px !important; border-radius: 16px !important; overflow: visible !important; transition: transform 0.18s ease, filter 0.2s ease !important; }",
-      ".quick-bar .action-art-button#qAudio .action-art { display: block !important; width: 100% !important; max-width: 158px !important; height: auto !important; max-height: 62px !important; aspect-ratio: 780 / 315 !important; object-fit: contain !important; filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.58)) drop-shadow(0 3px 8px rgba(15, 23, 42, 0.35)) !important; }",
-      ".quick-bar .action-art-button#qAudio:hover:not([disabled]) { transform: translateY(-1px) scale(1.03) !important; filter: brightness(1.07) drop-shadow(0 0 14px rgba(250, 204, 21, 0.65)) !important; }",
+      ".quick-bar { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; align-items: stretch !important; justify-content: center !important; gap: 10px !important; width: 100% !important; max-width: 680px !important; margin: 10px auto 0 !important; }",
+      ".quick-bar .q-pill, .quick-bar .action-art-button#qAudio { width: 100% !important; max-width: none !important; min-height: 48px !important; padding: 8px 12px !important; border-radius: 14px !important; border: 1.5px solid rgba(56, 189, 248, 0.45) !important; background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(30, 58, 138, 0.88)) !important; color: #f8fafc !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; font-weight: 800 !important; font-size: 0.9rem !important; line-height: 1.2 !important; box-shadow: 0 6px 16px rgba(2, 6, 23, 0.32) !important; transition: transform 0.16s ease, border-color 0.2s ease !important; }",
+      ".quick-bar .q-pill:hover:not([disabled]), .quick-bar .action-art-button#qAudio:hover:not([disabled]) { transform: translateY(-2px) !important; border-color: #fde047 !important; }",
+      ".quick-bar .wup-q-ico { width: 28px !important; height: 28px !important; flex: 0 0 28px !important; border-radius: 8px !important; object-fit: cover !important; display: inline-block !important; }",
+      ".v30k-btn .wup-q-ico { width: 20px !important; height: 20px !important; flex: 0 0 20px !important; border-radius: 6px !important; object-fit: cover !important; vertical-align: middle !important; margin-right: 5px !important; }",
+      "@media (max-width: 560px) { .quick-bar { grid-template-columns: 1fr !important; max-width: 360px !important; } }",
       ".menu button, .menu .lesson-card, .menu button.lesson-art-card { border-radius: 16px !important; overflow: hidden !important; transition: transform 0.2s ease, box-shadow 0.2s ease !important; }",
       ".menu button.lesson-art-card:hover, .menu .lesson-card:hover { transform: translateY(-3px) scale(1.015); box-shadow: 0 12px 26px rgba(2, 6, 23, 0.28) !important; }",
       ".menu button img, .menu .lesson-card img, .menu button.lesson-art-card img.lesson-art { display: block !important; width: 100% !important; height: auto !important; aspect-ratio: auto !important; max-height: none !important; object-fit: contain !important; border-radius: 12px !important; }",
@@ -289,6 +291,56 @@
     }
   }
 
+  function pickVocabWordIcon(rawWord, index) {
+    var w = String(rawWord || "").toLowerCase().trim();
+    if (/\b(sleep|sleeping|slept|bed|night|dream|rest|nap|tired|pillow|wake|asleep|slumber)\b/.test(w)) return "assets/img/icon-word-sleep.png";
+    if (/\b(clean|clear|cleaning|wash|tidy|pure|fresh|bath|soap|sweep|wipe|polish|neat|bright|shower)\b/.test(w)) return "assets/img/icon-word-clean.png";
+    if (/\b(eat|drink|food|water|coffee|tea|apple|bread|cook|meal|hungry|lunch|dinner|breakfast|fruit|milk|juice|snack|kitchen)\b/.test(w)) return "assets/img/icon-word-food.png";
+    if (/\b(study|read|book|learn|school|class|work|write|think|know|idea|understand|teach|test|exam|word|english|lesson|page|paper|note|pen)\b/.test(w)) return "assets/img/icon-word-study.png";
+    if (/\b(go|walk|run|travel|trip|move|come|leave|arrive|road|way|map|car|bus|plane|world|place|city|street|journey|visit|drive|fly)\b/.test(w)) return "assets/img/icon-word-travel.png";
+    if (/\b(listen|hear|speak|talk|say|voice|sound|music|song|call|ask|answer|tell|chat|sing|loud|quiet)\b/.test(w)) return "assets/img/icon-3d-ouvir.png";
+    if (/\b(calm|focus|peace|relax|breathe|mind|slow|gentle|wait|meditat|still|zen|breathe)\b/.test(w)) return "assets/img/icon-3d-foco.png";
+    if (/\b(time|day|hour|minute|clock|week|month|year|today|tomorrow|yesterday|now|soon|late|early|always|never|morning)\b/.test(w)) return "assets/img/icon-3d-meta.png";
+    if (/\b(win|best|good|great|star|award|prize|top|success|champion|first|trophy|gold|great)\b/.test(w)) return "assets/img/icon-3d-medalhas.png";
+    if (/\b(fire|hot|warm|energy|strong|power|fast|rush|active|burn|heat|sun|summer)\b/.test(w)) return "assets/img/icon-3d-ofensiva.png";
+    if (/\b(see|look|watch|picture|photo|image|color|view|light|sky|nature|tree|mountain|river|eye)\b/.test(w)) return "assets/img/icon-3d-imagens.png";
+    if (/\b(try|practice|aim|goal|play|game|exercise|sport|hit|start|do|make|build|create|train)\b/.test(w)) return "assets/img/icon-3d-praticar.png";
+    var pool = [
+      "assets/img/icon-word-study.png",
+      "assets/img/icon-word-travel.png",
+      "assets/img/icon-word-food.png",
+      "assets/img/icon-word-clean.png",
+      "assets/img/icon-word-sleep.png",
+      "assets/img/icon-3d-ouvir.png",
+      "assets/img/icon-3d-foco.png",
+      "assets/img/icon-3d-trilha.png",
+      "assets/img/icon-3d-lab.png",
+      "assets/img/icon-3d-praticar.png"
+    ];
+    var h = 0;
+    for (var i = 0; i < w.length; i++) h = (h * 31 + w.charCodeAt(i)) >>> 0;
+    return pool[(h + (index || 0)) % pool.length];
+  }
+
+  function upgradeQuickBar() {
+    var qSpeak = document.getElementById("qSpeak");
+    if (qSpeak && !qSpeak.querySelector(".wup-q-ico")) {
+      var sTxt = (qSpeak.textContent || "Ouvir fala").replace(/^[\s\uD83D\uDD0A\uD83D\uDD09\uD83C\uDFA7]+/, "").trim() || "Ouvir fala";
+      qSpeak.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span>' + sTxt + "</span>";
+    }
+    var qOops = document.getElementById("qOops");
+    if (qOops && !qOops.querySelector(".wup-q-ico")) {
+      var oTxt = (qOops.textContent || "Ver reação de erro").replace(/^[\s\uD83E\uDD14\u26A0\uFE0F]+/, "").trim() || "Ver reação de erro";
+      qOops.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-bot-agitado.png" alt="" decoding="async"><span>' + oTxt + "</span>";
+    }
+    var qAudio = document.getElementById("qAudio");
+    if (qAudio && !qAudio.querySelector(".wup-q-ico")) {
+      var lblEl = document.getElementById("qAudioLabel");
+      var aTxt = (lblEl && lblEl.textContent) || qAudio.getAttribute("aria-label") || "Ativar som";
+      qAudio.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span id="qAudioLabel">' + aTxt.trim() + "</span>";
+    }
+  }
+
   function upgradeVocabCards() {
     var titles = document.querySelectorAll(".v30k-plan-title");
     for (var t = 0; t < titles.length; t++) {
@@ -306,23 +358,37 @@
     var cards = document.querySelectorAll(".v30k-plan-item, .v30k-card");
     for (var c = 0; c < cards.length; c++) {
       var card = cards[c];
-      if (card.querySelector(".wup-vocab-ico")) continue;
-      var row = card.querySelector(".v30k-plan-row, .v30k-top") || card.firstElementChild;
-      if (!row) continue;
-      var ico = document.createElement("span");
-      ico.className = "wup-vocab-ico";
-      ico.setAttribute("aria-hidden", "true");
-      var cardIcoSrc = VOCAB_CARD_CYCLE_ICONS[c % VOCAB_CARD_CYCLE_ICONS.length];
-      ico.innerHTML =
-        '<img src="' +
-        cardIcoSrc +
-        '" alt="" loading="lazy" decoding="async">';
-      var head = document.createElement("div");
-      head.className = "wup-vocab-card-head";
-      row.parentNode.insertBefore(head, row);
-      head.appendChild(ico);
-      row.classList.add("wup-vocab-card-meta");
-      head.appendChild(row);
+      var wordNode = card.querySelector(".v30k-word, .v30k-plan-w");
+      var wordTxt = wordNode ? wordNode.textContent : card.textContent;
+      var desiredSrc = pickVocabWordIcon(wordTxt, c);
+      var existingIco = card.querySelector(".wup-vocab-ico img");
+      if (existingIco) {
+        if (existingIco.getAttribute("src") !== desiredSrc) existingIco.setAttribute("src", desiredSrc);
+      } else {
+        var row = card.querySelector(".v30k-plan-row, .v30k-top") || card.firstElementChild;
+        if (row) {
+          var ico = document.createElement("span");
+          ico.className = "wup-vocab-ico";
+          ico.setAttribute("aria-hidden", "true");
+          ico.innerHTML = '<img src="' + desiredSrc + '" alt="" loading="lazy" decoding="async">';
+          var head = document.createElement("div");
+          head.className = "wup-vocab-card-head";
+          row.parentNode.insertBefore(head, row);
+          head.appendChild(ico);
+          row.classList.add("wup-vocab-card-meta");
+          head.appendChild(row);
+        }
+      }
+      var audioBtns = card.querySelectorAll("button");
+      for (var b = 0; b < audioBtns.length; b++) {
+        var btn = audioBtns[b];
+        if (btn.querySelector(".wup-q-ico")) continue;
+        var bTxt = btn.textContent || "";
+        if (/ouvir|som|áudio|audio|\uD83D\uDD0A|\uD83C\uDFA7/i.test(bTxt)) {
+          var cleanBtn = bTxt.replace(/[\uD83D\uDD0A\uD83D\uDD09\uD83C\uDFA7]+/g, "").trim() || "Ouvir";
+          btn.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span>' + cleanBtn + "</span>";
+        }
+      }
     }
   }
 
@@ -598,6 +664,7 @@
     upgradeEntradaModal();
     upgradeStarCounter();
     upgradeStreakBar();
+    upgradeQuickBar();
     upgradeVocabCards();
     keepDynamicTextsWithIcons();
   }
@@ -620,6 +687,7 @@
         upgradeEntradaModal();
         upgradeStarCounter();
         upgradeStreakBar();
+        upgradeQuickBar();
         upgradeVocabCards();
         keepDynamicTextsWithIcons();
       }, 60);
