@@ -434,8 +434,8 @@ async function handleTts(request, env) {
     : "Read clearly in a natural male English voice without adding commentary: " + text;
 
   const models = [
-    (env.GEMINI_TTS_MODEL || "").trim() || "gemini-3.1-flash-tts-preview",
-    "gemini-2.5-flash-preview-tts",
+    (env.GEMINI_TTS_MODEL || "").trim() || "gemini-2.5-flash-preview-tts",
+    "gemini-3.1-flash-tts-preview",
   ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
   for (const model of models) {
