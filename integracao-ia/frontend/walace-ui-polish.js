@@ -403,16 +403,77 @@
     return best;
   }
 
+  var CLOUD_TTS_URL = "https:" + "//walace-bot-2-0-definitivo.walace-baieta2017.workers.dev/api/tts";
+  var cloudTtsCache = new Map();
+  var activeCloudAudio = null;
+  var activeCloudAbort = null;
+  var cloudTtsSeq = 0;
+
+  function stopCloudAudio() {
+    cloudTtsSeq++;
+    if (activeCloudAbort) {
+      try { activeCloudAbort.abort(); } catch (_) {}
+      activeCloudAbort = null;
+    }
+    if (activeCloudAudio) {
+      try {
+        activeCloudAudio.pause();
+        activeCloudAudio.currentTime = 0;
+      } catch (_) {}
+      activeCloudAudio = null;
+    }
+  }
+
+  function playCloudBlobUrl(blobUrl, utter, mySeq, startedRef, fallbackFn) {
+    if (mySeq !== cloudTtsSeq) return;
+    try {
+      var audio = new Audio(blobUrl);
+      activeCloudAudio = audio;
+      var r = Number(utter.rate);
+      if (isFinite(r) && r >= 0.6 && r <= 1.4) audio.playbackRate = Math.max(0.75, Math.min(1.15, r));
+      audio.volume = typeof utter.volume === "number" ? Math.max(0, Math.min(1, utter.volume)) : 1;
+      audio.onplay = function () {
+        if (mySeq !== cloudTtsSeq) { try { audio.pause(); } catch (_) {} return; }
+        if (!startedRef.done && typeof utter.onstart === "function") {
+          startedRef.done = true;
+          try { utter.onstart({}); } catch (_) {}
+        }
+      };
+      audio.onended = function () {
+        if (activeCloudAudio === audio) activeCloudAudio = null;
+        if (typeof utter.onend === "function") { try { utter.onend({}); } catch (_) {} }
+      };
+      audio.onerror = function () {
+        if (activeCloudAudio === audio) activeCloudAudio = null;
+        if (mySeq === cloudTtsSeq) fallbackFn();
+      };
+      var p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function () {
+          if (activeCloudAudio === audio) activeCloudAudio = null;
+          if (mySeq === cloudTtsSeq) fallbackFn();
+        });
+      }
+    } catch (_) {
+      fallbackFn();
+    }
+  }
+
   function installNaturalVoiceEngine() {
     var ss = window.speechSynthesis;
     if (!ss || typeof ss.speak !== "function" || ss.__wupNaturalVoiceInstalled) return;
     ss.__wupNaturalVoiceInstalled = true;
     var nativeSpeak = ss.speak.bind(ss);
+    var nativeCancel = typeof ss.cancel === "function" ? ss.cancel.bind(ss) : function () {};
     function warmVoices() { try { ss.getVoices(); } catch (_) {} }
     warmVoices();
     if (typeof ss.addEventListener === "function") {
       try { ss.addEventListener("voiceschanged", warmVoices); } catch (_) {}
     }
+    ss.cancel = function () {
+      stopCloudAudio();
+      return nativeCancel();
+    };
     ss.speak = function (utter) {
       try {
         if (utter && typeof utter === "object") {
@@ -420,24 +481,82 @@
             var cleaned = cleanSpeechText(utter.text);
             if (cleaned) utter.text = cleaned;
           }
-          var txt = String(utter.text || "");
+          var txt = String(utter.text || "").trim();
           var looksPt = /[áàâãéêíóôõúç]/i.test(txt) || /\b(você|voce|olá|ola|vamos|muito|bem|obrigado|obrigada|estudar|lição|licao|falar|agora|aqui)\b/i.test(txt);
           var lang = String(utter.lang || (looksPt ? "pt-BR" : "en-US"));
-          var best = pickBestNaturalVoice(lang);
-          if (best) {
-            var curScore = utter.voice ? scoreNaturalVoice(utter.voice, lang) : -999;
-            var bestScore = scoreNaturalVoice(best, lang);
-            if (!utter.voice || bestScore > curScore) {
-              utter.voice = best;
-              utter.lang = best.lang || lang;
+
+          var speakLocalMale = function () {
+            try {
+              var best = pickBestNaturalVoice(lang);
+              if (best) {
+                var curScore = utter.voice ? scoreNaturalVoice(utter.voice, lang) : -999;
+                var bestScore = scoreNaturalVoice(best, lang);
+                if (!utter.voice || bestScore > curScore) {
+                  utter.voice = best;
+                  utter.lang = best.lang || lang;
+                }
+              }
+              var chosenIdent = voiceIdentity(utter.voice);
+              var chosenIsMale = MALE_VOICE_RE.test(chosenIdent);
+              utter.pitch = chosenIsMale ? 0.94 : 0.72;
+              var r = Number(utter.rate);
+              if (!isFinite(r) || (r >= 0.76 && r <= 0.91)) utter.rate = 0.98;
+              else if (r > 0 && r < 0.76) utter.rate = 0.78;
+            } catch (_) {}
+            return nativeSpeak(utter);
+          };
+
+          if (txt && txt.length <= 500 && typeof window.fetch === "function" && typeof window.Audio === "function") {
+            stopCloudAudio();
+            var mySeq = cloudTtsSeq;
+            var startedRef = { done: false };
+            var cacheKey = lang.slice(0, 2).toLowerCase() + "|" + txt;
+            if (cloudTtsCache.has(cacheKey)) {
+              playCloudBlobUrl(cloudTtsCache.get(cacheKey), utter, mySeq, startedRef, speakLocalMale);
+              return;
             }
+            var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+            activeCloudAbort = ctrl;
+            var keepAliveTimer = setTimeout(function () {
+              if (mySeq === cloudTtsSeq && !startedRef.done && typeof utter.onstart === "function") {
+                startedRef.done = true;
+                try { utter.onstart({}); } catch (_) {}
+              }
+            }, 600);
+            var timer = setTimeout(function () {
+              if (ctrl) { try { ctrl.abort(); } catch (_) {} }
+            }, 4200);
+            fetch(CLOUD_TTS_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ text: txt, lang: lang, voice: "Charon" }),
+              signal: ctrl ? ctrl.signal : undefined,
+            })
+              .then(function (res) {
+                clearTimeout(timer);
+                if (!res.ok) throw new Error("tts_status_" + res.status);
+                return res.blob();
+              })
+              .then(function (blob) {
+                clearTimeout(keepAliveTimer);
+                if (!blob || !blob.size) throw new Error("tts_empty");
+                var blobUrl = URL.createObjectURL(blob);
+                if (cloudTtsCache.size > 40) {
+                  var oldestKey = cloudTtsCache.keys().next().value;
+                  try { URL.revokeObjectURL(cloudTtsCache.get(oldestKey)); } catch (_) {}
+                  cloudTtsCache.delete(oldestKey);
+                }
+                cloudTtsCache.set(cacheKey, blobUrl);
+                playCloudBlobUrl(blobUrl, utter, mySeq, startedRef, speakLocalMale);
+              })
+              .catch(function () {
+                clearTimeout(timer);
+                clearTimeout(keepAliveTimer);
+                if (mySeq === cloudTtsSeq) speakLocalMale();
+              });
+            return;
           }
-          var chosenIdent = voiceIdentity(utter.voice);
-          var chosenIsMale = MALE_VOICE_RE.test(chosenIdent);
-          utter.pitch = chosenIsMale ? 0.94 : 0.72;
-          var r = Number(utter.rate);
-          if (!isFinite(r) || (r >= 0.76 && r <= 0.91)) utter.rate = 0.98;
-          else if (r > 0 && r < 0.76) utter.rate = 0.78;
+          return speakLocalMale();
         }
       } catch (_) {}
       return nativeSpeak(utter);
