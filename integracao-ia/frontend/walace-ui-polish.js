@@ -31,9 +31,9 @@
     "assets/img/icon-3d-praticar.png",
   ];
   var ENTRADA_BOT_ICONS = {
-    Calmo: "assets/img/icon-bot-calmo.png",
-    Agitado: "assets/img/icon-bot-agitado.png",
-    Cansado: "assets/img/icon-bot-cansado.png",
+    Calmo: "assets/img/icon-3d-foco.png",
+    Agitado: "assets/img/icon-word-health.png",
+    Cansado: "assets/img/icon-word-sleep.png",
   };
 
   function makeStar3dSvg() {
@@ -293,26 +293,26 @@
 
   function pickVocabWordIcon(rawWord, index) {
     var w = String(rawWord || "").toLowerCase().trim();
-    if (/\b(sleep|sleeping|slept|bed|night|dream|rest|nap|tired|pillow|wake|asleep|slumber)\b/.test(w)) return "assets/img/icon-word-sleep.png";
-    if (/\b(clean|clear|cleaning|wash|tidy|pure|fresh|bath|soap|sweep|wipe|polish|neat|bright|shower)\b/.test(w)) return "assets/img/icon-word-clean.png";
-    if (/\b(eat|drink|food|water|coffee|tea|apple|bread|cook|meal|hungry|lunch|dinner|breakfast|fruit|milk|juice|snack)\b/.test(w)) return "assets/img/icon-word-food.png";
-    if (/\b(happy|smile|love|like|friend|fun|joy|glad|laugh|heart|family|nice|sweet|cute|enjoy|feel|feeling)\b/.test(w)) return "assets/img/icon-word-happy.png";
-    if (/\b(home|house|room|door|live|apartment|garden|roof|wall|window|floor|kitchen|chair|table|stay|building)\b/.test(w)) return "assets/img/icon-word-home.png";
-    if (/\b(buy|pay|money|shop|store|price|sell|bank|cost|cash|card|dollar|rich|cheap|expensive|market|bill|coin)\b/.test(w)) return "assets/img/icon-word-money.png";
-    if (/\b(phone|computer|app|internet|email|code|message|screen|video|online|website|laptop|digital|click|type|tech|software)\b/.test(w)) return "assets/img/icon-word-tech.png";
-    if (/\b(gym|strong|health|doctor|exercise|sport|body|fit|jump|swim|muscle|energy|power|train|healthy|medicine|run|running)\b/.test(w)) return "assets/img/icon-word-health.png";
-    if (/\b(sun|rain|weather|cold|hot|wind|sky|cloud|storm|snow|warm|cool|summer|winter|spring|autumn|season|outside|nature)\b/.test(w)) return "assets/img/icon-word-weather.png";
-    if (/\b(help|give|thank|please|welcome|hand|care|share|gift|present|support|kind|sorry|excuse|offer|bring|send)\b/.test(w)) return "assets/img/icon-word-help.png";
-    if (/\b(think|question|why|what|how|who|where|when|problem|solve|plan|remember|forget|wonder|decide|choose|guess|maybe|know|understand|idea)\b/.test(w)) return "assets/img/icon-word-think.png";
-    if (/\b(study|read|book|learn|school|class|work|write|teach|test|exam|word|english|lesson|page|paper|note|pen)\b/.test(w)) return "assets/img/icon-word-study.png";
-    if (/\b(go|walk|travel|trip|move|come|leave|arrive|road|way|map|car|bus|plane|world|place|city|street|journey|visit|drive|fly)\b/.test(w)) return "assets/img/icon-word-travel.png";
-    if (/\b(listen|hear|speak|talk|say|voice|sound|music|song|call|ask|answer|tell|chat|sing|loud|quiet)\b/.test(w)) return "assets/img/icon-3d-ouvir.png";
-    if (/\b(calm|focus|peace|relax|breathe|mind|slow|gentle|wait|meditat|still|zen)\b/.test(w)) return "assets/img/icon-3d-foco.png";
-    if (/\b(time|day|hour|minute|clock|week|month|year|today|tomorrow|yesterday|now|soon|late|early|always|never|morning)\b/.test(w)) return "assets/img/icon-3d-meta.png";
-    if (/\b(win|best|good|great|star|award|prize|top|success|champion|first|trophy|gold)\b/.test(w)) return "assets/img/icon-3d-medalhas.png";
-    if (/\b(fire|fast|rush|active|burn|heat)\b/.test(w)) return "assets/img/icon-3d-ofensiva.png";
-    if (/\b(see|look|watch|picture|photo|image|color|view|light|tree|mountain|river|eye)\b/.test(w)) return "assets/img/icon-3d-imagens.png";
-    if (/\b(try|practice|aim|goal|play|game|hit|start|do|make|build|create)\b/.test(w)) return "assets/img/icon-3d-praticar.png";
+    if (/\b(sleep|sleeping|slept|bed|night|dream|rest|nap|tired|pillow|wake|asleep|slumber|dormir|sono|cama|noite|sonho|descans|cansad|cochil)\b/.test(w)) return "assets/img/icon-word-sleep.png";
+    if (/\b(clean|clear|cleaning|wash|tidy|pure|fresh|bath|soap|sweep|wipe|polish|neat|bright|shower|limp|claro|lavar|banho|sab[aã]o|varrer|organiza)\b/.test(w)) return "assets/img/icon-word-clean.png";
+    if (/\b(eat|drink|food|water|coffee|tea|apple|bread|cook|meal|hungry|lunch|dinner|breakfast|fruit|milk|juice|snack|comer|beber|comida|alimento|[aá]gua|caf[eé]|ch[aá]|p[aã]o|cozinh|fome|almo[cç]o|jantar|fruta|leite|suco)\b/.test(w)) return "assets/img/icon-word-food.png";
+    if (/\b(happy|smile|love|like|friend|fun|joy|glad|laugh|heart|family|nice|sweet|cute|enjoy|feel|feeling|feliz|sorri|amor|amar|gostar|amig|alegria|rir|cora[cç][aã]o|fam[ií]lia|sentir)\b/.test(w)) return "assets/img/icon-word-happy.png";
+    if (/\b(home|house|room|door|live|apartment|garden|roof|wall|window|floor|kitchen|chair|table|stay|building|casa|lar|quarto|sala|porta|morar|apartamento|jardim|parede|janela|cozinha|cadeira|mesa)\b/.test(w)) return "assets/img/icon-word-home.png";
+    if (/\b(buy|pay|money|shop|store|price|sell|bank|cost|cash|card|dollar|rich|cheap|expensive|market|bill|coin|comprar|pagar|dinheiro|loja|pre[cç]o|vender|banco|custo|cart[aã]o|barato|caro|mercado|conta|moeda)\b/.test(w)) return "assets/img/icon-word-money.png";
+    if (/\b(phone|computer|app|internet|email|code|message|screen|video|online|website|laptop|digital|click|type|tech|software|celular|telefone|computador|aplicativo|mensagem|tela|v[ií]deo|site|tecnologia)\b/.test(w)) return "assets/img/icon-word-tech.png";
+    if (/\b(gym|strong|health|doctor|exercise|sport|body|fit|jump|swim|muscle|energy|power|train|healthy|medicine|run|running|academia|forte|sa[uú]de|m[eé]dico|exerc[ií]cio|esporte|corpo|correr|nadar|energia|treino|saud[aá]vel)\b/.test(w)) return "assets/img/icon-word-health.png";
+    if (/\b(sun|rain|weather|cold|hot|wind|sky|cloud|storm|snow|warm|cool|summer|winter|spring|autumn|season|outside|nature|sol|chuva|clima|frio|quente|vento|c[eé]u|nuvem|tempestade|neve|ver[aã]o|inverno|natureza)\b/.test(w)) return "assets/img/icon-word-weather.png";
+    if (/\b(help|give|thank|please|welcome|hand|care|share|gift|present|support|kind|sorry|excuse|offer|bring|send|ajuda|dar|obrigad|por favor|bem-vindo|m[aã]o|cuidar|compartilhar|presente|apoio|desculp|enviar)\b/.test(w)) return "assets/img/icon-word-help.png";
+    if (/\b(think|question|why|what|how|who|where|when|problem|solve|plan|remember|forget|wonder|decide|choose|guess|maybe|know|understand|idea|pensar|pergunta|por que|como|quem|onde|quando|problema|resolver|plano|lembrar|esquecer|decidir|escolher|talvez|saber|entender|ideia)\b/.test(w)) return "assets/img/icon-word-think.png";
+    if (/\b(study|read|book|learn|school|class|work|write|teach|test|exam|word|english|lesson|page|paper|note|pen|estudar|ler|livro|aprender|escola|aula|trabalh|escrever|ensinar|prova|palavra|ingl[eê]s|li[cç][aã]o|papel|nota|caneta)\b/.test(w)) return "assets/img/icon-word-study.png";
+    if (/\b(go|walk|travel|trip|move|come|leave|arrive|road|way|map|car|bus|plane|world|place|city|street|journey|visit|drive|fly|ir|andar|caminhar|viajar|viagem|mover|vir|sair|chegar|estrada|caminho|mapa|carro|[oô]nibus|avi[aã]o|mundo|lugar|cidade|rua|visitar|dirigir|voar)\b/.test(w)) return "assets/img/icon-word-travel.png";
+    if (/\b(listen|hear|speak|talk|say|voice|sound|music|song|call|ask|answer|tell|chat|sing|loud|quiet|ouvir|escutar|falar|conversar|dizer|voz|som|m[uú]sica|can[cç][aã]o|ligar|perguntar|responder|cantar)\b/.test(w)) return "assets/img/icon-3d-ouvir.png";
+    if (/\b(calm|focus|peace|relax|breathe|mind|slow|gentle|wait|meditat|still|zen|calmo|calma|foco|paz|relaxar|respirar|mente|devagar|esperar|meditar)\b/.test(w)) return "assets/img/icon-3d-foco.png";
+    if (/\b(time|day|hour|minute|clock|week|month|year|today|tomorrow|yesterday|now|soon|late|early|always|never|morning|tempo|dia|hora|minuto|rel[oó]gio|semana|m[eê]s|ano|hoje|amanh[aã]|ontem|agora|cedo|tarde|sempre|nunca|manh[aã])\b/.test(w)) return "assets/img/icon-3d-meta.png";
+    if (/\b(win|best|good|great|star|award|prize|top|success|champion|first|trophy|gold|vencer|ganhar|melhor|bom|[oó]timo|estrela|pr[eê]mio|sucesso|campe[aã]o|primeiro|trof[eé]u|ouro)\b/.test(w)) return "assets/img/icon-3d-medalhas.png";
+    if (/\b(fire|fast|rush|active|burn|heat|fogo|r[aá]pido|pressa|ativo|queimar|calor)\b/.test(w)) return "assets/img/icon-3d-ofensiva.png";
+    if (/\b(see|look|watch|picture|photo|image|color|view|light|tree|mountain|river|eye|ver|olhar|assistir|foto|imagem|cor|vista|luz|[aá]rvore|montanha|rio|olho)\b/.test(w)) return "assets/img/icon-3d-imagens.png";
+    if (/\b(try|practice|aim|goal|play|game|hit|start|do|make|build|create|tentar|praticar|meta|jogar|jogo|come[cç]ar|fazer|construir|criar)\b/.test(w)) return "assets/img/icon-3d-praticar.png";
     var pool = [
       "assets/img/icon-word-study.png",
       "assets/img/icon-word-travel.png",
@@ -371,8 +371,8 @@
     var cards = document.querySelectorAll(".v30k-plan-item, .v30k-card");
     for (var c = 0; c < cards.length; c++) {
       var card = cards[c];
-      var wordNode = card.querySelector(".v30k-word, .v30k-plan-w");
-      var wordTxt = wordNode ? wordNode.textContent : card.textContent;
+      var wordNode = card.querySelector(".v30k-word, .v30k-plan-w"); var ptNode = card.querySelector(".v30k-pt, .v30k-plan-pt, .v30k-meaning");
+      var wordTxt = ((wordNode ? wordNode.textContent : "") + " " + (ptNode ? ptNode.textContent : "")).trim() || card.textContent;
       var desiredSrc = pickVocabWordIcon(wordTxt, c);
       var existingIco = card.querySelector(".wup-vocab-ico img");
       if (existingIco) {
