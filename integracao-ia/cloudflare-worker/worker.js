@@ -4,10 +4,10 @@ const GROQ_URL = PROTO + "api.groq.com/openai/v1/chat/completions";
 const DISCORD_API = PROTO + "discord.com/api/v10";
 
 const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, HEAD, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Access-Control-Max-Age": "86400",
+  "Vary": "Origin",
 };
 
 function jsonResponse(data, status = 200) {
@@ -19,6 +19,84 @@ function jsonResponse(data, status = 200) {
       ...CORS_HEADERS,
     },
   });
+}
+
+function allowedOrigins(env) {
+  return new Set(String(env.CORS_ORIGINS || "").split(",").map((value) => value.trim()).filter(Boolean));
+}
+
+function originAllowed(origin, env) {
+  if (!origin) return true;
+  const allowed = allowedOrigins(env);
+  if (!allowed.size || allowed.has("*")) return false;
+  try {
+    const parsed = new URL(origin);
+    return parsed.origin === origin && allowed.has(origin) && (parsed.protocol === "https:" || parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1");
+  } catch (_) {
+    return false;
+  }
+}
+
+function withCors(response, request, env) {
+  const headers = new Headers(response.headers);
+  headers.set("Vary", "Origin");
+  const origin = request.headers.get("Origin");
+  if (origin && originAllowed(origin, env)) headers.set("Access-Control-Allow-Origin", origin);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+async function readRequestText(request, maxBytes = 16384) {
+  const length = Number(request.headers.get("Content-Length"));
+  if (Number.isFinite(length) && length > maxBytes) return { error: { status: 413, message: "Corpo da requisicao excede o limite." } };
+  if (!request.body) return { text: "" };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      size += part.value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        return { error: { status: 413, message: "Corpo da requisicao excede o limite." } };
+      }
+      chunks.push(part.value);
+    }
+    const all = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) { all.set(chunk, offset); offset += chunk.byteLength; }
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(all) };
+  } catch (_) {
+    return { error: { status: 400, message: "Corpo da requisicao invalido." } };
+  }
+}
+
+async function readJsonRequest(request) {
+  const type = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  if (type !== "application/json") return { error: { status: 415, message: "Envie Content-Type: application/json." } };
+  const body = await readRequestText(request);
+  if (body.error) return body;
+  try {
+    const value = JSON.parse(body.text || "{}");
+    if (!value || typeof value !== "object" || Array.isArray(value)) return { error: { status: 400, message: "O corpo JSON deve ser um objeto." } };
+    return { value };
+  } catch (_) { return { error: { status: 400, message: "JSON invalido." } }; }
+}
+
+async function enforceAiProtection(request, env) {
+  if (!env.API_RATE_LIMITER || typeof env.API_RATE_LIMITER.limit !== "function") {
+    return jsonResponse({ error: "IA desativada: configure o binding API_RATE_LIMITER no Cloudflare." }, 503);
+  }
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return jsonResponse({ error: "IA desativada: nao foi possivel identificar a origem da requisicao." }, 503);
+  try {
+    const result = await env.API_RATE_LIMITER.limit({ key: "public-ai:" + ip });
+    if (!result || result.success !== true) return jsonResponse({ error: "Limite de requisicoes atingido. Aguarde antes de tentar novamente." }, 429);
+  } catch (_) {
+    return jsonResponse({ error: "IA indisponivel: o controle de requisicoes falhou." }, 503);
+  }
+  return null;
 }
 
 function extractJson(text) {
@@ -188,7 +266,9 @@ const CHAT_SYSTEM_PROMPT = "Voce e o Walace Bot 2.0, um tutor de ingles amigavel
 const TUTOR_SYSTEM_PROMPT = "Voce e o Tutor Fonetico IA do Walace Bot 2.0 para brasileiros. Responda SEMPRE em JSON valido com as chaves: reply_en, reply_pt, correction, phonetic_tip, portungles_alert, formal_vs_native (objeto com formal e native), detected_cefr (A1, A2, B1 ou B2), recommended_rate (numero entre 0.75 e 1.0), new_flashcard (objeto com front, back, tip).";
 
 async function handleChat(request, env) {
-  const body = await request.json().catch(() => ({}));
+  const parsedBody = await readJsonRequest(request);
+  if (parsedBody.error) return jsonResponse({ error: parsedBody.error.message }, parsedBody.error.status);
+  const body = parsedBody.value;
   const mensagem = String(body.mensagem || body.message || body.prompt || (body.acao || body.palavra ? "Acao: " + (body.acao || "falar") + " | Palavra: " + (body.palavra || "") + " | Contexto: " + (body.contexto || "") : "")).trim().slice(0, 800);
   if (!mensagem) return jsonResponse({ error: "Mensagem vazia." }, 400);
   const nivel = String(body.nivel_usuario || body.level || "").trim();
@@ -214,7 +294,9 @@ async function handleChat(request, env) {
 }
 
 async function handleTutorChat(request, env) {
-  const body = await request.json().catch(() => ({}));
+  const parsedBody = await readJsonRequest(request);
+  if (parsedBody.error) return jsonResponse({ error: parsedBody.error.message }, parsedBody.error.status);
+  const body = parsedBody.value;
   const message = String(body.message || body.mensagem || "").trim();
   if (!message) return jsonResponse({ error: "Mensagem vazia." }, 400);
   const level = String(body.level || body.nivel || "A1").trim();
@@ -258,6 +340,8 @@ async function verifyDiscordSignature(request, rawBody, publicKeyHex) {
     const signature = request.headers.get("X-Signature-Ed25519");
     const timestamp = request.headers.get("X-Signature-Timestamp");
     if (!signature || !timestamp || !publicKeyHex) return false;
+    const timestampSeconds = Number(timestamp);
+    if (!Number.isFinite(timestampSeconds) || Math.abs(Date.now() / 1000 - timestampSeconds) > 300) return false;
     const keyBytes = hexToUint8Array(publicKeyHex);
     const sigBytes = hexToUint8Array(signature);
     if (keyBytes.length !== 32 || sigBytes.length !== 64) return false;
@@ -280,12 +364,17 @@ async function patchDiscordFollowup(appId, token, content) {
   await fetch(url, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ content: String(content || "Sem resposta.").slice(0, 1950) }),
+    body: JSON.stringify({
+      content: String(content || "Sem resposta.").slice(0, 1950),
+      allowed_mentions: { parse: [] },
+    }),
   });
 }
 
 async function handleDiscordInteraction(request, env, ctx) {
-  const rawBody = await request.text();
+  const body = await readRequestText(request, 32768);
+  if (body.error) return jsonResponse({ error: body.error.message }, body.error.status);
+  const rawBody = body.text;
   const isValid = await verifyDiscordSignature(request, rawBody, env.DISCORD_PUBLIC_KEY);
   if (!isValid) return new Response("Assinatura Discord invalida", { status: 401 });
   const interaction = JSON.parse(rawBody || "{}");
@@ -373,32 +462,41 @@ async function handleDiscordRegister(request, env) {
 
 export default {
   async fetch(request, env, ctx) {
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
-    const url = new URL(request.url);
-    const path = url.pathname.replace(/\/+$/, "") || "/";
+    const origin = request.headers.get("Origin");
+    if (origin && !originAllowed(origin, env)) {
+      return jsonResponse({ error: "Origem nao autorizada para CORS." }, 403);
+    }
+
+    let response;
     try {
-      if (path === "/" || path === "/health") {
-        if (request.method === "HEAD") return new Response(null, { status: 200, headers: CORS_HEADERS });
-        return jsonResponse({
-          status: "ok",
-          runtime: "cloudflare-worker",
-          provider_configured: Boolean(env.GEMINI_API_KEY || env.GROQ_API_KEY),
-          gemini_configured: Boolean(env.GEMINI_API_KEY),
-          groq_configured: Boolean(env.GROQ_API_KEY),
-          gemini_model: env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-          groq_model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
-          discord_configured: Boolean(env.DISCORD_PUBLIC_KEY),
-        });
-      }
-      if ((path === "/api/chat" || path === "/chat" || path === "/api/fala") && request.method === "POST") {
-        return await handleChat(request, env);
-      }
-      if (path === "/api/tutor/chat" && request.method === "POST") {
-        return await handleTutorChat(request, env);
-      }
-      if (path.startsWith("/api/tutor/mission/") && request.method === "GET") {
+      const url = new URL(request.url);
+      const path = url.pathname.replace(/\/+$/, "") || "/";
+      if (request.method === "OPTIONS") {
+        response = new Response(null, { status: 204, headers: CORS_HEADERS });
+      } else if ((path === "/" || path === "/health") && (request.method === "GET" || request.method === "HEAD")) {
+        response = request.method === "HEAD"
+          ? new Response(null, { status: 200 })
+          : jsonResponse({
+              status: "ok",
+              runtime: "cloudflare-worker",
+              provider_configured: Boolean(env.GEMINI_API_KEY || env.GROQ_API_KEY),
+              gemini_configured: Boolean(env.GEMINI_API_KEY),
+              groq_configured: Boolean(env.GROQ_API_KEY),
+              gemini_model: env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+              groq_model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
+              discord_configured: Boolean(env.DISCORD_PUBLIC_KEY),
+              ai_rate_limiter_configured: Boolean(env.API_RATE_LIMITER && typeof env.API_RATE_LIMITER.limit === "function"),
+              cors_origins_configured: allowedOrigins(env).size > 0 && !allowedOrigins(env).has("*"),
+            });
+      } else if ((path === "/api/chat" || path === "/chat" || path === "/api/fala") && request.method === "POST") {
+        const blocked = await enforceAiProtection(request, env);
+        response = blocked || await handleChat(request, env);
+      } else if (path === "/api/tutor/chat" && request.method === "POST") {
+        const blocked = await enforceAiProtection(request, env);
+        response = blocked || await handleTutorChat(request, env);
+      } else if (path.startsWith("/api/tutor/mission/") && request.method === "GET") {
         const studentId = decodeURIComponent(path.split("/").pop() || "default");
-        return jsonResponse({
+        response = jsonResponse({
           student_id: studentId,
           missions: [
             { id: "m1", title: "Apresentacao em 30s", prompt: "Tell me your name, where you live, and one hobby.", level: "A1" },
@@ -406,10 +504,9 @@ export default {
             { id: "m3", title: "Rotina e planos", prompt: "Describe your day and one plan for tomorrow.", level: "B1" }
           ]
         });
-      }
-      if (path.startsWith("/api/tutor/flashcards/") && request.method === "GET") {
+      } else if (path.startsWith("/api/tutor/flashcards/") && request.method === "GET") {
         const studentId = decodeURIComponent(path.split("/").pop() || "default");
-        return jsonResponse({
+        response = jsonResponse({
           student_id: studentId,
           flashcards: [
             { front: "Actually", back: "Na verdade (falso cognato)", tip: "Para 'atualmente', use 'currently'." },
@@ -417,23 +514,21 @@ export default {
             { front: "Could you repeat that, please?", back: "Voce poderia repetir, por favor?", tip: "Ligue 'Could you' como 'cudju'." }
           ]
         });
+      } else if (path.startsWith("/api/tutor/memory/") && request.method === "DELETE") {
+        response = jsonResponse({ status: "cleared" });
+      } else if (path === "/api/tts" && request.method === "POST") {
+        response = jsonResponse({ error: "Usando voz nativa do navegador." }, 503);
+      } else if (path === "/discord" && request.method === "POST") {
+        response = await handleDiscordInteraction(request, env, ctx);
+      } else if (path === "/discord/register" && request.method === "POST") {
+        response = await handleDiscordRegister(request, env);
+      } else {
+        response = jsonResponse({ error: "Rota nao encontrada", path }, 404);
       }
-      if (path.startsWith("/api/tutor/memory/") && request.method === "DELETE") {
-        return jsonResponse({ status: "cleared" });
-      }
-      if (path === "/api/tts" && request.method === "POST") {
-        return jsonResponse({ error: "Usando voz nativa do navegador." }, 503);
-      }
-      if (path === "/discord" && request.method === "POST") {
-        return await handleDiscordInteraction(request, env, ctx);
-      }
-      if (path === "/discord/register" && request.method === "POST") {
-        return await handleDiscordRegister(request, env);
-      }
-      return jsonResponse({ error: "Rota nao encontrada", path }, 404);
     } catch (err) {
       console.error("Worker error:", err);
-      return jsonResponse({ error: "Falha temporaria ao consultar a IA." }, 502);
+      response = jsonResponse({ error: "Falha temporaria ao consultar a IA." }, 502);
     }
+    return withCors(response, request, env);
   },
 };
