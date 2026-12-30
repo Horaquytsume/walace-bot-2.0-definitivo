@@ -159,7 +159,7 @@
     window.Walace3D = {
       setSpeaking: setSpeaking,
       react: reactEmotion,
-      attachAudio: attachAudioRms, setPose: function (p) { state.pose = String(p || 'idle'); }, setLipSync: function (on) { state.talking = !!on; },
+      attachAudio: attachAudioRms, setPose: function (p) { state.pose = String(p || 'idle'); reactEmotion(state.pose); }, setLipSync: function (on) { setSpeaking(!!on); },
       getReport: function () {
         var morphNames = [];
         state.morphMeshes.forEach(function (m) {
