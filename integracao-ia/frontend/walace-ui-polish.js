@@ -367,7 +367,96 @@
     }
   }
 
+  function cleanSpeechText(raw) {
+    return String(raw || "")
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
+      .replace(/[*_`#~]+/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
+  function scoreNaturalVoice(v, targetLang) {
+    if (!v) return -999;
+    var name = String(v.name || "");
+    var lang = String(v.lang || "");
+    var score = 0;
+    var isPt = /^pt/i.test(targetLang);
+    if (isPt) {
+      if (/^pt[-_]BR$/i.test(lang)) score += 40;
+      else if (/^pt/i.test(lang)) score += 15;
+      else return -500;
+    } else {
+      if (/^en[-_]US$/i.test(lang)) score += 40;
+      else if (/^en[-_]GB$/i.test(lang)) score += 24;
+      else if (/^en/i.test(lang)) score += 12;
+      else return -500;
+    }
+    if (/natural|neural|online|wavenet|studio|chirp|journey|multilingual/i.test(name)) score += 140;
+    if (v.localService === false) score += 90;
+    if (/google/i.test(name)) score += 65;
+    if (/enhanced|premium|microsoft/i.test(name)) score += 50;
+    if (/antonio|francisca|thalita|luciana|daniel|andrew|brian|guy|aria|jenny|samantha|ava/i.test(name)) score += 18;
+    if (/espeak|compact|festival|pico|rhvoice|mbrola|eloquence/i.test(name)) score -= 120;
+    if (/samsung/i.test(name) && v.localService !== false) score -= 45;
+    return score;
+  }
+
+  function pickBestNaturalVoice(targetLang) {
+    var ss = window.speechSynthesis;
+    if (!ss || typeof ss.getVoices !== "function") return null;
+    var voices = [];
+    try { voices = ss.getVoices() || []; } catch (_) { voices = []; }
+    if (!voices.length) return null;
+    var best = null;
+    var bestScore = -400;
+    for (var i = 0; i < voices.length; i++) {
+      var s = scoreNaturalVoice(voices[i], targetLang);
+      if (s > bestScore) {
+        bestScore = s;
+        best = voices[i];
+      }
+    }
+    return best;
+  }
+
+  function installNaturalVoiceEngine() {
+    var ss = window.speechSynthesis;
+    if (!ss || typeof ss.speak !== "function" || ss.__wupNaturalVoiceInstalled) return;
+    ss.__wupNaturalVoiceInstalled = true;
+    var nativeSpeak = ss.speak.bind(ss);
+    try { ss.getVoices(); } catch (_) {}
+    ss.speak = function (utter) {
+      try {
+        if (utter && typeof utter === "object") {
+          if (typeof utter.text === "string") {
+            var cleaned = cleanSpeechText(utter.text);
+            if (cleaned) utter.text = cleaned;
+          }
+          var txt = String(utter.text || "");
+          var looksPt = /[áàâãéêíóôõúç]/i.test(txt) || /\b(você|voce|olá|ola|vamos|muito|bem|obrigado|obrigada|estudar|lição|licao|falar|agora|aqui)\b/i.test(txt);
+          var lang = String(utter.lang || (looksPt ? "pt-BR" : "en-US"));
+          var best = pickBestNaturalVoice(lang);
+          if (best) {
+            var curScore = utter.voice ? scoreNaturalVoice(utter.voice, lang) : -999;
+            var bestScore = scoreNaturalVoice(best, lang);
+            if (!utter.voice || bestScore > curScore + 15) {
+              utter.voice = best;
+              utter.lang = best.lang || lang;
+            }
+          }
+          var p = Number(utter.pitch);
+          if (!isFinite(p) || p < 0.94 || p > 1.06) utter.pitch = 1.0;
+          var r = Number(utter.rate);
+          if (!isFinite(r) || (r >= 0.76 && r <= 0.91)) utter.rate = 0.98;
+          else if (r > 0 && r < 0.76) utter.rate = 0.78;
+        }
+      } catch (_) {}
+      return nativeSpeak(utter);
+    };
+  }
+
   function boot() {
+    installNaturalVoiceEngine();
     injectStyles();
     upgradeEntradaModal();
     upgradeStarCounter();
