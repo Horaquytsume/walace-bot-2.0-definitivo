@@ -378,6 +378,15 @@ function base64ToUint8Array(b64) {
   return bytes;
 }
 
+function uint8ArrayToBase64(bytes) {
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
 function pcm16ToWav(pcmBytes, sampleRate = 24000, numChannels = 1) {
   const header = new ArrayBuffer(44);
   const view = new DataView(header);
@@ -411,14 +420,14 @@ async function handleTts(request, env) {
     return jsonResponse({ error: "GEMINI_API_KEY nao configurada." }, 503);
   }
   const body = await request.json().catch(() => ({}));
-  const rawText = String(body.text || "").trim();
+  const rawText = String(body.text || body.texto || "").trim();
   if (!rawText) {
     return jsonResponse({ error: "Texto vazio." }, 400);
   }
   const text = rawText.slice(0, 600);
-  const lang = String(body.lang || "en-US").trim();
+  const lang = String(body.lang || body.idioma || "en-US").trim();
   const allowedVoices = new Set(["Charon", "Fenrir", "Orus", "Puck", "Iapetus", "Sadaltager", "Rasalgethi", "Enceladus"]);
-  const voiceName = allowedVoices.has(String(body.voice || "")) ? String(body.voice) : "Charon";
+  const voiceName = allowedVoices.has(String(body.voice || "")) ? String(body.voice) : "Enceladus";
   const isPt = /^pt/i.test(lang);
   const promptText = isPt
     ? "Leia em voz masculina natural e clara em portugues do Brasil, sem adicionar comentarios: " + text
@@ -461,6 +470,7 @@ async function handleTts(request, env) {
       const rateMatch = mime.match(/rate=(\d+)/i);
       const sampleRate = rateMatch ? Number(rateMatch[1]) || 24000 : 24000;
       const wavBytes = isWav ? rawBytes : pcm16ToWav(rawBytes, sampleRate, 1);
+if (body.texto) { return jsonResponse({ audio_b64: "data:audio/wav;base64," + uint8ArrayToBase64(wavBytes), voice: voiceName, model }, 200); }
       return new Response(wavBytes, {
         status: 200,
         headers: {
