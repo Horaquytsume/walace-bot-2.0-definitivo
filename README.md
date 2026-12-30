@@ -1,13 +1,14 @@
-# walace-bot-v11
-Walace Bot v11 — versão mais completa: base da prévia isolada (trilha, revisão, streak, backup e proteção entre abas) + modelo 3D ciborgue
+# Walace Bot 2.0 — Professor de Inglês Interativo
 
-## Músicas
-O botão de músicas toca a lista definida em `index.html`, na variável `MUSICAS`:
+Aplicação web PWA com avatar 3D, 39 lições, 598 fichas com fonética IPA, 406 áudios MP3 embutidos, vocabulário 30K, tutor fonético, jogos educativos e chat com IA (Cloudflare Worker + Gemini/Groq).
 
-```js
-var MUSICAS=[
- {nome:"Aprendendo o ABC",arquivo:"assets/catch_the_rhythm_high.mp3"}
-];
+- **Site ao vivo:** https://horaquytsume.github.io/walace-bot-2.0-definitivo/
+- **Frontend:** `index.html`, `assets/`, `integracao-ia/frontend/` e `sw.js` (PWA)
+- **Backend / API:** `integracao-ia/cloudflare-worker/worker.js` e `integracao-ia/backend/`
+
+## Validação rápida
+```bash
+for f in integracao-ia/frontend/*.js sw.js; do node --check "$f"; done
+node --input-type=module --check < integracao-ia/cloudflare-worker/worker.js
+node --test integracao-ia/frontend/walace-ai.test.cjs
 ```
-
-Para acrescentar uma música: coloque o arquivo em `assets/` e adicione uma linha `{nome:"Nome da música",arquivo:"assets/arquivo.mp3"}`. O botão toca/pausa a primeira faixa da lista.
