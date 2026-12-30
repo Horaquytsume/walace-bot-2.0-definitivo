@@ -9,14 +9,14 @@ if (window.WalaceAI) { window.WalaceAI.configure({ enabled: true, endpoint: "htt
     target.appendChild(themeLink);
   }
   var scripts = [
-    "integracao-ia/frontend/walace-chat.js",
+    "integracao-ia/frontend/walace-chat.js?v=20",
     "integracao-ia/frontend/walace-enhancements.js",
     "integracao-ia/frontend/walace-3d-lipsync.js",
     "integracao-ia/frontend/walace-v2-upgrade.js",
     "integracao-ia/frontend/walace-ux-gestures.js",
     "integracao-ia/frontend/walace-videos.js",
     "integracao-ia/frontend/walace-materiais.js",
-    "integracao-ia/frontend/walace-ui-polish.js?v=19"
+    "integracao-ia/frontend/walace-ui-polish.js?v=20"
   ];
   for (var i = 0; i < scripts.length; i++) {
     var src = scripts[i];
