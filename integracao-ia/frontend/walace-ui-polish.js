@@ -33,7 +33,7 @@
     );
   }
 
-  function mic:(kind) {
+  function make3dIcon(kind) {
     if (kind === "vocabulario") {
       return (
         '<span class="wup-ico wup-ico-mascot" aria-hidden="true">' +
