@@ -11,6 +11,7 @@ def _parse_origins(raw: str) -> list[str]:
 @dataclass(frozen=True)
 class Settings:
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", "").strip())
+    memory_api_key: str = field(default_factory=lambda: os.getenv("MEMORY_API_KEY", "").strip())
     gemini_model: str = field(
         default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
     )
