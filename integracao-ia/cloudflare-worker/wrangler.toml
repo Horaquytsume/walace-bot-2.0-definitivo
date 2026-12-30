@@ -7,3 +7,12 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 GROQ_MODEL = "llama-3.3-70b-versatile"
 DISCORD_APP_ID = "1586961191253839965"
 DISCORD_PUBLIC_KEY = "f74f9a73dfbf3d3c135081bddc0cb6d27e60df7807aea54b56fecbfd07d6b77b"
+# Configure CORS_ORIGINS in the Cloudflare dashboard as a comma-separated,
+# exact-origin allowlist. Do not use "*". CORS is not authentication.
+
+# Public browser AI routes are disabled until this rate-limiting binding exists.
+# Replace the example namespace ID with a namespace created for this Worker/account.
+# [[ratelimits]]
+# name = "API_RATE_LIMITER"
+# namespace_id = "REPLACE_WITH_NUMERIC_NAMESPACE_ID"
+# simple = { limit = 5, period = 60 }
