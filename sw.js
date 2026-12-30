@@ -1,4 +1,4 @@
-const CACHE_NAME = "walace-bot-v11-cache-v15";
+const CACHE_NAME = "walace-bot-v11-cache-v16";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -20,6 +20,9 @@ const PRECACHE_URLS = [
   "./assets/img/banner-girias.jpg",
   "./assets/img/banner-bem-vindo.jpg",
   "./assets/img/icon-vocab-walace-3d.png",
+  "./assets/img/icon-bot-calmo.png",
+  "./assets/img/icon-bot-agitado.png",
+  "./assets/img/icon-bot-cansado.png",
   "./integracao-ia/frontend/walace-ui-polish.js"
 ];
 
