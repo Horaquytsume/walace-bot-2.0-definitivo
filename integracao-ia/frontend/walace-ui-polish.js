@@ -6,6 +6,30 @@
 
   var WELCOME_BANNER_SRC = "assets/img/banner-bem-vindo.jpg";
   var VOCAB_MASCOT_ICON_SRC = "assets/img/icon-vocab-walace-3d.png";
+  var ICON_3D_SRCS = {
+    vocabulario: VOCAB_MASCOT_ICON_SRC,
+    ofensiva: "assets/img/icon-3d-ofensiva.png",
+    meta: "assets/img/icon-3d-meta.png",
+    licao: "assets/img/icon-3d-trilha.png",
+    medalha: "assets/img/icon-3d-medalhas.png",
+    aprendiz: "assets/img/icon-3d-aprendiz.png",
+    tutor: "assets/img/icon-3d-tutor.png",
+    resumo: "assets/img/icon-3d-resumo.png",
+    lab: "assets/img/icon-3d-lab.png",
+    foco: "assets/img/icon-3d-foco.png",
+    ouvir: "assets/img/icon-3d-ouvir.png",
+    imagens: "assets/img/icon-3d-imagens.png",
+    praticar: "assets/img/icon-3d-praticar.png",
+    mic: "assets/img/icon-3d-mic.png",
+  };
+  var VOCAB_CARD_CYCLE_ICONS = [
+    "assets/img/icon-3d-trilha.png",
+    "assets/img/icon-3d-tutor.png",
+    "assets/img/icon-3d-lab.png",
+    "assets/img/icon-3d-aprendiz.png",
+    "assets/img/icon-3d-medalhas.png",
+    "assets/img/icon-3d-praticar.png",
+  ];
   var ENTRADA_BOT_ICONS = {
     Calmo: "assets/img/icon-bot-calmo.png",
     Agitado: "assets/img/icon-bot-agitado.png",
@@ -34,69 +58,14 @@
   }
 
   function make3dIcon(kind) {
-    if (kind === "vocabulario") {
-      return (
-        '<span class="wup-ico wup-ico-mascot" aria-hidden="true">' +
-        '<img src="' +
-        VOCAB_MASCOT_ICON_SRC +
-        '" alt="" loading="lazy" decoding="async">' +
-        "</span>"
-      );
-    }
-    var defs = {
-      ofensiva:
-        '<defs><linearGradient id="gOf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs>' +
-        '<path d="M12 2.2C13.7 5.8 17.8 8 17.8 13.1a5.8 5.8 0 1 1-11.6 0c0-2.8 1.5-4.9 3-6.6.2 1.8 1.2 2.7 2.2 3-.4-2.6-.2-5.1.6-7.3z" fill="url(#gOf)" stroke="#fef9c3" stroke-width="1.1"/>' +
-        '<path d="M12 11.2c1.5 1.3 2.4 2.6 2.4 4.2a2.4 2.4 0 1 1-4.8 0c0-1.6.9-2.9 2.4-4.2z" fill="#fef9c3"/>',
-      meta:
-        '<defs><linearGradient id="gMt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs>' +
-        '<circle cx="12" cy="13.2" r="7.5" fill="url(#gMt)" stroke="#fde047" stroke-width="1.7"/>' +
-        '<rect x="9.3" y="2.3" width="5.4" height="2.4" rx="1.1" fill="#fde047"/>' +
-        '<path d="M12 9v4.3l3 1.9" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
-      licao:
-        '<defs><linearGradient id="gLc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1e40af"/></linearGradient></defs>' +
-        '<path d="M3.4 6.5C3.4 5.4 4.3 4.5 5.4 4.5H11c1 0 1 .7 1 1.5v12.6c0-.6-.6-1.2-1.5-1.2H5.4a2 2 0 0 1-2-2V6.5z" fill="url(#gLc)" stroke="#fde047" stroke-width="1.3"/>' +
-        '<path d="M20.6 6.5c0-1.1-.9-2-2-2H13c-1 0-1 .7-1 1.5v12.6c0-.6.6-1.2 1.5-1.2h5.1a2 2 0 0 0 2-2V6.5z" fill="#38bdf8" stroke="#fde047" stroke-width="1.3"/>' +
-        '<line x1="6" y1="8.6" x2="9.6" y2="8.6" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<line x1="14.4" y1="8.6" x2="18" y2="8.6" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>',
-      medalha:
-        '<defs><linearGradient id="gMd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>' +
-        '<path d="M7.8 2.4h3.4l1 5.6H9L7.8 2.4zm8.4 0h-3.4l-1 5.6h3.2l1.2-5.6z" fill="#38bdf8"/>' +
-        '<circle cx="12" cy="14.6" r="6.2" fill="url(#gMd)" stroke="#fef9c3" stroke-width="1.5"/>' +
-        '<polygon points="12,10.4 13.3,13 16.1,13.4 14,15.4 14.5,18.2 12,16.8 9.5,18.2 10,15.4 7.9,13.4 10.7,13" fill="#ffffff"/>',
-      aprendiz:
-        '<defs><linearGradient id="gAp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="55%" stop-color="#facc15"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>' +
-        '<polygon points="12,2.4 15,8.4 21.6,9.4 16.8,14 17.9,20.6 12,17.5 6.1,20.6 7.2,14 2.4,9.4 9,8.4" fill="url(#gAp)" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/>' +
-        '<circle cx="12" cy="12.1" r="2.2" fill="#fffbeb"/>',
-      resumo:
-        '<defs><linearGradient id="gRs" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs>' +
-        '<rect x="4.8" y="4" width="14.4" height="17" rx="2.6" fill="url(#gRs)" stroke="#fde047" stroke-width="1.5"/>' +
-        '<rect x="8.4" y="2.1" width="7.2" height="3.3" rx="1.2" fill="#fde047"/>' +
-        '<line x1="8" y1="10" x2="16" y2="10" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>' +
-        '<line x1="8" y1="13.6" x2="16" y2="13.6" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>' +
-        '<line x1="8" y1="17.1" x2="13.2" y2="17.1" stroke="#fde047" stroke-width="1.7" stroke-linecap="round"/>',
-      imagens:
-        '<defs><linearGradient id="gIm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>' +
-        '<rect x="3.5" y="4.5" width="17" height="15" rx="2.8" fill="url(#gIm)" stroke="#fde047" stroke-width="1.5"/>' +
-        '<circle cx="8.8" cy="9.5" r="2" fill="#fef08a"/>' +
-        '<path d="M5.5 17.5l4.2-4.6 3.1 3.1 2.4-2.5 3.3 4H5.5z" fill="#e0f2fe"/>',
-      praticar:
-        '<defs><linearGradient id="gPr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>' +
-        '<circle cx="12" cy="12" r="8" fill="#1d4ed8" stroke="#fde047" stroke-width="1.6"/>' +
-        '<circle cx="12" cy="12" r="4.6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.3"/>' +
-        '<circle cx="12" cy="12" r="2" fill="url(#gPr)"/>',
-      mic:
-        '<defs><linearGradient id="gMc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>' +
-        '<rect x="9" y="3.5" width="6" height="10" rx="3" fill="url(#gMc)" stroke="#ffffff" stroke-width="1.2"/>' +
-        '<path d="M6.5 11.5a5.5 5.5 0 0 0 11 0" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>' +
-        '<line x1="12" y1="17" x2="12" y2="20.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>' +
-        '<line x1="9" y1="20.5" x2="15" y2="20.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>', tutor: '<defs><linearGradient id="gTt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1e40af"/></linearGradient></defs>' + '<path d="M5 13a7 7 0 0 1 14 0v4a2 2 0 0 1-2 2h-1.2v-5.5H19" fill="none" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>' + '<rect x="4.5" y="13" width="3.2" height="5.8" rx="1.4" fill="url(#gTt)" stroke="#ffffff" stroke-width="1"/>' + '<rect x="16.3" y="13" width="3.2" height="5.8" rx="1.4" fill="url(#gTt)" stroke="#ffffff" stroke-width="1"/>' + '<path d="M10.2 11.2a2.6 2.6 0 0 1 3.6 0" fill="none" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/>', lab: '<defs><linearGradient id="gLb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>' + '<path d="M9.5 3.5h5M10.5 3.5v5.2L5.6 18a2 2 0 0 0 1.8 2.9h9.2a2 2 0 0 0 1.8-2.9l-4.9-9.3V3.5" fill="url(#gLb)" stroke="#fde047" stroke-width="1.5" stroke-linejoin="round"/>' + '<circle cx="10.2" cy="15.8" r="1.2" fill="#fef08a"/>' + '<circle cx="14.1" cy="14.2" r="1" fill="#ffffff"/>', foco: '<defs><linearGradient id="gFc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs>' + '<path d="M12 4.2c2.2 2.8 3 5.8 3 8.2a3 3 0 0 1-6 0c0-2.4.8-5.4 3-8.2z" fill="url(#gFc)" stroke="#fef08a" stroke-width="1.3"/>' + '<path d="M4.5 13.5c2.2-1 4.8-.6 6.7 1.3-1.6 2.6-4.5 3.2-6.7 1.8v-3.1zm15 0c-2.2-1-4.8-.6-6.7 1.3 1.6 2.6 4.5 3.2 6.7 1.8v-3.1z" fill="#34d399" stroke="#fef08a" stroke-width="1.1"/>' + '<line x1="6" y1="19.5" x2="18" y2="19.5" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>', ouvir: '<defs><linearGradient id="gOv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>' + '<path d="M4.5 10.5h3.2L12.5 6v12l-4.8-4.5H4.5z" fill="url(#gOv)" stroke="#fde047" stroke-width="1.3" stroke-linejoin="round"/>' + '<path d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="#fef08a" stroke-width="1.7" stroke-linecap="round"/>'
-    };
+    var src = ICON_3D_SRCS[kind] || ICON_3D_SRCS.aprendiz;
+    var extra = kind === "vocabulario" ? " wup-ico-mascot" : " wup-ico-img3d";
     return (
-      '<span class="wup-ico" aria-hidden="true">' +
-      '<svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">' +
-      (defs[kind] || defs.aprendiz) +
-      "</svg></span>"
+      '<span class="wup-ico' + extra + '" aria-hidden="true">' +
+      '<img src="' +
+      src +
+      '" alt="" loading="lazy" decoding="async">' +
+      "</span>"
     );
   }
 
@@ -173,7 +142,7 @@
       ".wup-ico { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 32px !important; height: 32px !important; min-width: 32px !important; min-height: 32px !important; border-radius: 10px !important; background: linear-gradient(145deg, #0b2545 0%, #1d4ed8 100%) !important; border: 2px solid #f59e0b !important; box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.38), 0 3px 8px rgba(2, 6, 23, 0.42) !important; flex-shrink: 0 !important; overflow: hidden !important; }",
       ".wup-ico svg { display: block !important; width: 20px !important; height: 20px !important; }",
       ".wup-ico.wup-ico-mascot { padding: 0 !important; background: linear-gradient(145deg, #0b2545 0%, #1d4ed8 100%) !important; }",
-      ".wup-ico.wup-ico-mascot img { display: block !important; width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 8px !important; }",
+      ".wup-ico.wup-ico-mascot img, .wup-ico.wup-ico-img3d img { display: block !important; width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 8px !important; }",
       ".wup-vocab-head-wrap { display: inline-flex !important; align-items: center !important; gap: 9px !important; }",
       ".wup-vocab-card-head { display: flex !important; align-items: center !important; gap: 9px !important; width: 100% !important; }",
       ".wup-vocab-card-meta { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; }",
@@ -343,9 +312,10 @@
       var ico = document.createElement("span");
       ico.className = "wup-vocab-ico";
       ico.setAttribute("aria-hidden", "true");
+      var cardIcoSrc = VOCAB_CARD_CYCLE_ICONS[c % VOCAB_CARD_CYCLE_ICONS.length];
       ico.innerHTML =
         '<img src="' +
-        VOCAB_MASCOT_ICON_SRC +
+        cardIcoSrc +
         '" alt="" loading="lazy" decoding="async">';
       var head = document.createElement("div");
       head.className = "wup-vocab-card-head";
@@ -379,29 +349,39 @@
       .trim();
   }
 
+  var MALE_VOICE_RE = /antonio|daniel|felipe|fabio|ricardo|humberto|julio|donato|nicolau|valerio|tiago|duarte|joaquim|paulo|pedro|lucas|rafael|gustavo|andrew|brian|guy|christopher|davis|eric|alex|matthew|steffan|roger|tony|ryan|mark|george|arthur|david|james|thomas|oliver|william|liam|aaron|fred|reed|rocko|eddy|grandpa|male|masculin|pt-br-x-ptd|pt-br-x-pte|en-us-x-iol|en-us-x-iom|en-us-x-tpd|en-gb-x-gbb|en-gb-x-gbd|en-gb-x-rjs|en-au-x-aub|en-au-x-aud|google uk english male/i;
+  var FEMALE_VOICE_RE = /maria|francisca|luciana|thalita|brenda|elza|giovanna|leila|leticia|manuela|yara|fernanda|raquel|vit[oó]ria|camila|aria|jenny|samantha|zira|michelle|ana|ava|emma|sara|sonia|libby|maisie|hazel|susan|victoria|karen|tessa|moira|fiona|kate|serena|shelley|sandy|flo|grandma|female|feminin|pt-br-x-afs|pt-br-x-ptb|pt-br-x-ptc|en-us-x-sfg|en-us-x-iob|en-us-x-iog|en-us-x-tpc|en-us-x-tpf|en-gb-x-gba|en-gb-x-gbc|en-gb-x-fis|google portugu[eê]s do brasil|google us english|google uk english female/i;
+
+  function voiceIdentity(v) {
+    return String((v && v.name) || "") + " " + String((v && v.voiceURI) || "");
+  }
+
   function scoreNaturalVoice(v, targetLang) {
     if (!v) return -999;
-    var name = String(v.name || "");
+    var ident = voiceIdentity(v);
     var lang = String(v.lang || "");
     var score = 0;
     var isPt = /^pt/i.test(targetLang);
     if (isPt) {
       if (/^pt[-_]BR$/i.test(lang)) score += 40;
       else if (/^pt/i.test(lang)) score += 15;
-      else return -500;
+      else return -900;
     } else {
       if (/^en[-_]US$/i.test(lang)) score += 40;
-      else if (/^en[-_]GB$/i.test(lang)) score += 24;
+      else if (/^en[-_]GB$/i.test(lang)) score += 28;
       else if (/^en/i.test(lang)) score += 12;
-      else return -500;
+      else return -900;
     }
-    if (/natural|neural|online|wavenet|studio|chirp|journey|multilingual/i.test(name)) score += 140;
-    if (v.localService === false) score += 90;
-    if (/google/i.test(name)) score += 65;
-    if (/enhanced|premium|microsoft/i.test(name)) score += 50;
-    var isMaleVoice = /antonio|daniel|felipe|fabio|ricardo|humberto|julio|donato|nicolau|valerio|andrew|brian|guy|christopher|davis|eric|alex|matthew|steffan|roger|tony|ryan|mark|male|masculin|ptd|pte/i.test(name); var isFemaleVoice = /maria|francisca|luciana|thalita|brenda|elza|giovanna|leila|leticia|manuela|yara|aria|jenny|samantha|zira|michelle|ana|ava|emma|sara|female|feminin|ptb/i.test(name); if (isMaleVoice) score += 220; if (isFemaleVoice) score -= 240;
-    if (/espeak|compact|festival|pico|rhvoice|mbrola|eloquence/i.test(name)) score -= 120;
-    if (/samsung/i.test(name) && v.localService !== false) score -= 45;
+    if (/natural|neural|online|wavenet|studio|chirp|journey|multilingual/i.test(ident)) score += 140;
+    if (v.localService === false) score += 60;
+    if (/google/i.test(ident)) score += 45;
+    if (/enhanced|premium|microsoft/i.test(ident)) score += 50;
+    var isMale = MALE_VOICE_RE.test(ident);
+    var isFemale = !isMale && FEMALE_VOICE_RE.test(ident);
+    if (isMale) score += 550;
+    if (isFemale) score -= 550;
+    if (/espeak|compact|festival|pico|rhvoice|mbrola|eloquence/i.test(ident)) score -= 120;
+    if (/samsung/i.test(ident) && v.localService !== false) score -= 45;
     return score;
   }
 
@@ -412,7 +392,7 @@
     try { voices = ss.getVoices() || []; } catch (_) { voices = []; }
     if (!voices.length) return null;
     var best = null;
-    var bestScore = -400;
+    var bestScore = -850;
     for (var i = 0; i < voices.length; i++) {
       var s = scoreNaturalVoice(voices[i], targetLang);
       if (s > bestScore) {
@@ -428,7 +408,11 @@
     if (!ss || typeof ss.speak !== "function" || ss.__wupNaturalVoiceInstalled) return;
     ss.__wupNaturalVoiceInstalled = true;
     var nativeSpeak = ss.speak.bind(ss);
-    try { ss.getVoices(); } catch (_) {}
+    function warmVoices() { try { ss.getVoices(); } catch (_) {} }
+    warmVoices();
+    if (typeof ss.addEventListener === "function") {
+      try { ss.addEventListener("voiceschanged", warmVoices); } catch (_) {}
+    }
     ss.speak = function (utter) {
       try {
         if (utter && typeof utter === "object") {
@@ -443,13 +427,14 @@
           if (best) {
             var curScore = utter.voice ? scoreNaturalVoice(utter.voice, lang) : -999;
             var bestScore = scoreNaturalVoice(best, lang);
-            if (!utter.voice || bestScore > curScore + 15) {
+            if (!utter.voice || bestScore > curScore) {
               utter.voice = best;
               utter.lang = best.lang || lang;
             }
           }
-          var p = Number(utter.pitch);
-          var chosenName = String((utter.voice && utter.voice.name) || ""); var chosenIsMale = /antonio|daniel|felipe|fabio|ricardo|andrew|brian|guy|christopher|davis|eric|alex|matthew|steffan|male|masculin|ptd|pte/i.test(chosenName); utter.pitch = chosenIsMale ? 0.96 : 0.90;
+          var chosenIdent = voiceIdentity(utter.voice);
+          var chosenIsMale = MALE_VOICE_RE.test(chosenIdent);
+          utter.pitch = chosenIsMale ? 0.94 : 0.72;
           var r = Number(utter.rate);
           if (!isFinite(r) || (r >= 0.76 && r <= 0.91)) utter.rate = 0.98;
           else if (r > 0 && r < 0.76) utter.rate = 0.78;
