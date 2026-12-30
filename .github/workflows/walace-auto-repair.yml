@@ -54,6 +54,14 @@ jobs:
           node --check integracao-ia/frontend/walace-ai.config.js
           node --check integracao-ia/frontend/walace-chat.js
           node --check integracao-ia/frontend/walace-v2-upgrade.js
+          for f in integracao-ia/frontend/*.js; do
+            if [ -f "$f" ]; then
+              node --check "$f"
+            fi
+          done
+          if [ -f integracao-ia/cloudflare-worker/worker.js ]; then
+            node --input-type=module --check < integracao-ia/cloudflare-worker/worker.js
+          fi
           if [ -f integracao-ia/frontend/walace-enhancements.js ]; then
             node --check integracao-ia/frontend/walace-enhancements.js
           fi
