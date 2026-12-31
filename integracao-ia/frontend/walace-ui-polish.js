@@ -399,7 +399,20 @@ function make3dIcon(kind) {
       "familia": "assets/img/cover-familia.jpg",
       "corpo": "assets/img/cover-corpo.jpg",
       "casa": "assets/img/cover-casa.jpg",
-      "this, that, these, those": "assets/img/cover-this-that.jpg"
+      "this, that, these, those": "assets/img/cover-this-that.jpg",
+      "sinônimos 2": "assets/img/cover-sinonimos-2.jpg",
+      "sinonimos 2": "assets/img/cover-sinonimos-2.jpg",
+      "phrasal verbs 1": "assets/img/cover-phrasal-verbs-1.jpg",
+      "sem dizer very": "assets/img/cover-sem-dizer-very.jpg",
+      "expressões do dia": "assets/img/cover-expressoes-dia.jpg",
+      "expressoes do dia": "assets/img/cover-expressoes-dia.jpg",
+      "already, yet e still": "assets/img/cover-already-yet-still.jpg",
+      "verbos be, do e have": "assets/img/cover-be-do-have.jpg",
+      "modal verbs 1": "assets/img/cover-modal-verbs-1.jpg",
+      "preposições: at, in, on, to": "assets/img/cover-preposicoes.jpg",
+      "preposicoes: at, in, on, to": "assets/img/cover-preposicoes.jpg",
+      "reduções: gonna, wanna…": "assets/img/cover-reducoes.jpg",
+      "reducoes: gonna, wanna...": "assets/img/cover-reducoes.jpg",
 };
 var lessonCards = document.querySelectorAll(".menu button.lesson-art-card");
 for (var lc = 0; lc < lessonCards.length; lc++) {
