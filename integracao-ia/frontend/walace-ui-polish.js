@@ -366,6 +366,32 @@
   }
 
   function upgradeVocabCards() {
+    var LESSON_COVER_3D = {
+"ações": "assets/img/cover-acoes.jpg",
+"acoes": "assets/img/cover-acoes.jpg",
+"tempo": "assets/img/cover-tempo.jpg",
+"frases do dia": "assets/img/cover-frases.jpg",
+"relacionamentos": "assets/img/cover-relacionamentos.jpg",
+"bichos": "assets/img/cover-bichos.jpg",
+"perguntas: what": "assets/img/cover-perguntas-what.jpg"
+};
+var lessonCards = document.querySelectorAll(".menu button.lesson-art-card");
+for (var lc = 0; lc < lessonCards.length; lc++) {
+var lCard = lessonCards[lc];
+var lImg = lCard.querySelector("img.lesson-art");
+if (!lImg) continue;
+var lSpans = lCard.querySelectorAll("span");
+var lTitle = "";
+for (var ls = 0; ls < lSpans.length; ls++) {
+if (!lSpans[ls].classList.contains("done-mark") && !lSpans[ls].classList.contains("lesson-level")) {
+lTitle = String(lSpans[ls].textContent || "").toLowerCase().trim();
+if (lTitle) break;
+}
+}
+if (lTitle && LESSON_COVER_3D[lTitle] && lImg.getAttribute("src") !== LESSON_COVER_3D[lTitle]) {
+lImg.setAttribute("src", LESSON_COVER_3D[lTitle]);
+}
+}
     var pathH2 = document.querySelector(".path-intro h2");
     if (pathH2 && !pathH2.querySelector(".wup-ico")) {
       var pClean = (pathH2.textContent || "").replace(/^[\s\uD83E\uDDED]+/, "").trim();
