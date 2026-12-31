@@ -638,3 +638,73 @@ img[src*="nav-"] {
   object-fit: contain !important;
   border-radius: 6px !important;
 }
+/* v32: Contraste de textos escuros, quick-bar padronizada e cards de licao sem recorte */
+.path-intro h2,
+.path-head h3,
+.lesson-section h3,
+.v30k-plan-box .v30k-plan-title,
+.v30k-plan-box h3 {
+  color: #f8fafc !important;
+  opacity: 1 !important;
+}
+.path-intro p,
+.path-disclaimer,
+.path-count,
+.path-eyebrow,
+.path-goal,
+.path-guide,
+.path-next {
+  color: #cbd5e1 !important;
+  opacity: 1 !important;
+}
+.path-goal b,
+.path-guide b,
+.path-next b {
+  color: #7dd3fc !important;
+}
+.quick-bar {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+}
+.quick-bar button,
+.quick-bar .wc-btn,
+.quick-bar .q-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 46px !important;
+  padding: 6px 8px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%) !important;
+  border: 1.5px solid rgba(96, 165, 250, 0.55) !important;
+  color: #f8fafc !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  white-space: normal !important;
+  text-align: left !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35) !important;
+}
+.quick-bar button:hover,
+.quick-bar .wc-btn:hover {
+  border-color: rgba(250, 204, 21, 0.85) !important;
+  background: linear-gradient(180deg, #2563eb 0%, #1e3a8a 100%) !important;
+}
+.menu button.lesson-art-card img,
+.menu .lesson-card img {
+  aspect-ratio: 3 / 4 !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border-radius: 14px !important;
+}
+.v30k-plan-btn,
+.v30k-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
