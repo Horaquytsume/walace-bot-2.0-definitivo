@@ -433,7 +433,7 @@ function pcm16ToWav(pcmBytes, sampleRate = 24000, numChannels = 1) {
   return out;
 }
 
-async function handleTts(request, env) {
+async function handleTts(request, env, ctx) {
   const apiKey = (env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return jsonResponse({ error: "GEMINI_API_KEY nao configurada." }, 503);
@@ -447,6 +447,29 @@ async function handleTts(request, env) {
   const lang = String(body.lang || body.idioma || "en-US").trim();
   const allowedVoices = new Set(["Charon", "Fenrir", "Orus", "Puck", "Iapetus", "Sadaltager", "Rasalgethi", "Enceladus"]);
   const voiceName = allowedVoices.has(String(body.voice || "")) ? String(body.voice) : "Enceladus";
+  const wantsJson = Boolean(body.texto);
+  const canCache = text.length <= 160 && typeof caches !== "undefined" && caches.default;
+  let cacheKey = null;
+  if (canCache) {
+    const cacheUrl = new URL(request.url);
+    cacheUrl.pathname = "/__tts_cache__/v42";
+    cacheUrl.search = "?fmt=" + (wantsJson ? "json" : "wav")
+      + "&lang=" + encodeURIComponent(lang.toLowerCase())
+      + "&voice=" + encodeURIComponent(voiceName)
+      + "&text=" + encodeURIComponent(text);
+    cacheKey = new Request(cacheUrl.toString(), { method: "GET" });
+    try {
+      const cached = await caches.default.match(cacheKey);
+      if (cached) {
+        const hitHeaders = new Headers(cached.headers);
+        Object.entries(CORS_HEADERS).forEach(([k, v]) => hitHeaders.set(k, v));
+        hitHeaders.set("X-TTS-Cache", "HIT");
+        return new Response(cached.body, { status: cached.status, headers: hitHeaders });
+      }
+    } catch (e) {
+      console.warn("TTS cache lookup error:", e);
+    }
+  }
   const isPt = /^pt/i.test(lang);
   const promptText = isPt
     ? "Leia em voz masculina natural e clara em portugues do Brasil, sem adicionar comentarios: " + text
@@ -458,10 +481,13 @@ async function handleTts(request, env) {
   ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
   for (const model of models) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
     try {
       const url = GEMINI_HOST + encodeURIComponent(model) + ":generateContent";
       const resp = await fetch(url, {
         method: "POST",
+        signal: ctrl ? ctrl.signal : undefined,
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey,
@@ -478,6 +504,7 @@ async function handleTts(request, env) {
           },
         }),
       });
+      if (timer) clearTimeout(timer);
       if (!resp.ok) continue;
       const data = await resp.json();
       const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
@@ -489,18 +516,36 @@ async function handleTts(request, env) {
       const rateMatch = mime.match(/rate=(\d+)/i);
       const sampleRate = rateMatch ? Number(rateMatch[1]) || 24000 : 24000;
       const wavBytes = isWav ? rawBytes : pcm16ToWav(rawBytes, sampleRate, 1);
-if (body.texto) { return jsonResponse({ audio_b64: "data:audio/wav;base64," + uint8ArrayToBase64(wavBytes), voice: voiceName, model }, 200); }
-      return new Response(wavBytes, {
-        status: 200,
-        headers: {
-          "Content-Type": "audio/wav",
-          "Cache-Control": "public, max-age=86400",
-          "X-TTS-Voice": voiceName,
-          "X-TTS-Model": model,
-          ...CORS_HEADERS,
-        },
-      });
+      const outRes = wantsJson
+        ? new Response(JSON.stringify({ audio_b64: "data:audio/wav;base64," + uint8ArrayToBase64(wavBytes), voice: voiceName, model }), {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": "public, max-age=86400",
+              "X-TTS-Voice": voiceName,
+              "X-TTS-Model": model,
+              "X-TTS-Cache": canCache ? "MISS" : "BYPASS",
+              ...CORS_HEADERS,
+            },
+          })
+        : new Response(wavBytes, {
+            status: 200,
+            headers: {
+              "Content-Type": "audio/wav",
+              "Cache-Control": "public, max-age=86400",
+              "X-TTS-Voice": voiceName,
+              "X-TTS-Model": model,
+              "X-TTS-Cache": canCache ? "MISS" : "BYPASS",
+              ...CORS_HEADERS,
+            },
+          });
+      if (cacheKey) {
+        const putPromise = caches.default.put(cacheKey, outRes.clone()).catch(() => {});
+        if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(putPromise);
+      }
+      return outRes;
     } catch (err) {
+      if (timer) clearTimeout(timer);
       console.error("TTS model error:", model, err);
     }
   }
@@ -575,7 +620,7 @@ export default {
         return jsonResponse({ status: "cleared" });
       }
       if (path === "/api/tts" && request.method === "POST") {
-        return await handleTts(request, env);
+        return await handleTts(request, env, ctx);
       }
       if (path === "/discord" && request.method === "POST") {
         return await handleDiscordInteraction(request, env, ctx);
