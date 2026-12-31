@@ -680,6 +680,7 @@ lImg.setAttribute("src", LESSON_COVER_3D[lTitle]);
             var cleaned = cleanSpeechText(utter.text);
             if (cleaned) utter.text = cleaned;
           }
+      if (window.WalaceAudioBus) { if (window.WalaceAudioBus.muted) return; window.WalaceAudioBus.pauseMusic(); }    
           var txt = String(utter.text || "").trim(); syncSpeechWithLesson(txt);
           var looksPt = /[áàâãéêíóôõúç]/i.test(txt) || /\b(você|voce|olá|ola|vamos|muito|bem|obrigado|obrigada|estudar|lição|licao|falar|agora|aqui)\b/i.test(txt);
           var lang = String(utter.lang || (looksPt ? "pt-BR" : "en-US"));
@@ -762,9 +763,175 @@ lImg.setAttribute("src", LESSON_COVER_3D[lTitle]);
       return nativeSpeak(utter);
     };
   }
+  function installAudioBus() {
+    if (window.WalaceAudioBus) return;
+    var activeMedia = new Set();
+    var isMusicUrl = function (u) {
+      return /catch_the_rhythm_high\.mp3|home_built_of_bricks\.mp3/i.test(String(u || ""));
+    };
+    var bus = {
+      muted: false,
+      pauseMusic: function () {
+        activeMedia.forEach(function (el) {
+          try {
+            if (isMusicUrl(el.currentSrc || el.src)) el.pause();
+          } catch (_) {}
+        });
+      },
+      stopAll: function () {
+        activeMedia.forEach(function (el) {
+          try { el.pause(); } catch (_) {}
+        });
+        try { stopCloudAudio(); } catch (_) {}
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      },
+      setMuted: function (flag) {
+        bus.muted = !!flag;
+        activeMedia.forEach(function (el) {
+          try {
+            el.muted = bus.muted;
+            if (bus.muted) el.pause();
+          } catch (_) {}
+        });
+        if (bus.muted) {
+          try { stopCloudAudio(); } catch (_) {}
+          try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+        }
+      },
+      toggleMute: function () {
+        bus.setMuted(!bus.muted);
+        return bus.muted;
+      }
+    };
+    window.WalaceAudioBus = bus;
+    window.__walaceGetSharedAudio = getSharedAudio;
+    if (typeof HTMLMediaElement !== "undefined" && HTMLMediaElement.prototype && !HTMLMediaElement.prototype.__walaceBusWrapped) {
+      HTMLMediaElement.prototype.__walaceBusWrapped = true;
+      var origPlay = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        var el = this;
+        var u = String(el.currentSrc || el.src || "");
+        var isSilentUnlock = u.indexOf("data:audio/wav;base64,UklGRigAAABXQVZF") === 0;
+        if (!isSilentUnlock) {
+          activeMedia.add(el);
+          if (bus.muted) {
+            try { el.muted = true; el.pause(); } catch (_) {}
+            return Promise.resolve();
+          }
+          if (isMusicUrl(u)) {
+            if (typeof el.volume === "number" && el.volume > 0.55 && !el.__walaceVolSet) {
+              el.volume = 0.55;
+              el.__walaceVolSet = true;
+            }
+          } else {
+            bus.pauseMusic();
+          }
+        }
+        return origPlay.apply(el, arguments);
+      };
+    }
+  }
+
+  function upgradeBackupPanel() {
+    var panel = document.querySelector("#view .backup-panel");
+    if (!panel || panel.getAttribute("data-wup-backup") === "1") return;
+    if (!/Backups indispon/i.test(panel.textContent || "")) return;
+    panel.setAttribute("data-wup-backup", "1");
+    var KEYS = ["robi-cfg", "robi-stars", "walace-done", "walace-lesson-resume-v1", "walace-vocab-review-v1"];
+    var starsNow = localStorage.getItem("robi-stars") || "0";
+    var doneCount = 0;
+    try {
+      var d = JSON.parse(localStorage.getItem("walace-done") || "{}");
+      if (d && typeof d === "object") doneCount = Object.keys(d).filter(function (k) { return d[k]; }).length;
+    } catch (_) {}
+    panel.innerHTML =
+      '<span class="tag">Ferramenta local e offline</span>' +
+      '<h2 style="margin:8px 0">Backup de configura\u00e7\u00f5es e progresso</h2>' +
+      '<p>Exporte uma c\u00f3pia JSON ou restaure um arquivo salvo anteriormente. Tudo acontece no seu aparelho, sem enviar dados pela internet.</p>' +
+      '<p style="font-size:.92em;opacity:.9">Progresso atual: <strong>' + escHtml(starsNow) + '</strong> estrela(s) e <strong>' + doneCount + '</strong> li\u00e7\u00e3o(\u00f5es) conclu\u00edda(s).</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0">' +
+        '<button type="button" id="wupExportBackup" class="btn">Baixar backup (.json)</button>' +
+        '<label for="wupImportBackup" class="btn" style="cursor:pointer;display:inline-flex;align-items:center">Restaurar backup (.json)</label>' +
+        '<input type="file" id="wupImportBackup" accept="application/json,.json" style="display:none">' +
+      '</div>' +
+      '<div id="wupBackupStatus" role="status" aria-live="polite" style="margin-top:8px;font-weight:600"></div>';
+    var foot = document.getElementById("footInfo");
+    if (foot && /indispon/i.test(foot.textContent || "")) foot.textContent = "Backup local e offline pronto";
+    var statusEl = document.getElementById("wupBackupStatus");
+    var expBtn = document.getElementById("wupExportBackup");
+    var impInp = document.getElementById("wupImportBackup");
+    if (expBtn) {
+      expBtn.onclick = function () {
+        try {
+          var data = {};
+          KEYS.forEach(function (k) {
+            var v = localStorage.getItem(k);
+            if (v !== null) data[k] = k === "robi-stars" ? String(v) : JSON.parse(v);
+          });
+          var payload = { format: "walace-bot-backup", version: 1, exportedAt: new Date().toISOString(), data: data };
+          var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "walace-bot-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          if (statusEl) statusEl.textContent = "Backup baixado com sucesso.";
+        } catch (err) {
+          if (statusEl) statusEl.textContent = "Erro ao exportar backup: " + String((err && err.message) || err);
+        }
+      };
+    }
+    if (impInp) {
+      impInp.onchange = function () {
+        var file = impInp.files && impInp.files[0];
+        if (!file) return;
+        if (file.size > 1048576) {
+          if (statusEl) statusEl.textContent = "Arquivo muito grande (limite de 1 MB).";
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var before = {};
+          KEYS.forEach(function (k) { before[k] = localStorage.getItem(k); });
+          try {
+            var obj = JSON.parse(String(reader.result || ""));
+            if (!obj || typeof obj !== "object" || !obj.data || typeof obj.data !== "object") {
+              throw new Error("Formato de backup inv\u00e1lido.");
+            }
+            var d = obj.data;
+            if (d["robi-stars"] !== undefined && !/^\d{1,8}$/.test(String(d["robi-stars"]))) {
+              throw new Error("Campo robi-stars inv\u00e1lido.");
+            }
+            if (d["walace-done"] !== undefined && (typeof d["walace-done"] !== "object" || Array.isArray(d["walace-done"]))) {
+              throw new Error("Campo walace-done inv\u00e1lido.");
+            }
+            KEYS.forEach(function (k) {
+              if (d[k] === undefined) return;
+              localStorage.setItem(k, k === "robi-stars" ? String(d[k]) : JSON.stringify(d[k]));
+            });
+            if (statusEl) statusEl.textContent = "Backup restaurado! Recarregando...";
+            setTimeout(function () { window.location.reload(); }, 600);
+          } catch (err) {
+            KEYS.forEach(function (k) {
+              if (before[k] === null) localStorage.removeItem(k);
+              else localStorage.setItem(k, before[k]);
+            });
+            if (statusEl) statusEl.textContent = "N\u00e3o foi poss\u00edvel restaurar: " + String((err && err.message) || err);
+          }
+        };
+        reader.readAsText(file);
+      };
+    }
+  }
+
 
   function boot() {
+    installAudioBus();
     installNaturalVoiceEngine();
+    upgradeBackupPanel();
     injectStyles();
     upgradeEntradaModal();
     upgradeStarCounter();
@@ -806,6 +973,7 @@ lImg.setAttribute("src", LESSON_COVER_3D[lTitle]);
         upgradeQuickBar();
         upgradeVocabCards();
         keepDynamicTextsWithIcons();
+        upgradeBackupPanel();
       }, 60);
     });
     obs.observe(document.documentElement, { childList: true, subtree: true });
