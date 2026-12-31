@@ -57,7 +57,9 @@
     );
   }
 
-  function make3dIcon(kind) {
+  function escHtml(s) { return String(s || "").replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+function make3dIcon(kind) {
     var src = ICON_3D_SRCS[kind] || ICON_3D_SRCS.aprendiz;
     var extra = kind === "vocabulario" ? " wup-ico-mascot" : " wup-ico-img3d";
     return (
@@ -160,7 +162,7 @@
       ".menu button .em, .menu button .emoji { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 52px !important; height: 52px !important; border-radius: 14px !important; background: linear-gradient(145deg, #0b2545, #1d4ed8) !important; border: 2px solid #f59e0b !important; box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35) !important; font-size: 28px !important; margin: 0 auto 6px !important; }",
       "body { padding-bottom: 0 !important; }",
       "main { padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important; }",
-      "#view { padding-bottom: 20px !important; }",
+      "#view { padding-bottom: 112px !important; }",
       ".foot-meta { margin-bottom: 24px !important; }",
       "@media (max-width: 480px) {",
       "  #entrada .entrada-options { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }",
@@ -206,13 +208,13 @@
       var btn = choices[i];
       if (btn.querySelector(".wup-ent-ico")) continue;
       var val = btn.getAttribute("data-val") || (btn.textContent || "").trim();
-      btn.innerHTML = makeEntradaOptionIcon(val) + '<span class="wup-ent-lbl">' + val + "</span>";
+      btn.innerHTML = makeEntradaOptionIcon(val) + '<span class="wup-ent-lbl">' + escHtml(val) + "</span>";
     }
 
     var voiceBtn = card.querySelector("#entradaVoiceBtn");
     if (voiceBtn && !voiceBtn.querySelector(".wup-ico")) {
       var vTxt = (voiceBtn.textContent || "").replace(/^[\s\uD83C\uDFA4]+/, "").trim() || "Falar e Ir";
-      voiceBtn.innerHTML = make3dIcon("mic") + "<span>" + vTxt + "</span>";
+      voiceBtn.innerHTML = make3dIcon("mic") + "<span>" + escHtml(vTxt) + "</span>";
     }
   }
 
@@ -236,7 +238,7 @@
       return;
     }
     var raw = (el.textContent || "").replace(emojiRegex, "").trim();
-    el.innerHTML = make3dIcon(kind) + '<span class="wup-txt">' + raw + "</span>";
+    el.innerHTML = make3dIcon(kind) + '<span class="wup-txt">' + escHtml(raw) + "</span>";
   }
 
   function upgradeStreakBar() {
@@ -339,18 +341,18 @@
     var qSpeak = document.getElementById("qSpeak");
     if (qSpeak && !qSpeak.querySelector(".wup-q-ico")) {
       var sTxt = (qSpeak.textContent || "Ouvir fala").replace(/^[\s\uD83D\uDD0A\uD83D\uDD09\uD83C\uDFA7]+/, "").trim() || "Ouvir fala";
-      qSpeak.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span>' + sTxt + "</span>";
+      qSpeak.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span>' + escHtml(sTxt) + "</span>";
     }
     var qOops = document.getElementById("qOops");
     if (qOops && !qOops.querySelector(".wup-q-ico")) {
       var oTxt = (qOops.textContent || "Ver reação de erro").replace(/^[\s\uD83E\uDD14\u26A0\uFE0F]+/, "").trim() || "Ver reação de erro";
-      qOops.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-word-think.png" alt="" decoding="async"><span>' + oTxt + "</span>";
+      qOops.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-word-think.png" alt="" decoding="async"><span>' + escHtml(oTxt) + "</span>";
     }
     var qAudio = document.getElementById("qAudio");
     if (qAudio && !qAudio.querySelector(".wup-q-ico")) {
       var lblEl = document.getElementById("qAudioLabel");
       var aTxt = (lblEl && lblEl.textContent) || qAudio.getAttribute("aria-label") || "Ativar som";
-      qAudio.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span id="qAudioLabel">' + aTxt.trim() + "</span>";
+      qAudio.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span id="qAudioLabel">' + escHtml(aTxt.trim()) + "</span>";
     }
     var qButtons = document.querySelectorAll(".quick-bar button");
     for (var qi = 0; qi < qButtons.length; qi++) {
@@ -405,7 +407,7 @@ lImg.setAttribute("src", LESSON_COVER_3D[lTitle]);
     var pathH2 = document.querySelector(".path-intro h2");
     if (pathH2 && !pathH2.querySelector(".wup-ico")) {
       var pClean = (pathH2.textContent || "").replace(/^[\s\uD83E\uDDED]+/, "").trim();
-      pathH2.innerHTML = '<span class="wup-vocab-head-wrap">' + make3dIcon("licao") + "<span>" + pClean + "</span></span>";
+      pathH2.innerHTML = '<span class="wup-vocab-head-wrap">' + make3dIcon("licao") + "<span>" + escHtml(pClean) + "</span></span>";
     }
     var titles = document.querySelectorAll(".v30k-plan-title");
     for (var t = 0; t < titles.length; t++) {
@@ -451,7 +453,7 @@ lImg.setAttribute("src", LESSON_COVER_3D[lTitle]);
         var bTxt = btn.textContent || "";
         if (/ouvir|som|áudio|audio|\uD83D\uDD0A|\uD83C\uDFA7/i.test(bTxt)) {
           var cleanBtn = bTxt.replace(/[\uD83D\uDD0A\uD83D\uDD09\uD83C\uDFA7]+/g, "").trim() || "Ouvir";
-          btn.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span>' + cleanBtn + "</span>";
+          btn.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span>' + escHtml(cleanBtn) + "</span>";
         } else if (/ia|\uD83E\uDD16/i.test(bTxt)) {
           btn.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-tutor.png" alt="" decoding="async"><span>IA</span>';
         }
