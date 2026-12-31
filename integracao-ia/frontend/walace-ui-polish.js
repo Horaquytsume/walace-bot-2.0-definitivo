@@ -373,7 +373,17 @@
 "frases do dia": "assets/img/cover-frases.jpg",
 "relacionamentos": "assets/img/cover-relacionamentos.jpg",
 "bichos": "assets/img/cover-bichos.jpg",
-"perguntas: what": "assets/img/cover-perguntas-what.jpg"
+"perguntas: what": "assets/img/cover-perguntas-what.jpg",
+      "which e whose": "assets/img/cover-which-whose.jpg",
+      "diálogo: a janela": "assets/img/cover-dialogo-janela.jpg",
+      "dialogo: a janela": "assets/img/cover-dialogo-janela.jpg",
+      "cheiro e gosto": "assets/img/cover-cheiro-gosto.jpg",
+      "antônimos 1": "assets/img/cover-antonimos-1.jpg",
+      "antonimos 1": "assets/img/cover-antonimos-1.jpg",
+      "antônimos 2": "assets/img/cover-antonimos-2.jpg",
+      "antonimos 2": "assets/img/cover-antonimos-2.jpg",
+      "sinônimos 1": "assets/img/cover-sinonimos-1.jpg",
+      "sinonimos 1": "assets/img/cover-sinonimos-1.jpg"
 };
 var lessonCards = document.querySelectorAll(".menu button.lesson-art-card");
 for (var lc = 0; lc < lessonCards.length; lc++) {
