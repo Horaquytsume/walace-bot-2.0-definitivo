@@ -1,10 +1,10 @@
-const CACHE_NAME = "walace-bot-v11-cache-v36";
+const CACHE_NAME = "walace-bot-v11-cache-v37";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./integracao-ia/frontend/walace-ai.js",
-  "./integracao-ia/frontend/walace-ai.config.js?v=33",
+  "./integracao-ia/frontend/walace-ai.config.js?v=37",
   "./assets/css/walace-theme.css?v=35",
   "./integracao-ia/frontend/walace-v2-upgrade.js",
   "./integracao-ia/frontend/walace-ux-gestures.js",
@@ -23,7 +23,7 @@ const PRECACHE_URLS = [
   "./assets/img/icon-bot-calmo.png",
   "./assets/img/icon-bot-agitado.png",
   "./assets/img/icon-bot-cansado.png",
-  "./integracao-ia/frontend/walace-ui-polish.js?v=36",
+  "./integracao-ia/frontend/walace-ui-polish.js?v=37",
   "./assets/img/icon-word-sleep.png",
   "./assets/img/icon-word-clean.png",
   "./assets/img/icon-word-food.png",
@@ -38,7 +38,18 @@ const PRECACHE_URLS = [
   "./assets/img/icon-word-help.png",
   "./assets/img/icon-word-think.png",
   "./assets/img/icon-3d-foco.png",
-  "./assets/img/icon-3d-ouvir.png"
+  "./assets/img/icon-3d-ouvir.png",
+  "./assets/img/icon-3d-aprendiz.png",
+"./assets/img/icon-3d-imagens.png",
+"./assets/img/icon-3d-lab.png",
+"./assets/img/icon-3d-medalhas.png",
+"./assets/img/icon-3d-meta.png",
+"./assets/img/icon-3d-mic.png",
+"./assets/img/icon-3d-ofensiva.png",
+"./assets/img/icon-3d-praticar.png",
+"./assets/img/icon-3d-resumo.png",
+"./assets/img/icon-3d-trilha.png",
+"./assets/img/icon-3d-tutor.png"
 ];
 
 self.addEventListener("install", (event) => {
