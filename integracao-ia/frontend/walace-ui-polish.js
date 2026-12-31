@@ -352,9 +352,25 @@
       var aTxt = (lblEl && lblEl.textContent) || qAudio.getAttribute("aria-label") || "Ativar som";
       qAudio.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span id="qAudioLabel">' + aTxt.trim() + "</span>";
     }
+    var qButtons = document.querySelectorAll(".quick-bar button");
+    for (var qi = 0; qi < qButtons.length; qi++) {
+      var qb = qButtons[qi];
+      if (!qb || qb.id === "qSpeak" || qb.id === "qOops" || qb.id === "qAudio" || qb.querySelector(".wup-q-ico")) continue;
+      var qTxt = (qb.textContent || "").trim();
+      if (/falar\s+com/i.test(qTxt)) {
+        qb.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-mic.png" alt="" decoding="async"><span>Falar com Walace</span>';
+      } else if (/modo/i.test(qTxt)) {
+        qb.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-tutor.png" alt="" decoding="async"><span>Modo Walace</span>';
+      }
+    }
   }
 
   function upgradeVocabCards() {
+    var pathH2 = document.querySelector(".path-intro h2");
+    if (pathH2 && !pathH2.querySelector(".wup-ico")) {
+      var pClean = (pathH2.textContent || "").replace(/^[\s\uD83E\uDDED]+/, "").trim();
+      pathH2.innerHTML = '<span class="wup-vocab-head-wrap">' + make3dIcon("licao") + "<span>" + pClean + "</span></span>";
+    }
     var titles = document.querySelectorAll(".v30k-plan-title");
     for (var t = 0; t < titles.length; t++) {
       var titleEl = titles[t];
@@ -400,6 +416,8 @@
         if (/ouvir|som|áudio|audio|\uD83D\uDD0A|\uD83C\uDFA7/i.test(bTxt)) {
           var cleanBtn = bTxt.replace(/[\uD83D\uDD0A\uD83D\uDD09\uD83C\uDFA7]+/g, "").trim() || "Ouvir";
           btn.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-ouvir.png" alt="" decoding="async"><span>' + cleanBtn + "</span>";
+        } else if (/ia|\uD83E\uDD16/i.test(bTxt)) {
+          btn.innerHTML = '<img class="wup-q-ico" src="assets/img/icon-3d-tutor.png" alt="" decoding="async"><span>IA</span>';
         }
       }
     } var activeWordEl = document.querySelector("#view .card .w"); if (activeWordEl && activeWordEl.textContent) prefetchCloudTts(activeWordEl.textContent, "en-US");
@@ -689,6 +707,17 @@
     setTimeout(boot, 800);
     setTimeout(boot, 2000);
   });
+  if (typeof MutationObserver === "function" && document.body) {
+    var wupObsTimer = null;
+    new MutationObserver(function () {
+      if (wupObsTimer) return;
+      wupObsTimer = setTimeout(function () {
+        wupObsTimer = null;
+        upgradeQuickBar();
+        upgradeVocabCards();
+      }, 250);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
 
   if (window.MutationObserver) {
     var rafPending = false;
