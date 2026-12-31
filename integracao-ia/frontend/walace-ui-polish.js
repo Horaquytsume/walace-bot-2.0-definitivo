@@ -413,6 +413,15 @@ function make3dIcon(kind) {
       "preposicoes: at, in, on, to": "assets/img/cover-preposicoes.jpg",
       "reduções: gonna, wanna…": "assets/img/cover-reducoes.jpg",
       "reducoes: gonna, wanna...": "assets/img/cover-reducoes.jpg",
+      "phrasal verbs 2": "assets/img/cover-phrasal-verbs-2.jpg",
+      "uma palavra só": "assets/img/cover-uma-palavra-so.jpg",
+      "uma palavra so": "assets/img/cover-uma-palavra-so.jpg",
+      "modal verbs 2": "assets/img/cover-modal-verbs-2.jpg",
+      "sotaque americano": "assets/img/cover-sotaque-americano.jpg",
+      "expressões do dia 2": "assets/img/cover-expressoes-dia-2.jpg",
+      "expressoes do dia 2": "assets/img/cover-expressoes-dia-2.jpg",
+      "sons: -tion, -sion, -cial, -ic": "assets/img/cover-sons-finais.jpg",
+      "monte frases: can e going to": "assets/img/cover-monte-frases.jpg",
 };
 var lessonCards = document.querySelectorAll(".menu button.lesson-art-card");
 for (var lc = 0; lc < lessonCards.length; lc++) {
