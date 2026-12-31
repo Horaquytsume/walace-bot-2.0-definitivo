@@ -385,7 +385,21 @@ function make3dIcon(kind) {
       "antônimos 2": "assets/img/cover-antonimos-2.jpg",
       "antonimos 2": "assets/img/cover-antonimos-2.jpg",
       "sinônimos 1": "assets/img/cover-sinonimos-1.jpg",
-      "sinonimos 1": "assets/img/cover-sinonimos-1.jpg"
+      "sinonimos 1": "assets/img/cover-sinonimos-1.jpg",
+      "cumprimentos": "assets/img/cover-cumprimentos.jpg",
+      "cores": "assets/img/cover-cores.jpg",
+      "números 1-5": "assets/img/cover-numeros-1-5.jpg",
+      "numeros 1-5": "assets/img/cover-numeros-1-5.jpg",
+      "números 6-10": "assets/img/cover-numeros-6-10.jpg",
+      "numeros 6-10": "assets/img/cover-numeros-6-10.jpg",
+      "animais": "assets/img/cover-animais.jpg",
+      "sentimentos": "assets/img/cover-sentimentos.jpg",
+      "comidas": "assets/img/cover-comidas.jpg",
+      "família": "assets/img/cover-familia.jpg",
+      "familia": "assets/img/cover-familia.jpg",
+      "corpo": "assets/img/cover-corpo.jpg",
+      "casa": "assets/img/cover-casa.jpg",
+      "this, that, these, those": "assets/img/cover-this-that.jpg"
 };
 var lessonCards = document.querySelectorAll(".menu button.lesson-art-card");
 for (var lc = 0; lc < lessonCards.length; lc++) {
