@@ -255,7 +255,7 @@
     audio.id = "walaceBgMusic";
     audio.preload = "metadata";
     audio.loop = true;
-    audio.volume = 0.7;
+    audio.volume = 0.55;
     audio.dataset.role = "music";
     audio.style.display = "none";
     document.body.appendChild(audio);
