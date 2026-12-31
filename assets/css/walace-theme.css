@@ -708,3 +708,67 @@ img[src*="nav-"] {
   justify-content: center !important;
   gap: 5px !important;
 }
+/* v35: Entrada fluida, centralizacao/preenchimento total e margem inferior anti-sobreposicao */
+#entrada {
+  transition: opacity 0.24s ease, visibility 0.24s ease !important;
+}
+#entrada .entrada-card {
+  width: min(94vw, 520px) !important;
+  margin: 0 auto !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease !important;
+}
+#entrada button {
+  transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease !important;
+}
+#entrada button:active {
+  transform: scale(0.97) !important;
+}
+.quick-bar {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.quick-bar button,
+.quick-bar .wc-btn,
+.quick-bar .q-pill,
+.quick-bar #qAudio {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+.lib-card,
+.path-intro,
+.path-stage,
+.lesson-section,
+.v30k-plan-box {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+.lesson-search-control {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.lesson-search-control #lessonSearch {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.lib-card .acts {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+main,
+#view {
+  padding-bottom: 112px !important;
+}
