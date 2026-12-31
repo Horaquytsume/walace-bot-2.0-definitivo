@@ -3,12 +3,31 @@ const GEMINI_HOST = PROTO + "generativelanguage.googleapis.com/v1beta/models/";
 const GROQ_URL = PROTO + "api.groq.com/openai/v1/chat/completions";
 const DISCORD_API = PROTO + "discord.com/api/v10";
 
+const ALLOWED_ORIGIN = PROTO + "horaquytsume.github.io";
+
 const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, HEAD, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
-  "Access-Control-Max-Age": "86400",
+"Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+"Access-Control-Allow-Methods": "GET, POST, DELETE, HEAD, OPTIONS",
+"Access-Control-Allow-Headers": "Content-Type, Authorization",
+"Access-Control-Max-Age": "86400",
+"Vary": "Origin",
 };
+
+const RATE_WINDOW_MS = 60000;
+const RATE_MAX_REQ = 60;
+const rateMap = new Map();
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const rec = rateMap.get(ip);
+  if (!rec || now - rec.start > RATE_WINDOW_MS) {
+    if (rateMap.size > 2000) rateMap.clear();
+    rateMap.set(ip, { start: now, count: 1 });
+    return true;
+  }
+  rec.count += 1;
+  return rec.count <= RATE_MAX_REQ;
+}
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -490,9 +509,26 @@ if (body.texto) { return jsonResponse({ audio_b64: "data:audio/wav;base64," + ui
 
 export default {
   async fetch(request, env, ctx) {
+    const origin = request.headers.get("Origin") || "";
+    const isAllowedOrigin = !origin || origin === ALLOWED_ORIGIN;
+    if (!isAllowedOrigin) {
+      return new Response(
+        request.method === "OPTIONS" ? null : JSON.stringify({ error: "Origem não autorizada." }),
+        { status: 403, headers: { "Content-Type": "application/json; charset=utf-8", "Vary": "Origin" } }
+      );
+    }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
+    if (path.startsWith("/api/") || path === "/chat") {
+      const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+      if (!checkRateLimit(clientIp)) {
+        return new Response(JSON.stringify({ error: "Muitas requisições. Tente novamente em instantes." }), {
+          status: 429,
+          headers: { "Content-Type": "application/json; charset=utf-8", "Retry-After": "60", ...CORS_HEADERS },
+        });
+      }
+    }
     try {
       if (path === "/" || path === "/health") {
         if (request.method === "HEAD") return new Response(null, { status: 200, headers: CORS_HEADERS });
