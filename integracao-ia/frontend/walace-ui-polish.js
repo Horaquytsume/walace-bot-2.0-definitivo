@@ -725,7 +725,7 @@ lImg.setAttribute("src", LESSON_COVER_3D[lTitle]);
             }, 600);
             var timer = setTimeout(function () {
               if (ctrl) { try { ctrl.abort(); } catch (_) {} }
-            }, 4500);
+            }, 7000);
             fetch(CLOUD_TTS_URL, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
