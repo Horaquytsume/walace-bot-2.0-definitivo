@@ -805,3 +805,18 @@ html[data-theme="dark"] .lesson-companion:not([hidden]),
 body[data-theme="dark"] .lesson-companion:not([hidden]) {
   background: #0f172a !important;
 }
+/* === v47: scroll-padding sob topbar fixa (CAP-V46-04) + ocultar barras flutuantes com Configurações aberta (CAP-V46-02) === */
+html {
+  scroll-padding-top: 76px !important;
+}
+#view,
+#stage,
+#panel {
+  scroll-margin-top: 76px !important;
+}
+@media (max-width: 767px) {
+  body:has(#panel.on) #walace-fab-group,
+  body:has(#panel.on) #wuxPillDock:not(.expanded) {
+    display: none !important;
+  }
+}
