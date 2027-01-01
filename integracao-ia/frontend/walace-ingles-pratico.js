@@ -276,24 +276,25 @@
       ".wm-intro { background: #172554; border: 1px solid rgba(56,189,248,0.4); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 13.5px; color: #e2e8f0; line-height: 1.5; }",
       ".wm-intro strong { color: #fde047; }",
       ".wm-accent-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }",
-      ".wm-accent-btn { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.4); background: #1e293b; color: #e2e8f0; font-size: 12.5px; font-weight: 700; cursor: pointer; }",
+      ".wm-accent-btn { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.4); background: #1e293b; color: #e2e8f0; font-size: 12.5px; font-weight: 700; cursor: pointer; }",
       ".wm-accent-btn.active { background: #0284c7; border-color: #7dd3fc; color: #ffffff; }",
       ".wm-reading-text { background: #0f172a; border: 1px solid rgba(148,163,184,0.28); border-radius: 12px; padding: 12px; font-size: 15px; line-height: 1.75; color: #f8fafc; }",
-      ".wm-word { display: inline; padding: 2px 6px; margin: 0 1px; border-radius: 6px; border: 1px dashed #38bdf8; background: rgba(56,189,248,0.16); color: #7dd3fc; font: inherit; font-weight: 800; cursor: pointer; }",
+      ".wm-word { display: inline; padding: 4px 8px; line-height: 2.1; margin: 0 1px; border-radius: 6px; border: 1px dashed #38bdf8; background: rgba(56,189,248,0.16); color: #7dd3fc; font: inherit; font-weight: 800; cursor: pointer; }",
       ".wm-word.selected, .wm-word:hover { background: #0284c7; color: #ffffff; border-style: solid; }",
       ".wm-concept-box { background: #0b2545; border: 1.5px solid #38bdf8; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #e2e8f0; line-height: 1.45; display: flex; flex-direction: column; gap: 6px; }",
       ".wm-concept-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }",
       ".wm-verb-row { background: #0f172a; border: 1px solid rgba(148,163,184,0.25); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }",
       ".wm-verb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }",
       ".wm-verb-forms { font-size: 14px; font-weight: 800; color: #4ade80; }",
-      ".wm-reveal-btn { min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(250,204,21,0.55); background: #1e293b; color: #fde047; font-size: 12.5px; font-weight: 800; cursor: pointer; }",
+      ".wm-reveal-btn { min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(250,204,21,0.55); background: #1e293b; color: #fde047; font-size: 12.5px; font-weight: 800; cursor: pointer; }",
       ".wm-usuk-row { background: #0f172a; border: 1px solid rgba(148,163,184,0.25); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }",
       ".wm-usuk-btns { display: flex; gap: 8px; flex-wrap: wrap; }",
       ".wm-dip-card { background: #1e293b; border: 1.5px solid rgba(148,163,184,0.3); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }",
       ".wm-dip-card.unlocked { border-color: #4ade80; background: linear-gradient(160deg, #0f172a, #14532d 160%); }",
       ".wm-bar-track { width: 100%; height: 10px; border-radius: 999px; background: #0f172a; overflow: hidden; }",
       ".wm-bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }",
-      ".wm-print-btn { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid #4ade80; background: #15803d; color: #ffffff; font-weight: 800; font-size: 13px; cursor: pointer; }"
+      ".wm-print-btn { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid #4ade80; background: #15803d; color: #ffffff; font-weight: 800; font-size: 13px; cursor: pointer; }",
+      "@media (prefers-reduced-motion: reduce) { .wm-bar-fill, .wm-tab, .wm-word { transition: none !important; animation: none !important; } }"
     ].join("\n");
     document.head.appendChild(st);
   }
@@ -303,17 +304,18 @@
     try {
       for (var i = 0; i < window.localStorage.length; i++) {
         var k = window.localStorage.key(i);
-        if (!k || k.indexOf("walace-bot-v11:") !== 0) continue;
+        if (!k || (k !== "walace-done" && k.indexOf("walace-bot-v11:") !== 0)) continue;
         var raw = window.localStorage.getItem(k);
         if (!raw) continue;
-        if (k.indexOf("done") !== -1 || k.indexOf("progress") !== -1 || k.indexOf("state") !== -1) {
+        if (k === "walace-done" || k.indexOf("done") !== -1 || k.indexOf("progress") !== -1 || k.indexOf("state") !== -1) {
           try {
             var parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) total = Math.max(total, parsed.length);
             else if (parsed && typeof parsed === "object") {
               if (Array.isArray(parsed.done)) total = Math.max(total, parsed.done.length);
-              else if (parsed.done && typeof parsed.done === "object") total = Math.max(total, Object.keys(parsed.done).length);
-              else if (parsed.completed && typeof parsed.completed === "object") total = Math.max(total, Object.keys(parsed.completed).length);
+              else if (parsed.done && typeof parsed.done === "object") total = Math.max(total, Object.keys(parsed.done).filter(function (id) { return !!parsed.done[id]; }).length);
+              else if (parsed.completed && typeof parsed.completed === "object") total = Math.max(total, Object.keys(parsed.completed).filter(function (id) { return !!parsed.completed[id]; }).length);
+              else total = Math.max(total, Object.keys(parsed).filter(function (id) { return !!parsed[id]; }).length);
             }
           } catch (_) {}
         }
@@ -336,10 +338,8 @@
 
   function printDiploma(dip, xp, doneLessons) {
     try {
-      var w = window.open("", "_blank", "width=820,height=600");
-      if (!w) return;
       var today = new Date().toLocaleDateString("pt-BR");
-      w.document.write([
+      var certHtml = [
         "<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Certificado Walace Bot — " + esc(dip.level) + "</title>",
         "<style>body{font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#0f172a;padding:32px;display:grid;place-items:center;}",
         ".cert{max-width:680px;width:100%;background:#fff;border:6px solid " + dip.color + ";border-radius:20px;padding:36px;text-align:center;box-shadow:0 12px 32px rgba(15,23,42,.12);}",
@@ -354,8 +354,21 @@
         "<div class='meta'>Emitido em " + esc(today) + " • Prática focada e acessível em inglês</div>",
         "<p class='noprint' style='margin-top:20px;'><button onclick='window.print()' style='padding:10px 18px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:700;cursor:pointer;'>Imprimir / Salvar em PDF</button></p>",
         "</div></body></html>"
-      ].join(""));
-      w.document.close();
+      ].join("");
+      var w = window.open("", "_blank", "width=820,height=600");
+      if (w) {
+        w.document.write(certHtml);
+        w.document.close();
+      } else {
+        var blob = new Blob([certHtml], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "certificado-walace-bot-" + String(dip.level || "en").toLowerCase() + ".html";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+      }
     } catch (_) {}
   }
 
