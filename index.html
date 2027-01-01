@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Walace Bot 2.0 — Professor de Inglês Interativo</title>
+<meta name="theme-color" content="#0ea5e9">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="assets/img/icon-3d-aprendiz.png"> 
+<link rel="preconnect" href="https://walace-bot-2-0-definitivo.walace-baieta2017.workers.dev" crossorigin>
+<meta name="description" content="Robô virtual interativo com o rosto do Walace que ensina inglês com 39 lições, 598 fichas (38 com fonética IPA), 406 áudios offline, efeitos sonoros e reação mão na cabeça.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="assets/css/app-a444b353146f.css">
+<script>
+/* Namespace sandbox for this preview. Every Storage API maps to a dedicated prefix. */
+(function(){
+ "use strict";
+ var OLD="walace-bot-previa-isolada-20261209-v1:",PREFIX="walace-bot-v11:",p=Storage.prototype,store=window.localStorage;
+ var g=p.getItem,se=p.setItem,r=p.removeItem,c=p.clear,k=p.key;
+ if(!store||!g||!se||!r||!c||!k)throw new Error("Armazenamento isolado indisponível; prévia interrompida.");
+ try{if(g.call(store,PREFIX+"migrado")===null){["robi-cfg","robi-stars","walace-done","walace-lesson-resume-v1","walace-vocab-review-v1"].forEach(function(n){var v=g.call(store,OLD+n);if(v!==null&&g.call(store,PREFIX+n)===null)se.call(store,PREFIX+n,v)});se.call(store,PREFIX+"migrado","1")}}catch(e){console.warn("Migração não concluída",e)}
+ function key(x){return PREFIX+String(x)}
+ p.getItem=function(x){return g.call(this,key(x))};
+ p.setItem=function(x,v){return se.call(this,key(x),String(v))};
+ p.removeItem=function(x){return r.call(this,key(x))};
+ p.clear=function(){for(var i=this.length-1;i>=0;i--){var x=k.call(this,i);if(x&&x.indexOf(PREFIX)===0)r.call(this,x)}};
+ p.key=function(i){var found=[],n=this.length;for(var j=0;j<n;j++){var x=k.call(this,j);if(x&&x.indexOf(PREFIX)===0)found.push(x.slice(PREFIX.length))}return found[Number(i)]===undefined?null:found[Number(i)]};
+})();
+</script>
+<!-- A configuração global precisa existir antes de o parser criar o primeiro <model-viewer>. -->
+<script>
+  self.ModelViewerElement = self.ModelViewerElement || {};
+  self.ModelViewerElement.meshoptDecoderLocation = 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js';
+</script>
+<!-- Dependências web fixadas; o GLB continua sendo servido localmente. -->
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script>
+/* Carrega as partes locais uma vez, forma um Blob binário compartilhado e conserva a arte antiga como fallback. */
+(function(){
+  'use strict';
+  var selector='model-viewer.walace-glb';
+  var parts=[{url:'./walace.glb',bytes:981596}];
+  var totalBytes=981596;
+  var watched=new WeakSet();
+  var objectUrl=null;
+  var loadingPromise=null;
+  var loadFailed=false;
+  var observer=null;
+
+  function setState(viewer,ready){
+    var chamber=viewer.closest('.avatar-inner');
+    if(!chamber)return;
+    chamber.classList.toggle('glb-ready',ready);
+    chamber.classList.toggle('glb-failed',!ready);
+  }
+  function applyModel(viewer){
+    if(!objectUrl||!viewer||viewer.getAttribute('src')===objectUrl)return;
+    viewer.setAttribute('src',objectUrl);
+  }
+  function attach(viewer){
+    if(!viewer||watched.has(viewer))return;
+    watched.add(viewer);
+    viewer.addEventListener('load',function(){setState(viewer,true)});
+    viewer.addEventListener('error',function(){setState(viewer,false)});
+    if(loadFailed)setState(viewer,false);
+    else if(viewer.loaded===true||viewer.modelIsVisible===true)setState(viewer,true);
+    applyModel(viewer);
+  }
+  function attachAll(){
+    document.querySelectorAll(selector).forEach(attach);
+    if(!observer&&window.MutationObserver&&document.body){
+      observer=new MutationObserver(function(records){records.forEach(function(record){record.addedNodes.forEach(function(node){
+        if(node.nodeType!==1)return;
+        if(node.matches&&node.matches(selector))attach(node);
+        if(node.querySelectorAll)node.querySelectorAll(selector).forEach(attach);
+      })})});
+      observer.observe(document.body,{childList:true,subtree:true});
+    }
+  }
+  function fail(error){
+    loadFailed=true;
+    document.querySelectorAll(selector).forEach(function(viewer){setState(viewer,false)});
+    if(error)console.warn('Modelo 3D local indisponível; mantendo a arte original.',error);
+  }
+  function loadPartsOnce(){
+    if(loadingPromise)return loadingPromise;
+    loadingPromise=Promise.all(parts.map(function(part){
+      return fetch(part.url,{credentials:'omit',cache:'force-cache'}).then(function(response){
+        if(!response.ok)throw new Error('HTTP '+response.status+' ao carregar '+part.url);
+        return response.blob();
+      }).then(function(blob){
+        if(blob.size!==part.bytes)throw new Error('Tamanho inesperado em '+part.url+': '+blob.size);
+        return blob;
+      });
+    })).then(function(blobs){
+      var modelBlob=new Blob(blobs,{type:'model/gltf-binary'});
+      if(modelBlob.size!==totalBytes)throw new Error('Tamanho final inesperado: '+modelBlob.size);
+      objectUrl=URL.createObjectURL(modelBlob);
+      document.querySelectorAll(selector).forEach(function(viewer){applyModel(viewer)});
+    }).catch(function(error){fail(error);throw error});
+    return loadingPromise;
+  }
+  function init(){
+    if(!window.customElements||!customElements.whenDefined){fail(new Error('Custom Elements indisponível'));return}
+    var start=function(){
+      attachAll();
+      loadPartsOnce().catch(function(){});
+    };
+    if(customElements.get('model-viewer')){start();return}
+    var settled=false;
+    var timer=setTimeout(function(){
+      if(settled)return;
+      settled=true;
+      fail(new Error('model-viewer não foi definido em 15 segundos'));
+    },15000);
+    customElements.whenDefined('model-viewer').then(function(){
+      if(settled)return;
+      settled=true;
+      clearTimeout(timer);
+      start();
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+<!-- WALACE_PRELOAD_START -->
+<link rel="preload" as="image" href="assets/img/d19db64a2d043b.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/b8aca717a4cffb.webp" fetchpriority="high">
+<!-- WALACE_PRELOAD_END -->
+</head>
+<body data-motion="full">
+<noscript>
+ <div class="noscript-banner">⚠️ JavaScript está bloqueado neste visualizador! Abra este arquivo pelo Google Chrome para ver as animações e ouvir o áudio do Walace Bot.</div>
+</noscript>
+<div id="tabLockNotice" role="alertdialog" aria-modal="true" aria-labelledby="tabLockTitle"><div><h2 id="tabLockTitle">Proteção entre abas</h2><p id="tabLockMessage">Verificando o bloqueio exclusivo…</p><p><strong>Não feche esta tela durante uma gravação.</strong> Abas da versão antiga/site não respeitam este bloqueio: feche-as antes de continuar.</p></div></div>
+<main>
+
+<header class="topbar">
+ <img class="topbar-bg" src="assets/img/d19db64a2d043b.webp" alt="" aria-hidden="true">
+ <div class="brand">
+  
+  <div>
+   <h1>Walace Bot <span style="font-size:.72em;opacity:.75">v11</span></h1>
+   <span class="brand-sub">Professor de Inglês</span>
+  </div>
+ </div>
+ <div class="row">
+  <span class="star-pill" aria-label="Estrelas conquistadas"><span class="star-symbol" aria-hidden="true">⭐</span><b id="stars">0</b></span>
+  <button type="button" id="bCalm" class="calm-btn" aria-label="Sessão: abrir modo calma" title="Abrir modo calma"><span class="sr-only">Sessão</span></button>
+  <button type="button" id="bSet" class="icon-btn" aria-label="Abrir ajustes" aria-expanded="false" aria-controls="panel"><span class="sr-only">Ajustes</span></button>
+  
+ </div>
+</header>
+
+<section id="panel" class="card" style="text-align:left" aria-label="Ajustes">
+ <div class="set-group">
+  <h2 class="set-title">🔊 Voz, Áudio e Pronúncia</h2>
+  <label class="fld" for="sRate">Velocidade da fala: <output id="rateVal" for="sRate">0.8x</output></label>
+  <input id="sRate" type="range" min="0.5" max="1" step="0.1">
+  <div class="chk"><label for="cVoice">Walace Bot fala em voz alta</label><input type="checkbox" id="cVoice"></div>
+  <div class="chk"><label for="cSfx">Efeitos sonoros suaves (acerto, erro e aceno)</label><input type="checkbox" id="cSfx"></div>
+  <div class="chk"><label for="cNat">Preferir voz natural do navegador (mais humana)</label><input type="checkbox" id="cNat"></div>
+  <label class="fld" for="sVoice">Voz em inglês</label>
+  <select id="sVoice"></select>
+  <div class="acts" style="margin-top:10px;justify-content:stretch">
+   <button type="button" id="bTest" class="p" style="flex:1">🔊 Testar voz</button>
+   <button type="button" id="bTestMp3" class="soft" style="flex:1">🎵 Testar MP3 offline</button>
+   <button type="button" id="bTestErr" class="danger" style="margin-top:0;flex:1">🤦 Testar erro</button>
+  </div>
+  <p id="sts" class="pt" style="margin:8px 0 4px;font-size:.9em"></p>
+  <div class="diag-box" id="diagBox">
+   <div class="diag-row"><span>Efeitos offline (WAV):</span><b id="dWav">Embutidos · aguardando reprodução</b></div>
+   <div class="diag-row"><span>Áudios de inglês (MP3):</span><b id="dMp3">406 faixas embutidas · aguardando teste</b></div>
+   <div class="diag-row"><span>Voz do navegador:</span><b id="dVoice">Verificando…</b></div>
+  </div>
+  <p class="pt" style="font-size:.82em;margin:8px 0 0">Os 406 MP3s embutidos são usados quando existe uma faixa correspondente. Para texto sem faixa, o navegador tenta a voz disponível; sem conexão, a fala pode não estar disponível. Os efeitos WAV estão embutidos.</p>
+ </div>
+
+ <div class="set-group">
+  <h2 class="set-title">🎨 Visual, Leitura e Movimento</h2>
+  <label class="fld" for="sTheme">Tema</label>
+  <select id="sTheme">
+   <option value="auto">Automático (segue o aparelho)</option>
+   <option value="light">Claro</option>
+   <option value="dark">Escuro</option>
+  </select>
+  <label class="fld" for="sMot">Movimento do robô</label>
+  <select id="sMot">
+   <option value="full">Normal (gestos, boca e efeitos)</option>
+   <option value="soft">Suave (sem balanço)</option>
+   <option value="none">Parado</option>
+  </select>
+  <div class="chk"><label for="cEasy">Letras fáceis de ler (espaçadas)</label><input type="checkbox" id="cEasy"></div>
+  <div class="chk"><label for="cBig">Texto maior</label><input type="checkbox" id="cBig"></div>
+ </div>
+
+ <div class="set-group" style="margin-bottom:0">
+  <h2 class="set-title">🗂️ Progresso</h2>
+  <button type="button" id="bRst" class="danger" style="width:100%;margin-top:0">🗑️ Zerar estrelas e progresso</button>
+ </div>
+</section>
+
+<nav class="tabs" aria-label="Seções do aplicativo">
+ <button type="button" id="tLessons" class="on image-tab" aria-label="Lições (39)"><img src="assets/img/03b84a108598c3.webp" alt=""><span class="sr-only" id="lessonsTabLabel">Lições (39)</span></button>
+ <button type="button" id="tCards" class="image-tab" aria-label="Fichas (598)"><img src="assets/img/d4d4ce9d2f3843.webp" alt=""><span class="sr-only" id="cardsTabLabel">Fichas (598)</span></button>
+ <button type="button" id="tReview" class="image-tab" aria-label="Revisão"><img src="assets/img/c83058b8068129.webp" alt=""><span class="sr-only">Revisão</span></button>
+ <button type="button" id="tBackup" class="image-tab" aria-label="Backup"><img src="assets/img/bfcb0cf4a847e2.webp" alt=""><span class="sr-only">Backup</span></button>
+ <button type="button" id="tMusic" class="image-tab" aria-label="Trocar de música" title="Trocar de música"><img src="assets/img/b36c10860510d3.webp" alt=""></button>
+ <button type="button" id="tGame" class="image-tab game-tab" aria-label="Abrir jogo da cobrinha" title="Abrir jogo da cobrinha"><img src="assets/img/1484148c734e59.webp" alt="" aria-hidden="true"></button>
+</nav>
+
+<section class="stage" id="stage" data-mood="idle" aria-label="Professor Walace Bot">
+ <button type="button" id="stageToggle" class="stage-toggle" aria-expanded="true">Recolher palco</button>
+ <div class="avatar-wrap" id="avatarWrap">
+  <div id="robot" class="avatar" data-pose="idle" role="button" tabindex="0" aria-label="Robô Walace Bot. Toque para ouvir uma saudação">
+   <div class="avatar-inner">
+    <div class="glb-layer" aria-hidden="true"><model-viewer class="walace-glb" alt="Robô 3D Walace Bot" loading="eager" reveal="auto" autoplay camera-orbit="0deg 75deg 110%" interaction-prompt="none" disable-zoom disable-pan shadow-intensity="1.1" exposure="1"></model-viewer></div>
+    <img class="pose p-idle" src="assets/img/b8aca717a4cffb.webp" alt="Robô Walace Bot">
+    <img class="pose p-talkc" src="assets/img/568605c3935f1c.webp" alt="" aria-hidden="true">
+    <img class="pose p-talk" src="assets/img/3de10c9351d8a2.webp" alt="" aria-hidden="true">
+    <img class="pose p-think" src="assets/img/fbb8b0bb087218.webp" alt="" aria-hidden="true">
+    <img class="pose p-happy" src="assets/img/dcad4706551055.webp" alt="" aria-hidden="true">
+    <img class="pose p-wave" src="assets/img/0db11fbc22a59c.webp" alt="" aria-hidden="true">
+    <img class="pose p-oops" src="assets/img/38b8ef7ff253b4.webp" alt="" aria-hidden="true">
+    <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+    <div id="moodBadge" class="avatar-badge" aria-hidden="true"></div>
+    <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+   </div>
+  </div>
+ </div>
+ <div class="bubble" id="bub" aria-live="polite"></div>
+ <div class="quick-bar">
+  <button type="button" id="qSpeak" class="q-pill">🔊 Ouvir fala</button>
+  <button type="button" id="qOops" class="q-pill q-err">🤔 Ver reação de erro</button>
+  <button type="button" id="qAudio" class="q-pill action-art-button" aria-label="Ativar som"><img class="action-art" src="assets/img/6b2ae3235aedab.webp" alt=""><span class="sr-only" id="qAudioLabel">Ativar som</span></button>
+ </div>
+</section>
+
+<div class="lesson-bar" id="lbar" hidden>
+ <button type="button" id="bExitLesson" class="lesson-back">← Voltar</button>
+ <span class="lesson-name" id="lname"></span>
+ <span class="lesson-step" id="steps"></span>
+</div>
+<div class="bar" id="barw" role="progressbar" aria-label="Progresso da lição" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i id="bar"></i></div>
+
+<div class="lesson-companion" id="lessonCompanion" hidden aria-hidden="true"><span class="companion-text" id="companionText"></span></div>
+<div id="stepAnnouncement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="view"></div>
+
+<div class="foot-meta"><span id="footInfo"></span><span id="doneSummary"></span></div>
+</main>
+
+<div id="calm" role="dialog" aria-modal="true" aria-labelledby="calmTitle">
+ <div class="breath-wrap" aria-hidden="true">
+  <div class="breath-ring"></div>
+  <div class="breath"></div>
+ </div>
+ <h2 id="calmTitle" style="font-size:1.35em;margin:0">Modo calma</h2>
+ <p id="breathCue" style="font-size:1.25em;font-weight:700;margin:0;color:var(--calm)" aria-live="polite">Inspire devagar…</p>
+ <p class="pt" style="margin:0;max-width:320px">Sem pressa nenhuma. Respire no seu ritmo e volte quando se sentir bem.</p>
+ <button type="button" class="p" id="bBack">Estou pronto(a) para voltar</button>
+</div>
+
+<script>(function(){try{if(!localStorage.getItem("wup_mp3_pref_v1")){var r=localStorage.getItem("robi-cfg"),c=r?JSON.parse(r):{};if(c&&typeof c==="object"){c.naturalVoice=false;localStorage.setItem("robi-cfg",JSON.stringify(c));}localStorage.setItem("wup_mp3_pref_v1","1");}}catch(_){}})();</script>
+<script src="assets/js/app-c6895e2b3d4e.js"></script>
+<style>
+.mv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#213643;border-radius:inherit;z-index:3;opacity:0;pointer-events:none;transition:opacity .25s}
+.mv.on{opacity:1}.mv.fit{object-fit:contain}
+body[data-motion="full"] .avatar-inner .glb-layer{animation:mvIdle 4.5s ease-in-out infinite}
+body[data-motion="full"] .mv.happy{animation:mvPulo .6s ease-in-out 4}
+body[data-motion="full"] .mv.oops{animation:mvNao .55s ease-in-out 3}
+body[data-motion="full"] .mv.wave{animation:mvAceno .7s ease-in-out 3}
+body[data-motion="full"] .mv.talk{animation:mvFala 1.1s ease-in-out infinite}
+body[data-motion="full"] .mv.think{animation:mvAceno 2.4s ease-in-out infinite}
+body[data-motion="full"] .mv.enter{animation:mvEntra 1.4s ease-out}
+@keyframes mvIdle{50%{transform:translateY(-5px) rotate(.8deg)}}
+@keyframes mvPulo{50%{transform:translateY(-10px) scale(1.04)}}
+@keyframes mvNao{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes mvAceno{25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
+@keyframes mvFala{50%{transform:scale(1.025) translateY(-3px)}}
+@keyframes mvEntra{from{transform:translateX(-60%)}}
+</style>
+<script>
+(function(){
+var F={"livre":"assets/img/991ec1cddf0c50.webp","gira": "assets/img/c5a81881f93dd6.webp", "empatia": "assets/img/d551e8fd698fab.webp", "curva": "assets/img/3c939f5eb5a8d6.webp", "pensa": "assets/img/7f18e95fd6d060.webp", "riso": "assets/img/4df27870ab64da.webp", "anda": "assets/img/0a23e868632666.webp", "sorriso": "assets/img/7267065b614405.webp", "aceno": "assets/img/a568393916421c.webp", "foco": "assets/img/48ae3bba097309.webp", "surpresa": "assets/img/6c5b612ca9edf4.webp", "mostra": "assets/img/537044309f1b25.webp"},FIT={livre:1,mostra:1,aceno:1,curva:1,anda:1,gira:1};
+var SEQ={happy:[['riso',1400],['aceno',1400],['curva',1100],['sorriso',1200]],oops:[['surpresa',700],['pensa',1800],['empatia',1500]],
+wave:[['aceno',2300]],think:[['pensa',1600],['surpresa',1600]],talk:[['sorriso',900],['livre',1100],['mostra',1300],['foco',900],['gira',1100]],enter:[['anda',1500],['aceno',1300],null]};
+document.querySelectorAll('.avatar[data-pose]').forEach(function(av,n){
+ var img=document.createElement('img'),cur='',timer,hold=false,back,k=0;img.className='mv';img.alt='';img.setAttribute('aria-hidden','true');
+ var glb=av.querySelector('.glb-layer');if(glb)glb.after(img);else (av.querySelector('.avatar-inner')||av).appendChild(img);
+ function run(name){
+  if(hold||name===cur)return;cur=name;clearTimeout(timer);var s=SEQ[name],i=0;
+  if(!s){img.classList.remove('on');return}
+  (function step(){var f=s[i%s.length];i++;if(!f){img.classList.remove('on');return}
+   img.src=F[f[0]];img.className='mv on '+name+(FIT[f[0]]?' fit':'');
+   if(document.body.dataset.motion!=='none'&&(i<s.length||name==='talk'||name==='think'))timer=setTimeout(step,f[1])})();
+ }
+ var ORDEM=['sorriso','surpresa','riso','pensa','foco','empatia','mostra','aceno','curva','anda','gira','livre'];
+ av.addEventListener('click',function(){
+  var f=ORDEM[k++%ORDEM.length];hold=true;clearTimeout(timer);clearTimeout(back);cur='';
+  img.src=F[f];img.className='mv on wave'+(FIT[f]?' fit':'');
+  back=setTimeout(function(){hold=false;img.classList.remove('on');var p=av.dataset.pose;run(p==='talkc'?'talk':p==='idle'?'':p)},2500);
+ });
+ new MutationObserver(function(){var p=av.dataset.pose;run(p==='talkc'?'talk':p==='idle'?'':p)}).observe(av,{attributes:true,attributeFilter:['data-pose']});
+ if(n===0&&document.body.dataset.motion!=='none')run('enter');
+});
+})();
+</script>
+<script src="integracao-ia/frontend/walace-ai.js"></script>
+<script src="integracao-ia/frontend/walace-ai.config.js?v=49"></script>
+</body>
+</html>
