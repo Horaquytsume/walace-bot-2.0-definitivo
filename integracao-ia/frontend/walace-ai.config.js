@@ -1,7 +1,7 @@
 if (window.WalaceAI) { window.WalaceAI.configure({ enabled: true, endpoint: "https://walace-bot-2-0-definitivo.walace-baieta2017.workers.dev/api/fala" }); }
 (function () {
   var target = document.head || document.body;
-  var themeHref = "assets/css/walace-theme.css?v=47";
+  var themeHref = "assets/css/walace-theme.css?v=49";
   if (!document.querySelector('link[href="' + themeHref + '"]')) {
     var themeLink = document.createElement("link");
     themeLink.rel = "stylesheet";
@@ -13,10 +13,10 @@ if (window.WalaceAI) { window.WalaceAI.configure({ enabled: true, endpoint: "htt
     "integracao-ia/frontend/walace-enhancements.js",
     "integracao-ia/frontend/walace-3d-lipsync.js?v=21",
     "integracao-ia/frontend/walace-v2-upgrade.js",
-    "integracao-ia/frontend/walace-ux-gestures.js?v=47",
+    "integracao-ia/frontend/walace-ux-gestures.js?v=49",
     "integracao-ia/frontend/walace-videos.js",
-    "integracao-ia/frontend/walace-ingles-pratico.js?v=48",
-    "integracao-ia/frontend/walace-materiais.js?v=48",
+    "integracao-ia/frontend/walace-ingles-pratico.js?v=49",
+    "integracao-ia/frontend/walace-materiais.js?v=49",
     "integracao-ia/frontend/walace-ui-polish.js?v=44"
   ];
   for (var i = 0; i < scripts.length; i++) {
