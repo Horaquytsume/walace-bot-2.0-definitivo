@@ -1,14 +1,14 @@
-const CACHE_NAME = "walace-bot-v11-cache-v46";
+const CACHE_NAME = "walace-bot-v11-cache-v47";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./assets/js/app-c6895e2b3d4e.js",
   "./integracao-ia/frontend/walace-ai.js",
-  "./integracao-ia/frontend/walace-ai.config.js?v=46",
-  "./assets/css/walace-theme.css?v=46",
+  "./integracao-ia/frontend/walace-ai.config.js?v=47",
+  "./assets/css/walace-theme.css?v=47",
   "./integracao-ia/frontend/walace-v2-upgrade.js",
-  "./integracao-ia/frontend/walace-ux-gestures.js?v=44",
+  "./integracao-ia/frontend/walace-ux-gestures.js?v=47",
   "./integracao-ia/frontend/walace-chat.js?v=44",
   "./integracao-ia/frontend/walace-enhancements.js",
   "./integracao-ia/frontend/walace-3d-lipsync.js?v=21",
