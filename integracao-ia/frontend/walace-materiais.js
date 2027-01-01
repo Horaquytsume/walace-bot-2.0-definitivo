@@ -210,7 +210,7 @@
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  function speakEn(text) {
+  function speakEn(text, lang) {
     try {
       if (window.WalaceMusicPlayer && typeof window.WalaceMusicPlayer.pause === "function") {
         window.WalaceMusicPlayer.pause();
@@ -218,7 +218,7 @@
       if (!window.speechSynthesis) return;
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US";
+      u.lang = lang || "en-US";
       u.rate = 0.95;
       window.speechSynthesis.speak(u);
     } catch (_) {}
@@ -340,8 +340,12 @@
       '    </button>',
       '  </div>',
       '  <div class="wm-tabs">',
-      '    <button type="button" class="wm-tab active" data-tab="slang">🔥 12 Gírias &amp; Expressões (A1–C1)</button>',
-      '    <button type="button" class="wm-tab" data-tab="lessons">📚 4 Novas Mini-Lições Práticas</button>',
+      '    <button type="button" class="wm-tab active" data-tab="slang">🔥 Gírias (12)</button>',
+      '    <button type="button" class="wm-tab" data-tab="lessons">📚 Mini-Lições (4)</button>',
+      '    <button type="button" class="wm-tab" data-tab="readings">📖 Leituras A1–B2</button>',
+      '    <button type="button" class="wm-tab" data-tab="verbs">🔄 Verbos</button>',
+      '    <button type="button" class="wm-tab" data-tab="work">💼 Trabalho</button>',
+      '    <button type="button" class="wm-tab" data-tab="extras">🎓 Diplomas &amp; EUA×UK</button>',
       '  </div>',
       '  <div class="wm-body" id="wmBody"></div>',
       '</div>'
@@ -368,6 +372,16 @@
     var xpEl = document.getElementById("wmXp");
     if (xpEl) xpEl.textContent = "⭐ " + state.xp + " XP";
     if (!body) return;
+
+    if (window.WalaceInglesPratico && typeof window.WalaceInglesPratico.renderTab === "function") {
+      var handled = window.WalaceInglesPratico.renderTab(state.tab, body, {
+        speak: speakEn,
+        getXp: function () { return state.xp; },
+        addXp: function (pts) { state.xp += Number(pts) || 0; saveXp(); },
+        rerender: renderBody
+      });
+      if (handled) return;
+    }
 
     var banner = '<div class="wm-hero-banner"><img src="assets/img/banner-girias.jpg" alt="Conversação e gírias em inglês com Walace Bot" loading="lazy" decoding="async"></div>';
 
