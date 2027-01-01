@@ -15,7 +15,8 @@ if (window.WalaceAI) { window.WalaceAI.configure({ enabled: true, endpoint: "htt
     "integracao-ia/frontend/walace-v2-upgrade.js",
     "integracao-ia/frontend/walace-ux-gestures.js?v=47",
     "integracao-ia/frontend/walace-videos.js",
-    "integracao-ia/frontend/walace-materiais.js?v=21",
+    "integracao-ia/frontend/walace-ingles-pratico.js?v=48",
+    "integracao-ia/frontend/walace-materiais.js?v=48",
     "integracao-ia/frontend/walace-ui-polish.js?v=44"
   ];
   for (var i = 0; i < scripts.length; i++) {
