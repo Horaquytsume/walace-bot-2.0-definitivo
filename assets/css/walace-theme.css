@@ -772,3 +772,26 @@ main,
 #view {
   padding-bottom: 112px !important;
 }
+/* === v44: z-index acima do dock/FABs em Configurações/Calma + quebra limpa na quick-bar === */
+#panel.on {
+  position: relative !important;
+  z-index: 10010 !important;
+  margin-bottom: 160px !important;
+}
+#calm.on {
+  z-index: 10010 !important;
+}
+.quick-bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+.quick-bar #qAudio,
+.quick-bar #walace-quick-mic.wc-btn,
+.quick-bar #walace-quick-wake.wc-btn {
+  flex: 1 1 108px !important;
+  min-width: 108px !important;
+  width: auto !important;
+  min-height: 44px !important;
+}
