@@ -256,17 +256,18 @@
       "@media (max-width: 720px) { .wm-grid { grid-template-columns: minmax(0, 1fr); } }",
       ".wm-card { background: #1e293b; border: 1px solid rgba(148,163,184,0.25); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }",
       ".wm-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }",
-      ".wm-badge { padding: 3px 9px; border-radius: 999px; background: #0284c7; color: #ffffff; font-size: 11px; font-weight: 800; }",
-      ".wm-speak { min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.45); background: #0f172a; color: #38bdf8; font-weight: 800; font-size: 13px; cursor: pointer; }",
+      ".wm-badge { padding: 3px 9px; border-radius: 999px; background: #0369a1; color: #ffffff; font-size: 11px; font-weight: 800; }",
+      ".wm-speak { min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.45); background: #0f172a; color: #38bdf8; font-weight: 800; font-size: 13px; cursor: pointer; }",
       ".wm-en { font-size: 18px; font-weight: 900; color: #ffffff; margin: 0; }",
       ".wm-pt { font-size: 14px; font-weight: 700; color: #fde68a; margin: 0; }",
       ".wm-ex { background: #0f172a; border-radius: 10px; padding: 8px 10px; font-size: 13px; color: #cbd5e1; line-height: 1.45; }",
       ".wm-q { font-size: 13px; font-weight: 700; color: #f8fafc; margin: 4px 0 0; }",
       ".wm-opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }",
-      ".wm-opt { min-height: 42px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.3); background: #0f172a; color: #f8fafc; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }",
+      ".wm-opt { min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.3); background: #0f172a; color: #f8fafc; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }",
       ".wm-opt.ok { background: #15803d; border-color: #4ade80; color: #ffffff; }",
       ".wm-opt.no { background: #b91c1c; border-color: #f87171; color: #ffffff; }",
-      ".wm-fb { font-size: 12.5px; color: #cbd5e1; line-height: 1.4; }"
+      ".wm-fb { font-size: 12.5px; color: #cbd5e1; line-height: 1.4; }",
+      "@media (prefers-reduced-motion: reduce) { #walaceMateriaisBackdrop { backdrop-filter: none !important; } }"
     ].join("\n");
     document.head.appendChild(st);
   }
@@ -413,7 +414,7 @@
         ].join("");
       }).join("");
       body.innerHTML = banner + '<div class="wm-grid">' + cards + '</div>';
-    } else {
+    } else if (state.tab === "lessons") {
       var lCards = MINI_LESSONS.map(function (l, li) {
         var phrasesHtml = l.phrases.map(function (p) {
           return '<div class="wm-ex" style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span><strong>' + esc(p.en) + '</strong><br>' + esc(p.pt) + '</span><button type="button" class="wm-speak" data-say="' + esc(p.en) + '">🔊</button></div>';
@@ -445,6 +446,8 @@
         ].join("");
       }).join("");
       body.innerHTML = banner + '<div class="wm-grid">' + lCards + '</div>';
+    } else {
+      body.innerHTML = '<div class="wm-card"><p class="wm-pt">Carregando módulo de prática...</p></div>';
     }
 
     var sayBtns = body.querySelectorAll("[data-say]");
