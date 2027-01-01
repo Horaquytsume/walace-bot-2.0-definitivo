@@ -1,11 +1,11 @@
-const CACHE_NAME = "walace-bot-v11-cache-v44";
+const CACHE_NAME = "walace-bot-v11-cache-v45";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./assets/js/app-c6895e2b3d4e.js",
   "./integracao-ia/frontend/walace-ai.js",
-  "./integracao-ia/frontend/walace-ai.config.js?v=44",
+  "./integracao-ia/frontend/walace-ai.config.js?v=45",
   "./assets/css/walace-theme.css?v=44",
   "./integracao-ia/frontend/walace-v2-upgrade.js",
   "./integracao-ia/frontend/walace-ux-gestures.js?v=44",
@@ -57,16 +57,20 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS).catch((err) => console.warn("SW precache:", err)))
   );
-  self.skipWaiting();
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
