@@ -769,6 +769,9 @@ lImg.setAttribute("src", LESSON_COVER_3D[lTitle]);
     var isMusicUrl = function (u) {
       return /catch_the_rhythm_high\.mp3|home_built_of_bricks\.mp3/i.test(String(u || ""));
     };
+    var isSfxUrl = function (u) {
+      return /(?:d08ad60f7f89e3|2dfc35bca1b7ec|d2cb0ffb88c7df|df78b4237f3e83)\.wav/i.test(String(u || ""));
+      };
     var bus = {
       muted: false,
       pauseMusic: function () {
@@ -823,7 +826,7 @@ lImg.setAttribute("src", LESSON_COVER_3D[lTitle]);
               el.volume = 0.55;
               el.__walaceVolSet = true;
             }
-          } else {
+          } else if (!isSfxUrl(u)) {
             bus.pauseMusic();
           }
         }
