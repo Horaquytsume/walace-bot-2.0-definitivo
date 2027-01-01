@@ -775,7 +775,7 @@ main,
 /* === v44: z-index acima do dock/FABs em Configurações/Calma + quebra limpa na quick-bar === */
 #panel.on {
   position: relative !important;
-  z-index: 10010 !important;
+  z-index: 20 !important;
   margin-bottom: 160px !important;
 }
 #calm.on {
@@ -794,4 +794,14 @@ main,
   min-width: 108px !important;
   width: auto !important;
   min-height: 44px !important;
+}
+/* === v46: fundo sólido no .lesson-companion (CAP-V44-02) === */
+.lesson-companion:not([hidden]) {
+  background: #ffffff !important;
+  opacity: 1 !important;
+  z-index: 25 !important;
+}
+html[data-theme="dark"] .lesson-companion:not([hidden]),
+body[data-theme="dark"] .lesson-companion:not([hidden]) {
+  background: #0f172a !important;
 }
